@@ -9,6 +9,12 @@ export type RedCollageProps = FxProps & {
   images?: string[];
   /** Großes Wort auf Papierstreifen (leer = keins). */
   word?: string;
+  /** Zweiter Streifen unter dem Wort, z. B. Telefon. */
+  sub?: string;
+  /** Wann die Streifen erscheinen (Sekunden ab Effektstart). */
+  wordAt?: number;
+  /** Oberkante der Streifen. */
+  stripY?: number;
   red?: string;
 };
 
@@ -31,6 +37,9 @@ export const RedCollage: React.FC<RedCollageProps> = ({
   images,
   tiles,
   word = "",
+  sub: subLine = "",
+  wordAt = 0.45,
+  stripY = 1310,
   red = "#d7262e",
 }) => {
   const t = useTime();
@@ -90,25 +99,39 @@ export const RedCollage: React.FC<RedCollageProps> = ({
           filter: k > 0.01 ? "drop-shadow(8px 0 0 white) drop-shadow(-8px 0 0 white) drop-shadow(0 8px 0 white) drop-shadow(0 -8px 0 white) drop-shadow(0 24px 30px rgba(0,0,0,0.4))" : "none",
         }}
       />
-      {/* Wortstreifen vor der Person, damit er ganz lesbar bleibt (liegt unter dem Gesicht). */}
-      {word ? (
-        <div
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            top: 1500 - 190,
-            display: "flex",
-            justifyContent: "center",
-            opacity: p(t, 0.45, 0.6) * k,
-            transform: `rotate(-3deg) scale(${0.8 + 0.2 * p(t, 0.45, 0.75, backOut)})`,
-          }}
-        >
-          <div style={{ background: "#141414", color: "#fbf6ec", fontFamily: sans, fontWeight: 900, fontSize: Math.min(120, 960 / (word.length * 0.62)), whiteSpace: "nowrap", padding: "6px 36px 14px", letterSpacing: "-0.02em" }}>
-            {word}
+      {/* Wortstreifen vor der Person, damit sie ganz lesbar bleiben (liegen unter dem Gesicht). */}
+      {[word, subLine].map((txt, i) =>
+        txt ? (
+          <div
+            key={i}
+            style={{
+              position: "absolute",
+              left: 0,
+              right: 0,
+              top: stripY + i * 150,
+              display: "flex",
+              justifyContent: "center",
+              opacity: p(t, wordAt + i * 0.2, wordAt + i * 0.2 + 0.15) * k,
+              transform: `rotate(${i ? 2 : -3}deg) scale(${0.8 + 0.2 * p(t, wordAt + i * 0.2, wordAt + i * 0.2 + 0.3, backOut)})`,
+            }}
+          >
+            <div
+              style={{
+                background: i ? "#fbf6ec" : "#141414",
+                color: i ? "#141414" : "#fbf6ec",
+                fontFamily: sans,
+                fontWeight: 900,
+                fontSize: Math.min(i ? 100 : 120, 1000 / (txt.length * 0.56)),
+                whiteSpace: "nowrap",
+                padding: "6px 36px 14px",
+                letterSpacing: "-0.02em",
+              }}
+            >
+              {txt}
+            </div>
           </div>
-        </div>
-      ) : null}
+        ) : null,
+      )}
     </AbsoluteFill>
   );
 };

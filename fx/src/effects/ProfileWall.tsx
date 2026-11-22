@@ -10,6 +10,9 @@ export type ProfileWallProps = FxProps & {
   /** Freie Spalten links und rechts (Person steht in der Mitte). */
   columns?: { left: number; right: number; width: number };
   top?: number;
+  /** Erste Karte nach `startAt` s, dann alle `stagger` s die nächste. */
+  startAt?: number;
+  stagger?: number;
 };
 
 /** Profile Wall: Profilkarten ploppen gestaffelt links und rechts neben der Person auf, z. B. Team oder Gerichte. */
@@ -25,6 +28,8 @@ export const ProfileWall: React.FC<ProfileWallProps> = ({
   ],
   columns = { left: 40, right: 760, width: 290 },
   top = 420,
+  startAt = 0.1,
+  stagger = 0.16,
 }) => {
   const t = useTime();
   const out = p(t, dur - 0.3, dur, easeIn);
@@ -37,7 +42,7 @@ export const ProfileWall: React.FC<ProfileWallProps> = ({
       {profiles.map((pr, i) => {
         const col = i % 2;
         const row = Math.floor(i / 2);
-        const a = 0.1 + i * 0.16;
+        const a = startAt + i * stagger;
         const k = p(t, a, a + 0.4, backOut);
         const x = col === 0 ? columns.left : columns.right;
         return (
