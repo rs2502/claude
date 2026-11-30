@@ -177,8 +177,8 @@ loader.load('house.glb', async (gltf) => {
   renderer.compile(scene, camera);
   try { await document.fonts.ready; } catch (e) {}
   ready = true; window.__ready = true;
-  const L = $('load'); L.style.opacity = 0; setTimeout(() => L.remove(), 600);
-  if (DESK) $('hint').textContent = 'W A S D / PFEILE LAUFEN · SHIFT RENNEN · MAUS ZIEHEN = UMSCHAUEN · KLICK AUF BODEN ODER KARTE = DORTHIN GEHEN';
+  const L = $('load'); L.style.opacity = 0; L.style.pointerEvents = 'none'; setTimeout(() => L.remove(), 600);
+  if (DESK) $('hint').textContent = 'W A S D / PFEILE LAUFEN · SHIFT RENNEN · MAUS ZIEHEN = UMSCHAUEN · KLICK AUF EINEN RAUM IN DER KARTE ODER AUF DEN BODEN = DORTHIN GEHEN';
   buildGrid();
   setTimeout(() => { const h = $('hint'); if (h) h.style.opacity = 0; }, DESK ? 14000 : 6000);
 }, (e) => { if (e.total) bar.style.width = (100 * e.loaded / e.total).toFixed(0) + '%'; },
@@ -230,13 +230,39 @@ function buildGrid() {
   const [x0, y0, x1, y1] = nav.minimap.world, c = 0.1, W = Math.ceil((x1 - x0) / c), H = Math.ceil((y1 - y0) / c), g = new Uint8Array(W * H);
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) g[j * W + i] = blocked(x0 + (i + 0.5) * c, y0 + (j + 0.5) * c, 0.03) ? 1 : 0;
   grid = { x0, y0, c, W, H, g };
+  // which cells can be reached from the start (8-neighbour, no corner cutting)
+  const reach = new Uint8Array(W * H), q = [], s0 = nearestFree(cellOf(nav.start.x, nav.start.y), 6);
+  if (s0) { reach[s0[1] * W + s0[0]] = 1; q.push(s0); }
+  while (q.length) {
+    const [i, j] = q.pop();
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+      const a = i + di, b = j + dj;
+      if ((!di && !dj) || !freeCell(a, b) || reach[b * W + a] || (di && dj && (!freeCell(i + di, j) || !freeCell(i, j + dj)))) continue;
+      reach[b * W + a] = 1; q.push([a, b]);
+    }
+  }
+  grid.reach = reach;
+  // a good place to stand in every room: reachable, with some elbow room, close to the room's centre
+  for (const z of nav.zones) {
+    const [zx0, zy0, zx1, zy1] = z.r, cx = (zx0 + zx1) / 2, cy = (zy0 + zy1) / 2; let best = null, bd = Infinity;
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      if (!reach[j * W + i]) continue;
+      const x = x0 + (i + 0.5) * c, y = y0 + (j + 0.5) * c;
+      if (x < zx0 + 0.1 || x > zx1 - 0.1 || y < zy0 + 0.1 || y > zy1 - 0.1) continue;
+      const roomy = !blocked(x, y, 0.25) ? 0 : 1.5;                      // prefer spots not hugging furniture
+      const d = Math.hypot(x - cx, y - cy) + roomy;
+      if (d < bd) { bd = d; best = { x, y }; }
+    }
+    z.spot = best; z.center = { x: cx, y: cy };
+  }
 }
 const cellOf = (x, y) => [Math.floor((x - grid.x0) / grid.c), Math.floor((y - grid.y0) / grid.c)];
 const freeCell = (i, j) => i >= 0 && j >= 0 && i < grid.W && j < grid.H && !grid.g[j * grid.W + i];
-function nearestFree([i, j], R) {
-  if (freeCell(i, j)) return [i, j];
+function nearestFree([i, j], R, needReach = false) {
+  const ok = (a, b) => freeCell(a, b) && (!needReach || grid.reach[b * grid.W + a]);
+  if (ok(i, j)) return [i, j];
   for (let r = 1; r <= R; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++)
-    if (Math.max(Math.abs(di), Math.abs(dj)) === r && freeCell(i + di, j + dj)) return [i + di, j + dj];
+    if (Math.max(Math.abs(di), Math.abs(dj)) === r && ok(i + di, j + dj)) return [i + di, j + dj];
   return null;
 }
 function clearLine(a, b) {
@@ -246,7 +272,7 @@ function clearLine(a, b) {
 }
 function findPath(tx, ty) {
   if (!grid) return null;
-  const s = nearestFree(cellOf(state.x, state.y), 4), t = nearestFree(cellOf(tx, ty), 15);
+  const s = nearestFree(cellOf(state.x, state.y), 4), t = nearestFree(cellOf(tx, ty), 15, true);
   if (!s || !t) return null;
   const W = grid.W, N = W * grid.H, S = s[1] * W + s[0], T = t[1] * W + t[0];
   const gs = new Float32Array(N).fill(Infinity), from = new Int32Array(N).fill(-1), done = new Uint8Array(N), heap = [];
@@ -273,10 +299,17 @@ function findPath(tx, ty) {
   while (k < pts.length) { let far = k; while (far + 1 < pts.length && clearLine(a, pts[far + 1])) far++; out.push(pts[far]); a = pts[far]; k = far + 1; }
   return out;
 }
-function goTo(tx, ty) { state.path = findPath(tx, ty) || [{ x: tx, y: ty }]; state.stuck = 0; }
+function goTo(tx, ty, faceAt = null) { state.path = findPath(tx, ty); state.faceAt = state.path ? faceAt : null; state.turnTo = null; state.stuck = 0; return !!state.path; }
+function goToRoom(z) {
+  if (!z.spot) return false;
+  const c = z.center, far = Math.hypot(c.x - z.spot.x, c.y - z.spot.y) > 0.5;
+  // look into the room on arrival: towards its centre, or along the way we came if we stand on it
+  return goTo(z.spot.x, z.spot.y, far ? c : null);
+}
+function message(small, big) { $('toast').querySelector('small').textContent = small; $('toastname').textContent = big; hud.toastT = simT; }
 
 // ---------------------------------------------------------------- HUD (all animation runs on the simulation clock so a stepped capture stays in sync)
-const hud = { zone: null, seen: new Set(), toastT: -9, chipT: -9, rippleT: -9, rx: 0, ry: 0, swapT: -9, swapTo: 0, ghost: null };
+const hud = { hover: null, goal: null, zone: null, seen: new Set(), toastT: -9, chipT: -9, rippleT: -9, rx: 0, ry: 0, swapT: -9, swapTo: 0, ghost: null };
 function initHud() {
   mapc.width = nav.minimap.w * 2; mapc.height = nav.minimap.h * 2;
   $('dots').innerHTML = nav.zones.map(() => '<i></i>').join('');
@@ -289,7 +322,7 @@ $('swap').addEventListener('click', (e) => { const r = $('swap').getBoundingClie
 function updateHud() {
   const z = zoneAt(state.x, state.y);
   if (z && z !== hud.zone) {
-    hud.zone = z; $('toastname').textContent = z; hud.toastT = simT;
+    hud.zone = z; message('YOU ARE IN THE', z);
     if (!hud.seen.has(z)) { hud.seen.add(z); hud.chipT = simT; $('count').textContent = `${hud.seen.size}/${nav.zones.length}`; [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i < hud.seen.size)); }
   }
   let a = simT - hud.toastT; const T = $('toast');                        // toast: pop in, hold, drop out
@@ -327,7 +360,7 @@ function endDrag(e) {
     const hit = new THREE.Vector3();
     if (ray.ray.intersectPlane(floor, hit)) {
       const tx = hit.x, ty = -hit.z, d = Math.hypot(tx - state.x, ty - state.y);
-      if (d < 40) { goTo(tx, ty); ripple(e.clientX, e.clientY); }
+      if (d < 40) { if (goTo(tx, ty)) ripple(e.clientX, e.clientY); else message('HIER GEHT ES NICHT HIN', 'KEIN ZUGANG'); }
     }
   }
   drag = null;
@@ -340,12 +373,20 @@ function stickMove(e) {
   const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
   stick.x = x; stick.y = y; setKnob(x, y, 0);
 }
-// click / tap on the minimap: walk to that spot
-$('map').addEventListener('pointerdown', (e) => {
-  if (!ready || DEMO) return;
+// minimap: hover shows the room, a click walks into it
+function mapWorld(e) {
   const r = mapc.getBoundingClientRect(), [x0, y0, x1, y1] = nav.minimap.world;
-  goTo(x0 + (e.clientX - r.left) / r.width * (x1 - x0), y1 - (e.clientY - r.top) / r.height * (y1 - y0));
-  ripple(e.clientX, e.clientY); e.preventDefault(); e.stopPropagation();
+  return { x: x0 + (e.clientX - r.left) / r.width * (x1 - x0), y: y1 - (e.clientY - r.top) / r.height * (y1 - y0) };
+}
+const zoneObjAt = (x, y) => nav.zones.find((z) => x >= z.r[0] && x <= z.r[2] && y >= z.r[1] && y <= z.r[3]) || null;
+$('map').addEventListener('pointermove', (e) => { if (ready) { const w = mapWorld(e); hud.hover = zoneObjAt(w.x, w.y); } });
+$('map').addEventListener('pointerleave', () => { hud.hover = null; });
+$('map').addEventListener('pointerdown', (e) => {
+  e.preventDefault(); e.stopPropagation();
+  if (!ready || DEMO) return;
+  const w = mapWorld(e), z = zoneObjAt(w.x, w.y);
+  if (z && goToRoom(z)) { ripple(e.clientX, e.clientY); hud.goal = z; return; }
+  message('HIER GEHT ES NICHT HIN', 'KEIN ZUGANG');
 });
 stickEl.addEventListener('pointerdown', (e) => { stickEl.setPointerCapture(e.pointerId); stick.id = e.pointerId; state.path = null; stickMove(e); e.stopPropagation(); });
 stickEl.addEventListener('pointermove', (e) => { if (e.pointerId === stick.id) stickMove(e); });
@@ -358,7 +399,20 @@ function drawMap() {
   if (!nav || !mapOk) return;
   const [x0, y0, x1, y1] = nav.minimap.world, W = mapc.width, H = mapc.height;
   mctx.drawImage(mapImg, 0, 0, W, H);
-  const px = (state.x - x0) / (x1 - x0) * W, py = (1 - (state.y - y0) / (y1 - y0)) * H;
+  const MX = (x) => (x - x0) / (x1 - x0) * W, MY = (y) => (1 - (y - y0) / (y1 - y0)) * H;
+  for (const [z, a] of [[hud.goal, 0.16], [hud.hover, 0.26]]) {
+    if (!z) continue;
+    const rx = MX(z.r[0]), ry = MY(z.r[3]), rw = MX(z.r[2]) - rx, rh = MY(z.r[1]) - ry;
+    mctx.fillStyle = `rgba(220,101,48,${a})`; mctx.fillRect(rx, ry, rw, rh);
+    mctx.strokeStyle = 'rgba(220,101,48,.95)'; mctx.lineWidth = W * 0.008; mctx.strokeRect(rx, ry, rw, rh);
+    if (z === hud.hover) {
+      const fs = Math.round(W * 0.05); mctx.font = `800 ${fs}px "Inter Tight", -apple-system, sans-serif`;
+      const tw = mctx.measureText(z.name).width, tx = Math.min(Math.max(rx + rw / 2, tw / 2 + 8), W - tw / 2 - 8), ty = Math.max(ry + rh / 2, fs);
+      mctx.fillStyle = '#1C1410'; mctx.beginPath(); mctx.roundRect(tx - tw / 2 - 10, ty - fs * 0.85, tw + 20, fs * 1.5, fs * 0.4); mctx.fill();
+      mctx.fillStyle = '#F6F0E6'; mctx.textAlign = 'center'; mctx.textBaseline = 'middle'; mctx.fillText(z.name, tx, ty - fs * 0.1);
+    }
+  }
+  const px = MX(state.x), py = MY(state.y);
   const fx = -Math.sin(state.yaw), fy = Math.cos(state.yaw), a = Math.atan2(-fy, fx), half = 0.42, R = W * 0.3;
   const g = mctx.createRadialGradient(px, py, 0, px, py, R); g.addColorStop(0, 'rgba(220,101,48,.62)'); g.addColorStop(1, 'rgba(220,101,48,0)');
   mctx.fillStyle = g; mctx.beginPath(); mctx.moveTo(px, py); mctx.arc(px, py, R, a - half, a + half); mctx.closePath(); mctx.fill();
@@ -422,12 +476,15 @@ function step(dt) {
     f += -stick.y; s += stick.x;
     const run = keys.ShiftLeft || keys.ShiftRight, speed = (DESK ? 2.0 : 1.7) * (run ? 2.0 : 1);
     if (Math.abs(f) + Math.abs(s) > 0.05) {
-      state.path = null;
+      state.path = null; state.turnTo = null; hud.goal = null;
       const n = Math.max(1, Math.hypot(f, s)), fx = -Math.sin(state.yaw), fy = Math.cos(state.yaw), rx = Math.cos(state.yaw), ry = Math.sin(state.yaw);
       walk((fx * f + rx * s) / n * speed * dt, (fy * f + ry * s) / n * speed * dt);
     } else if (state.path) {
       const tg = state.path[0], dx = tg.x - state.x, dy = tg.y - state.y, d = Math.hypot(dx, dy);
-      if (d < 0.08) { state.path.shift(); if (!state.path.length) state.path = null; }
+      if (d < 0.08) {
+        state.path.shift();
+        if (!state.path.length) { state.path = null; hud.goal = null; if (state.faceAt) state.turnTo = Math.atan2(-(state.faceAt.x - state.x), state.faceAt.y - state.y); }
+      }
       else {
         const st = Math.min(d, speed * dt);
         if (move(dx / d * st, dy / d * st)) state.stuck = 0; else if ((state.stuck += dt) > 0.6) state.path = null;
@@ -436,6 +493,10 @@ function step(dt) {
           state.yaw += diff * Math.min(1, dt * 3.5);
         }
       }
+    }
+    if (state.turnTo != null && !state.path && !drag) {                         // arrived: turn smoothly into the room
+      let diff = state.turnTo - state.yaw; diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+      if (Math.abs(diff) < 0.01) state.turnTo = null; else state.yaw += diff * Math.min(1, dt * 4);
     }
     camera.position.copy(P(state.x, state.y, nav.eye + 0.018 * Math.sin(state.walked * 8.8)));
     camera.rotation.set(state.pitch, state.yaw, 0);
@@ -456,7 +517,7 @@ window.__pendantShare = () => {
   return worst;
 };
 window.__advance = (dt) => { step(dt); return { x: state.x, y: state.y, zone: hud.zone, seen: hud.seen.size, pend: window.__pendantShare() }; };   // deterministic stepping for the capture script
-window.__state = state; window.__goTo = (x, y) => goTo(x, y);
+window.__state = state; Object.defineProperty(window, '__nav', { get: () => nav }); window.__goTo = (x, y) => goTo(x, y);
 let last = performance.now();
 function loop(now) { const dt = Math.min(0.1, (now - last) / 1000); last = now; if (!window.__manual) step(dt); requestAnimationFrame(loop); }
 requestAnimationFrame(loop);

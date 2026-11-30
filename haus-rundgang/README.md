@@ -29,7 +29,7 @@ auf einem anderen Mac musst du sie beim ersten Start per Rechtsklick → *Öffne
 | Rennen | Shift gedrückt halten |
 | Umschauen | Maus ziehen (wie in Spielen: nach rechts ziehen = nach rechts schauen) |
 | Irgendwohin gehen | Auf den Boden klicken – auch durch Wände hindurch auf einen Raum dahinter; die Figur findet den Weg durch die Türen |
-| Raum auf der Karte wählen | Auf die Minimap oben links klicken |
+| In einen Raum gehen | Raum auf der Karte oben links anklicken – beim Überfahren wird er hervorgehoben; die Figur läuft hinein und dreht sich in den Raum |
 | Bodenbelag wechseln | Knopf *Swap finish* (Eiche ↔ Nussbaum) |
 | Haus-Ordner öffnen | ⌘O, oder Ordner / `house.glb` aufs Fenster ziehen |
 | Beispielhaus | ⌘1 |
