@@ -24,15 +24,20 @@ auf einem anderen Mac musst du sie beim ersten Start per Rechtsklick → *Öffne
 
 | Aktion | Steuerung |
 |---|---|
-| Laufen | W A S D oder Pfeiltasten (↑ ↓), Joystick unten links mit der Maus |
-| Umschauen | Mit der Maus ziehen, ← → drehen |
-| Hinlaufen | Auf den Boden klicken |
+| Laufen | W A S D oder ↑ ↓ (seitlich: A / D) |
+| Drehen | ← → oder Q / E |
+| Rennen | Shift gedrückt halten |
+| Umschauen | Maus ziehen (wie in Spielen: nach rechts ziehen = nach rechts schauen) |
+| Irgendwohin gehen | Auf den Boden klicken – auch durch Wände hindurch auf einen Raum dahinter; die Figur findet den Weg durch die Türen |
+| Raum auf der Karte wählen | Auf die Minimap oben links klicken |
 | Bodenbelag wechseln | Knopf *Swap finish* (Eiche ↔ Nussbaum) |
 | Haus-Ordner öffnen | ⌘O, oder Ordner / `house.glb` aufs Fenster ziehen |
 | Beispielhaus | ⌘1 |
 | Demo-Rundgang (automatische Kamerafahrt) | ⌘D |
 | Neu laden | ⌘R |
 | Vollbild | ⌃⌘F |
+
+Läuft man mit den Tasten knapp an einer Tür vorbei (bis ca. 90 cm), gleitet man automatisch hindurch.
 
 ## Eigenes Haus laden
 
@@ -44,6 +49,13 @@ Ein Haus-Ordner enthält:
 
 In `nav.json` kannst du zusätzlich `"title"` und `"subtitle"` setzen, dann steht dein Name oben rechts
 statt „The Linden“.
+
+Im Starter-Kit sind alle Innentüren in `nav.json` geschlossen, begehbar sind dann nur die eingerichteten Räume.
+So öffnest du sie und legst für jeden Raum eine Zone an (beim Beispielhaus schon erledigt):
+
+```bash
+python3 tools/open_doors.py plan.json nav.json
+```
 
 Die Minimap erzeugst du aus dem `plan.json` des Kits:
 

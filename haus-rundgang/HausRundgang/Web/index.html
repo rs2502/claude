@@ -42,6 +42,10 @@
   #load b { font-size: 26px; } #load i { font-style: normal; font-weight: 600; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; margin-top: 8px; opacity: .6; }
   #bar { width: 180px; height: 5px; background: rgba(28, 20, 16, .12); margin-top: 16px; border-radius: 3px; overflow: hidden; } #bar div { height: 100%; width: 0; background: var(--orange); transition: width .2s; }
   .demo #hint { display: none; }
+  #map { pointer-events: auto; cursor: pointer; }
+  .desk #map { width: 20vw; max-width: 240px; }
+  .desk #stick { display: none; }
+  .desk #hint { font-size: 12px; bottom: 16px; }
 </style>
 <script>
   // Show load problems in the window instead of an endless "loading" screen.
@@ -85,6 +89,8 @@ import { DRACOLoader } from './three/examples/jsm/loaders/DRACOLoader.js';
 
 const params = new URLSearchParams(location.search);
 const DEMO = params.has('demo');
+const DESK = matchMedia('(hover: hover) and (pointer: fine)').matches;              // Mac / mouse: keyboard + mouse controls
+if (DESK) document.body.classList.add('desk');
 if (DEMO) document.body.classList.add('demo');
 if (params.has('step')) window.__manual = true;                              // capture script advances the clock itself
 const $ = (id) => document.getElementById(id);
@@ -172,13 +178,15 @@ loader.load('house.glb', async (gltf) => {
   try { await document.fonts.ready; } catch (e) {}
   ready = true; window.__ready = true;
   const L = $('load'); L.style.opacity = 0; setTimeout(() => L.remove(), 600);
-  setTimeout(() => { const h = $('hint'); if (h) h.style.opacity = 0; }, 6000);
+  if (DESK) $('hint').textContent = 'W A S D / PFEILE LAUFEN · SHIFT RENNEN · MAUS ZIEHEN = UMSCHAUEN · KLICK AUF BODEN ODER KARTE = DORTHIN GEHEN';
+  buildGrid();
+  setTimeout(() => { const h = $('hint'); if (h) h.style.opacity = 0; }, DESK ? 14000 : 6000);
 }, (e) => { if (e.total) bar.style.width = (100 * e.loaded / e.total).toFixed(0) + '%'; },
    (err) => { $('loadtxt').textContent = 'could not load house.glb'; console.error(err); });
 
 // ---------------------------------------------------------------- collision (circle vs wall / furniture boxes, with sliding)
-function blocked(x, y) {
-  const r = nav.radius;
+function blocked(x, y, extra = 0) {
+  const r = nav.radius + extra;
   for (const b of nav.boxes) if (x > b[0] - r && x < b[2] + r && y > b[1] - r && y < b[3] + r) return true;
   return false;
 }
@@ -189,6 +197,83 @@ function move(dx, dy) {
   state.walked += Math.hypot(state.x - x0, state.y - y0);
   return moved;
 }
+
+// walking with keys / stick: when the way ahead is blocked (e.g. a door frame), steer round it,
+// preferring the direction from which the wanted heading opens up again
+function walk(dx, dy) {
+  if (!blocked(state.x + dx, state.y + dy)) return move(dx, dy);
+  const L = Math.hypot(dx, dy); if (L < 1e-7) return false;
+  const ux = dx / L, uy = dy / L; let best = null, bestScore = -Infinity;
+  // door magnet: look up to 0.7 m to each side for a gap in the wanted direction and slide towards it
+  const px = -uy, py = ux, here = { x: state.x, y: state.y };
+  for (let o = 0.05; o <= 0.701; o += 0.05) for (const sg of [1, -1]) {
+    const ox = state.x + px * o * sg, oy = state.y + py * o * sg;
+    if (blocked(ox, oy) || !clearLine(here, { x: ox, y: oy })) continue;
+    let free = 0; while (free < 6 && !blocked(ox + ux * 0.1 * (free + 1), oy + uy * 0.1 * (free + 1))) free++;
+    if (free >= 5) { const st = Math.min(o, L); return move(px * sg * st, py * sg * st); }
+  }
+  for (const a of [0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.4, -1.4]) {
+    const c = Math.cos(a), sn = Math.sin(a), k = Math.max(0.4, c);
+    const ex = (dx * c - dy * sn) * k, ey = (dx * sn + dy * c) * k, nx = state.x + ex, ny = state.y + ey;
+    if (blocked(nx, ny)) continue;
+    let free = 0; while (free < 10 && !blocked(nx + ux * 0.1 * (free + 1), ny + uy * 0.1 * (free + 1))) free++;
+    if (free < 1) continue;
+    const score = free - Math.abs(a) * 0.5;
+    if (score > bestScore) { bestScore = score; best = [ex, ey]; }
+  }
+  return best ? move(best[0], best[1]) : move(dx, dy);
+}
+
+// ---------------------------------------------------------------- path finding (click a spot or the map: walk there round walls, through doors)
+let grid = null;
+function buildGrid() {
+  const [x0, y0, x1, y1] = nav.minimap.world, c = 0.1, W = Math.ceil((x1 - x0) / c), H = Math.ceil((y1 - y0) / c), g = new Uint8Array(W * H);
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) g[j * W + i] = blocked(x0 + (i + 0.5) * c, y0 + (j + 0.5) * c, 0.03) ? 1 : 0;
+  grid = { x0, y0, c, W, H, g };
+}
+const cellOf = (x, y) => [Math.floor((x - grid.x0) / grid.c), Math.floor((y - grid.y0) / grid.c)];
+const freeCell = (i, j) => i >= 0 && j >= 0 && i < grid.W && j < grid.H && !grid.g[j * grid.W + i];
+function nearestFree([i, j], R) {
+  if (freeCell(i, j)) return [i, j];
+  for (let r = 1; r <= R; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++)
+    if (Math.max(Math.abs(di), Math.abs(dj)) === r && freeCell(i + di, j + dj)) return [i + di, j + dj];
+  return null;
+}
+function clearLine(a, b) {
+  const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 0.05);
+  for (let i = 1; i <= n; i++) { const t = i / n; if (blocked(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t)) return false; }
+  return true;
+}
+function findPath(tx, ty) {
+  if (!grid) return null;
+  const s = nearestFree(cellOf(state.x, state.y), 4), t = nearestFree(cellOf(tx, ty), 15);
+  if (!s || !t) return null;
+  const W = grid.W, N = W * grid.H, S = s[1] * W + s[0], T = t[1] * W + t[0];
+  const gs = new Float32Array(N).fill(Infinity), from = new Int32Array(N).fill(-1), done = new Uint8Array(N), heap = [];
+  const push = (f, n) => { heap.push([f, n]); let i = heap.length - 1; while (i > 0) { const q = (i - 1) >> 1; if (heap[q][0] <= heap[i][0]) break; [heap[q], heap[i]] = [heap[i], heap[q]]; i = q; } };
+  const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i;
+    if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
+  const h = (n) => { const dx = Math.abs(n % W - t[0]), dy = Math.abs(((n / W) | 0) - t[1]); return Math.max(dx, dy) + 0.414 * Math.min(dx, dy); };
+  gs[S] = 0; push(h(S), S);
+  while (heap.length) {
+    const n = pop()[1]; if (done[n]) continue; done[n] = 1; if (n === T) break;
+    const i = n % W, j = (n / W) | 0;
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+      if (!di && !dj) continue; const a = i + di, b = j + dj;
+      if (!freeCell(a, b) || (di && dj && (!freeCell(i + di, j) || !freeCell(i, j + dj)))) continue;
+      const m = b * W + a, g2 = gs[n] + (di && dj ? 1.414 : 1);
+      if (g2 < gs[m]) { gs[m] = g2; from[m] = n; push(g2 + h(m), m); }
+    }
+  }
+  if (T !== S && from[T] < 0) return null;
+  const pts = []; for (let n = T; n !== -1; n = from[n]) pts.push({ x: grid.x0 + (n % W + 0.5) * grid.c, y: grid.y0 + (((n / W) | 0) + 0.5) * grid.c });
+  pts.reverse();
+  if (!blocked(tx, ty)) pts.push({ x: tx, y: ty });
+  const out = []; let a = { x: state.x, y: state.y }, k = 0;                  // string pulling: keep only the corners
+  while (k < pts.length) { let far = k; while (far + 1 < pts.length && clearLine(a, pts[far + 1])) far++; out.push(pts[far]); a = pts[far]; k = far + 1; }
+  return out;
+}
+function goTo(tx, ty) { state.path = findPath(tx, ty) || [{ x: tx, y: ty }]; state.stuck = 0; }
 
 // ---------------------------------------------------------------- HUD (all animation runs on the simulation clock so a stepped capture stays in sync)
 const hud = { zone: null, seen: new Set(), toastT: -9, chipT: -9, rippleT: -9, rx: 0, ry: 0, swapT: -9, swapTo: 0, ghost: null };
@@ -221,14 +306,17 @@ function updateHud() {
 
 // ---------------------------------------------------------------- input: drag = look, tap = walk there, stick / WASD = walk
 const keys = {}; const stick = { x: 0, y: 0, id: null };
-window.addEventListener('keydown', (e) => { keys[e.code] = true; }); window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+const KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'Space']);
+window.addEventListener('keydown', (e) => { if (e.metaKey || e.ctrlKey) return; keys[e.code] = true; if (KEYS.has(e.code)) e.preventDefault(); });
+window.addEventListener('keyup', (e) => { keys[e.code] = false; if (KEYS.has(e.code)) e.preventDefault(); });
+window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 let drag = null;
 canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moved: 0 }; });
 canvas.addEventListener('pointermove', (e) => {
   if (!drag || e.pointerId !== drag.id) return;
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
-  const k = 0.0042 * (camera.fov / 70);
-  state.yaw += dx * k; state.pitch = Math.max(-1.1, Math.min(1.1, state.pitch + dy * k));
+  const mouse = e.pointerType === 'mouse', k = (mouse ? 0.0036 : 0.0042) * (camera.fov / 70), sg = mouse ? -1 : 1;
+  state.yaw += sg * dx * k; state.pitch = Math.max(-1.1, Math.min(1.1, state.pitch + sg * dy * k));
 });
 const ray = new THREE.Raycaster(); const floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 function endDrag(e) {
@@ -239,7 +327,7 @@ function endDrag(e) {
     const hit = new THREE.Vector3();
     if (ray.ray.intersectPlane(floor, hit)) {
       const tx = hit.x, ty = -hit.z, d = Math.hypot(tx - state.x, ty - state.y);
-      if (d < 18) { state.target = { x: tx, y: ty }; state.stuck = 0; ripple(e.clientX, e.clientY); }
+      if (d < 40) { goTo(tx, ty); ripple(e.clientX, e.clientY); }
     }
   }
   drag = null;
@@ -252,7 +340,14 @@ function stickMove(e) {
   const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
   stick.x = x; stick.y = y; setKnob(x, y, 0);
 }
-stickEl.addEventListener('pointerdown', (e) => { stickEl.setPointerCapture(e.pointerId); stick.id = e.pointerId; state.target = null; stickMove(e); e.stopPropagation(); });
+// click / tap on the minimap: walk to that spot
+$('map').addEventListener('pointerdown', (e) => {
+  if (!ready || DEMO) return;
+  const r = mapc.getBoundingClientRect(), [x0, y0, x1, y1] = nav.minimap.world;
+  goTo(x0 + (e.clientX - r.left) / r.width * (x1 - x0), y1 - (e.clientY - r.top) / r.height * (y1 - y0));
+  ripple(e.clientX, e.clientY); e.preventDefault(); e.stopPropagation();
+});
+stickEl.addEventListener('pointerdown', (e) => { stickEl.setPointerCapture(e.pointerId); stick.id = e.pointerId; state.path = null; stickMove(e); e.stopPropagation(); });
 stickEl.addEventListener('pointermove', (e) => { if (e.pointerId === stick.id) stickMove(e); });
 const stickEnd = (e) => { if (e.pointerId === stick.id) { stick.id = null; stick.x = stick.y = 0; setKnob(0, 0, 0); } };
 stickEl.addEventListener('pointerup', stickEnd); stickEl.addEventListener('pointercancel', stickEnd);
@@ -322,17 +417,25 @@ function step(dt) {
   } else {
     let f = 0, s = 0;
     if (keys.KeyW || keys.ArrowUp) f += 1; if (keys.KeyS || keys.ArrowDown) f -= 1; if (keys.KeyD) s += 1; if (keys.KeyA) s -= 1;
-    if (keys.ArrowLeft) state.yaw += 1.6 * dt; if (keys.ArrowRight) state.yaw -= 1.6 * dt;
+    const turn = 2.0 * dt;
+    if (keys.ArrowLeft || keys.KeyQ) state.yaw += turn; if (keys.ArrowRight || keys.KeyE) state.yaw -= turn;
     f += -stick.y; s += stick.x;
-    const speed = 1.7;
+    const run = keys.ShiftLeft || keys.ShiftRight, speed = (DESK ? 2.0 : 1.7) * (run ? 2.0 : 1);
     if (Math.abs(f) + Math.abs(s) > 0.05) {
-      state.target = null;
-      const fx = -Math.sin(state.yaw), fy = Math.cos(state.yaw), rx = Math.cos(state.yaw), ry = Math.sin(state.yaw);
-      move((fx * f + rx * s) * speed * dt, (fy * f + ry * s) * speed * dt);
-    } else if (state.target) {
-      const dx = state.target.x - state.x, dy = state.target.y - state.y, d = Math.hypot(dx, dy);
-      if (d < 0.12) state.target = null;
-      else { const st = Math.min(d, speed * dt); if (!move(dx / d * st, dy / d * st)) { state.stuck += dt; if (state.stuck > 0.4) state.target = null; } }
+      state.path = null;
+      const n = Math.max(1, Math.hypot(f, s)), fx = -Math.sin(state.yaw), fy = Math.cos(state.yaw), rx = Math.cos(state.yaw), ry = Math.sin(state.yaw);
+      walk((fx * f + rx * s) / n * speed * dt, (fy * f + ry * s) / n * speed * dt);
+    } else if (state.path) {
+      const tg = state.path[0], dx = tg.x - state.x, dy = tg.y - state.y, d = Math.hypot(dx, dy);
+      if (d < 0.08) { state.path.shift(); if (!state.path.length) state.path = null; }
+      else {
+        const st = Math.min(d, speed * dt);
+        if (move(dx / d * st, dy / d * st)) state.stuck = 0; else if ((state.stuck += dt) > 0.6) state.path = null;
+        if (!drag && d > 0.3) {                                                // turn to face where we are walking
+          let diff = Math.atan2(-dx, dy) - state.yaw; diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+          state.yaw += diff * Math.min(1, dt * 3.5);
+        }
+      }
     }
     camera.position.copy(P(state.x, state.y, nav.eye + 0.018 * Math.sin(state.walked * 8.8)));
     camera.rotation.set(state.pitch, state.yaw, 0);
@@ -353,9 +456,9 @@ window.__pendantShare = () => {
   return worst;
 };
 window.__advance = (dt) => { step(dt); return { x: state.x, y: state.y, zone: hud.zone, seen: hud.seen.size, pend: window.__pendantShare() }; };   // deterministic stepping for the capture script
-window.__state = state;
+window.__state = state; window.__goTo = (x, y) => goTo(x, y);
 let last = performance.now();
-function loop(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; if (!window.__manual) step(dt); requestAnimationFrame(loop); }
+function loop(now) { const dt = Math.min(0.1, (now - last) / 1000); last = now; if (!window.__manual) step(dt); requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
 </script>
 </body>

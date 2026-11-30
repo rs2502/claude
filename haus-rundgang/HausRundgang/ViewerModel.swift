@@ -84,7 +84,10 @@ final class ViewerModel: ObservableObject {
 
     func load(query: String = "") {
         guard let base = baseURL, let url = URL(string: "index.html" + query, relativeTo: base) else { return }
-        webView?.load(URLRequest(url: url, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData))
+        guard let webView else { return }
+        webView.load(URLRequest(url: url, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData))
+        // keyboard goes straight to the 3D view, no click needed first
+        DispatchQueue.main.async { webView.window?.makeFirstResponder(webView) }
     }
 }
 
