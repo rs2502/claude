@@ -1,0 +1,5 @@
+build/
+Haus-Rundgang.app/
+xcuserdata/
+*.xcuserstate
+.DS_Store
