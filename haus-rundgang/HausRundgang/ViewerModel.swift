@@ -1,27 +1,37 @@
 import AppKit
+import Network
 import SwiftUI
 import UniformTypeIdentifiers
 import WebKit
 
-/// The pages are served from the app bundle through a custom `haus://` scheme, so that
-/// fetch(), ES modules and the Draco WebAssembly decoder work exactly as they do on a web server.
-/// house.glb, nav.json and minimap.png come from the folder the user opened, or from the
-/// bundled sample house when no folder is open.
-let appScheme = "haus"
-let startURL = URL(string: "\(appScheme)://app/index.html")!
+/// The viewer pages are served by a tiny HTTP server inside the app, bound to 127.0.0.1 only,
+/// so that ES modules, fetch() and the Draco WebAssembly decoder behave exactly as on a web server.
+/// house.glb, nav.json and minimap.png come from the folder the user opened, or from the bundled
+/// sample house when no folder is open.
 let houseFiles: Set<String> = ["house.glb", "nav.json", "minimap.png"]
 
 @MainActor
 final class ViewerModel: ObservableObject {
     @Published private(set) var houseFolder: URL?
+    @Published private(set) var baseURL: URL?
     weak var webView: WKWebView?
-    let schemeHandler: HouseSchemeHandler
+    let server: LocalServer
 
     init() {
         guard let webRoot = Bundle.main.url(forResource: "Web", withExtension: nil) else {
             fatalError("Web folder is missing from the app bundle")
         }
-        schemeHandler = HouseSchemeHandler(webRoot: webRoot)
+        server = LocalServer(webRoot: webRoot)
+        server.start { [weak self] port in
+            guard let self else { return }
+            self.baseURL = URL(string: "http://127.0.0.1:\(port)/")
+            self.load()
+        } failed: { message in
+            let alert = NSAlert()
+            alert.messageText = "Der interne Server konnte nicht starten"
+            alert.informativeText = message
+            alert.runModal()
+        }
     }
 
     var windowTitle: String {
@@ -36,7 +46,6 @@ final class ViewerModel: ObservableObject {
         panel.canChooseDirectories = true
         panel.canChooseFiles = true
         panel.allowsMultipleSelection = false
-        panel.allowedContentTypes = [.folder, UTType(filenameExtension: "glb") ?? .data, .json]
         guard panel.runModal() == .OK, let url = panel.url else { return }
         open(url)
     }
@@ -58,25 +67,24 @@ final class ViewerModel: ObservableObject {
             return
         }
         houseFolder = folder
-        schemeHandler.houseFolder = folder
+        server.houseFolder = folder
         NSDocumentController.shared.noteNewRecentDocumentURL(folder)
         load()
     }
 
     func loadSample() {
         houseFolder = nil
-        schemeHandler.houseFolder = nil
+        server.houseFolder = nil
         load()
     }
 
     func reload() { load() }
 
-    func playDemo() {
-        webView?.load(URLRequest(url: URL(string: "\(appScheme)://app/index.html?demo=1")!))
-    }
+    func playDemo() { load(query: "?demo=1") }
 
-    func load() {
-        webView?.load(URLRequest(url: startURL, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData))
+    func load(query: String = "") {
+        guard let base = baseURL, let url = URL(string: "index.html" + query, relativeTo: base) else { return }
+        webView?.load(URLRequest(url: url, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData))
     }
 }
 
@@ -88,14 +96,13 @@ struct ViewerWebView: NSViewRepresentable {
 
     func makeNSView(context: Context) -> DropWebView {
         let config = WKWebViewConfiguration()
-        config.setURLSchemeHandler(model.schemeHandler, forURLScheme: appScheme)
         config.preferences.setValue(true, forKey: "developerExtrasEnabled")
         let webView = DropWebView(frame: .zero, configuration: config)
         webView.setValue(false, forKey: "drawsBackground")
         if #available(macOS 13.3, *) { webView.isInspectable = true }
         webView.onDrop = { [weak model] url in model?.open(url) }
         model.webView = webView
-        webView.load(URLRequest(url: startURL))
+        model.load()                       // no-op until the server is ready; it loads itself then
         return webView
     }
 
@@ -135,60 +142,111 @@ final class DropWebView: WKWebView {
     }
 }
 
-// MARK: - haus:// scheme
+// MARK: - Local HTTP server (127.0.0.1 only)
 
-@MainActor
-final class HouseSchemeHandler: NSObject, WKURLSchemeHandler {
+final class LocalServer {
     let webRoot: URL
-    /// WebKit calls the scheme handler on the main thread, like everything else here.
-    var houseFolder: URL?
+    private let queue = DispatchQueue(label: "haus-rundgang.server")
+    private var listener: NWListener?
+    private let lock = NSLock()
+    private var folder: URL?
+
+    var houseFolder: URL? {
+        get { lock.withLock { folder } }
+        set { lock.withLock { folder = newValue } }
+    }
 
     init(webRoot: URL) { self.webRoot = webRoot }
 
-    func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
-        guard let url = task.request.url else { return }
-        var path = url.path.removingPercentEncoding ?? url.path
+    func start(ready: @escaping @MainActor (UInt16) -> Void, failed: @escaping @MainActor (String) -> Void) {
+        do {
+            let params = NWParameters.tcp
+            params.requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: .any)
+            params.allowLocalEndpointReuse = true
+            let listener = try NWListener(using: params)
+            listener.stateUpdateHandler = { [weak listener] state in
+                switch state {
+                case .ready:
+                    let port = listener?.port?.rawValue ?? 0
+                    Task { @MainActor in ready(port) }
+                case .failed(let error):
+                    Task { @MainActor in failed(error.localizedDescription) }
+                default: break
+                }
+            }
+            listener.newConnectionHandler = { [weak self] connection in self?.accept(connection) }
+            listener.start(queue: queue)
+            self.listener = listener
+        } catch {
+            Task { @MainActor in failed(error.localizedDescription) }
+        }
+    }
+
+    private func accept(_ connection: NWConnection) {
+        connection.start(queue: queue)
+        receive(connection, buffer: Data())
+    }
+
+    private func receive(_ connection: NWConnection, buffer: Data) {
+        connection.receive(minimumIncompleteLength: 1, maximumLength: 65536) { [weak self] data, _, isComplete, error in
+            guard let self else { connection.cancel(); return }
+            var buffer = buffer
+            if let data { buffer.append(data) }
+            if let end = buffer.range(of: Data("\r\n\r\n".utf8)) {
+                self.respond(connection, head: String(decoding: buffer[..<end.lowerBound], as: UTF8.self))
+            } else if isComplete || error != nil || buffer.count > 65536 {
+                connection.cancel()
+            } else {
+                self.receive(connection, buffer: buffer)
+            }
+        }
+    }
+
+    private func respond(_ connection: NWConnection, head: String) {
+        let requestLine = head.split(separator: "\r\n").first ?? ""
+        let parts = requestLine.split(separator: " ")
+        let method = parts.first.map(String.init) ?? ""
+        var target = parts.count > 1 ? String(parts[1]) : "/"
+        if let q = target.firstIndex(where: { $0 == "?" || $0 == "#" }) { target = String(target[..<q]) }
+
+        let (status, body, type): (Int, Data, String) =
+            (method == "GET" || method == "HEAD") ? file(for: target) : (405, Data("method not allowed".utf8), "text/plain")
+        let reason = status == 200 ? "OK" : (status == 404 ? "Not Found" : "Error")
+        let header = "HTTP/1.1 \(status) \(reason)\r\n"
+            + "Content-Type: \(type)\r\n"
+            + "Content-Length: \(body.count)\r\n"
+            + "Cache-Control: no-store\r\n"
+            + "Connection: close\r\n\r\n"
+        var out = Data(header.utf8)
+        if method != "HEAD" { out.append(body) }
+        connection.send(content: out, isComplete: true, completion: .contentProcessed { _ in connection.cancel() })
+    }
+
+    private func file(for target: String) -> (Int, Data, String) {
+        var path = target.removingPercentEncoding ?? target
         while path.hasPrefix("/") { path.removeFirst() }
         if path.isEmpty { path = "index.html" }
+        guard !path.split(separator: "/").contains("..") else { return (404, Data("not found".utf8), "text/plain") }
 
         var candidates: [URL] = []
-        if !path.split(separator: "/").contains("..") {
-            if houseFiles.contains(path) {
-                if let folder = houseFolder { candidates.append(folder.appendingPathComponent(path)) }
-                candidates.append(webRoot.appendingPathComponent("sample").appendingPathComponent(path))
+        if houseFiles.contains(path) {
+            if let folder = houseFolder {
+                candidates.append(folder.appendingPathComponent(path))
+                // a custom house without its own minimap must not show the sample's map
+                if path != "minimap.png" { candidates.append(webRoot.appendingPathComponent("sample/" + path)) }
             } else {
-                candidates.append(webRoot.appendingPathComponent(path))
+                candidates.append(webRoot.appendingPathComponent("sample/" + path))
             }
+        } else {
+            candidates.append(webRoot.appendingPathComponent(path))
         }
-
-        // A custom house folder without its own minimap must not fall back to the sample's map.
-        if path == "minimap.png", houseFolder != nil { candidates = Array(candidates.prefix(1)) }
-
-        for file in candidates {
-            if let data = try? Data(contentsOf: file) {
-                respond(task, url: url, status: 200, data: data, type: mimeType(file.pathExtension))
-                return
-            }
+        for url in candidates {
+            if let data = try? Data(contentsOf: url) { return (200, data, Self.mimeType(url.pathExtension)) }
         }
-        respond(task, url: url, status: 404, data: Data("not found".utf8), type: "text/plain")
+        return (404, Data("not found".utf8), "text/plain")
     }
 
-    func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) {}
-
-    private func respond(_ task: WKURLSchemeTask, url: URL, status: Int, data: Data, type: String) {
-        let headers = [
-            "Content-Type": type,
-            "Content-Length": String(data.count),
-            "Cache-Control": "no-store",
-            "Access-Control-Allow-Origin": "*",
-        ]
-        let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: "HTTP/1.1", headerFields: headers)!
-        task.didReceive(response)
-        task.didReceive(data)
-        task.didFinish()
-    }
-
-    private func mimeType(_ ext: String) -> String {
+    private static func mimeType(_ ext: String) -> String {
         switch ext.lowercased() {
         case "html": return "text/html; charset=utf-8"
         case "js", "mjs": return "text/javascript; charset=utf-8"

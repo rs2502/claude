@@ -43,6 +43,16 @@
   #bar { width: 180px; height: 5px; background: rgba(28, 20, 16, .12); margin-top: 16px; border-radius: 3px; overflow: hidden; } #bar div { height: 100%; width: 0; background: var(--orange); transition: width .2s; }
   .demo #hint { display: none; }
 </style>
+<script>
+  // Show load problems in the window instead of an endless "loading" screen.
+  window.__fail = (m) => { if (window.__ready) return; const t = document.getElementById('loadtxt'); if (t) { t.textContent = m; t.style.textTransform = 'none'; t.style.maxWidth = '80vw'; t.style.textAlign = 'center'; } };
+  addEventListener('error', (e) => {
+    if (e instanceof ErrorEvent) __fail('Fehler: ' + e.message);
+    else if (e.target && e.target.tagName === 'SCRIPT') __fail('Skript nicht geladen: ' + (e.target.src || 'Modul'));
+  }, true);
+  addEventListener('unhandledrejection', (e) => __fail('Fehler: ' + ((e.reason && e.reason.message) || e.reason)));
+  setTimeout(() => __fail('Lädt seit 25 s … Rechtsklick → „Element untersuchen“ → Konsole zeigt den Grund.'), 25000);
+</script>
 <script type="importmap">
 { "imports": { "three": "./three/build/three.module.js", "three/addons/": "./three/examples/jsm/" } }
 </script>
