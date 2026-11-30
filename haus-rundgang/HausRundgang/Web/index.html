@@ -48,13 +48,21 @@
   window.__fail = (m) => { if (window.__ready) return; const t = document.getElementById('loadtxt'); if (t) { t.textContent = m; t.style.textTransform = 'none'; t.style.maxWidth = '80vw'; t.style.textAlign = 'center'; } };
   addEventListener('error', (e) => {
     if (e instanceof ErrorEvent) __fail('Fehler: ' + e.message);
-    else if (e.target && e.target.tagName === 'SCRIPT') __fail('Skript nicht geladen: ' + (e.target.src || 'Modul'));
+    else if (e.target && e.target.tagName === 'SCRIPT') { __fail('Skript nicht geladen: ' + (e.target.src || 'Modul') + ' – prüfe Dateien …'); __probe(); }
   }, true);
+  window.__probe = async () => {
+    const files = ['three/build/three.module.js', 'three/examples/jsm/loaders/GLTFLoader.js', 'three/examples/jsm/loaders/DRACOLoader.js',
+                   'three/examples/jsm/utils/BufferGeometryUtils.js', 'nav.json', 'house.glb'];
+    const out = [];
+    for (const f of files) {
+      try { const r = await fetch(f, { cache: 'no-store' }); const b = await r.arrayBuffer(); out.push(f.split('/').pop() + ' ' + r.status + ' ' + b.byteLength + 'B'); }
+      catch (err) { out.push(f.split('/').pop() + ' FEHLER ' + err.message); }
+    }
+    const v = (navigator.userAgent.match(/Version\/([\d.]+)/) || navigator.userAgent.match(/AppleWebKit\/([\d.]+)/) || [])[1];
+    __fail('Modul-Fehler. WebKit ' + v + ' · ' + out.join(' · '));
+  };
   addEventListener('unhandledrejection', (e) => __fail('Fehler: ' + ((e.reason && e.reason.message) || e.reason)));
   setTimeout(() => __fail('Lädt seit 25 s … Rechtsklick → „Element untersuchen“ → Konsole zeigt den Grund.'), 25000);
-</script>
-<script type="importmap">
-{ "imports": { "three": "./three/build/three.module.js", "three/addons/": "./three/examples/jsm/" } }
 </script>
 </head>
 <body>
@@ -71,9 +79,9 @@
 <div id="hint" class="hud">DRAG TO LOOK · STICK OR TAP THE FLOOR TO WALK</div>
 <div id="load"><b>The Linden</b><i id="loadtxt">loading the house</i><div id="bar"><div></div></div></div>
 <script type="module">
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import * as THREE from './three/build/three.module.js';
+import { GLTFLoader } from './three/examples/jsm/loaders/GLTFLoader.js';
+import { DRACOLoader } from './three/examples/jsm/loaders/DRACOLoader.js';
 
 const params = new URLSearchParams(location.search);
 const DEMO = params.has('demo');
