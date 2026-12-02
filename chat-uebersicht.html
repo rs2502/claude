@@ -1,0 +1,202 @@
+<title>Meine Claude-Chats</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a calm app sidebar
+   IDEA the chat list of a desktop app, newest on top, grouped by day
+   PICTURE the list itself, full height, with date line and preview per chat
+   COLOUR white / near-black, grey meta, one blue for "wartet auf dich"
+   TYPE Inter throughout
+   LAYOUT one column up to 640px, search on top, sticky group headers */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#171717);--side:light-dark(#f9f9f9,#1f1f1f);--ink:light-dark(#0d0d0d,#ececec);--mute:light-dark(#6b6b6b,#a3a3a3);--line:light-dark(#ececec,#2c2c2c);--hover:light-dark(#efefef,#2a2a2a);--blue:light-dark(#2f6feb,#5b8ff5);--arch:light-dark(#9a9a9a,#777)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip}
+.wrap{max-width:640px;margin:0 auto;background:var(--side);min-height:100vh;border-inline:1px solid var(--line);padding-bottom:40px}
+header{position:sticky;top:0;z-index:3;background:var(--side);padding:18px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
+h1{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:0 0 2px}
+.sub{color:var(--mute);font-size:13px;margin:0 0 12px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+#q{flex:1 1 220px;font:16px Inter,system-ui,sans-serif;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.chip{font:13px Inter,system-ui,sans-serif;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:38px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grp{padding:0 max(8px,env(safe-area-inset-left,0px))}
+.gh{position:sticky;top:var(--hh,118px);z-index:2;background:var(--side);color:var(--mute);font-size:14px;font-weight:500;padding:18px 12px 6px}
+a.c{display:block;text-decoration:none;color:inherit;padding:9px 12px;border-radius:12px}
+a.c:hover,a.c:focus-visible{background:var(--hover);outline:none}
+.t{display:flex;align-items:baseline;gap:8px;font-size:15px;font-weight:500}
+.t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--blue);margin-left:auto;align-self:center}
+.tag{flex:none;font-size:12px;color:var(--mute);font-weight:400}
+.p{color:var(--mute);font-size:13px;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.d{white-space:nowrap}
+.d svg{width:12px;height:12px;vertical-align:-1px;margin-right:4px;stroke:currentColor;fill:none;stroke-width:2}
+.w{color:var(--blue)}
+.arch .t{color:var(--arch)}
+.empty{padding:40px 20px;color:var(--mute);text-align:center}
+.note{color:var(--mute);font-size:12px;padding:20px 20px 0}
+</style>
+
+<div class="wrap">
+  <header id="hd">
+    <h1>Meine Claude-Chats</h1>
+    <p class="sub" id="sub">Neueste oben · Stand 02.12.2026, 11:55 Uhr</p>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Chats durchsuchen" autocomplete="off">
+      <button class="chip" id="fWait" aria-pressed="false">Wartet auf dich</button>
+      <button class="chip" id="fArch" aria-pressed="true">Archivierte zeigen</button>
+    </div>
+  </header>
+  <main id="list"></main>
+  <p class="note">Momentaufnahme deiner letzten 100 Claude-Code-Sitzungen. Ein Klick öffnet den Chat. Blauer Punkt = Claude wartet auf deine Antwort. Grau = archiviert.</p>
+</div>
+
+<script>
+{
+const O={d:"Desktop",i:"iPhone",c:"Mac",w:"Web"};
+// [id, Titel, zuletzt aktiv (UTC), Herkunft, archiviert, wartet, Vorschau]
+const S=[
+["01A3s7uvUPJVHH3W5MsjR4u8","Letzte Chats oben in der Seitenleiste","2026-12-02T10:48:33Z","d",0,0,"Übersicht wie bei ChatGPT: neueste Chats oben, nach Tagen gruppiert."],
+["01A3s7uuUUV2yP4y8mBDWGPa","Effekte hinzufügen","2026-12-02T09:59:38Z","i",0,0,"Location-Sheet mit sechs Ansichten für den Wintergarten-Bungalow, Prompt in Location_Sheet_Prompts.md."],
+["01A3s7uu5cZgMEVSq3PYXDQ3","Ackermann Profi-Wintergarten","2026-12-02T09:16:18Z","c",0,0,"Bereit zur Durchsicht."],
+["01A3s7utWpLzWyV5Gqdb2vHA","Wo ist Ackermann geblieben?","2026-12-01T23:28:43Z","i",1,0,"Abgeschlossen."],
+["01A3s7uvRSCc5FXjKDMFTf9C","Weihnachtsgeschichte: einsamer Mann","2026-12-01T11:05:03Z","d",0,1,"Soll ich dir Clip 1 mit diesen drei Änderungen noch einmal komplett zum Kopieren geben?"],
+["01A3s7uszXgzVs1VZk56tXAJ","Haben wir das?","2026-12-01T05:50:41Z","i",0,0,"Default und Ackermann eingerichtet (ffmpeg, yt-dlp, Whisper, HyperFrames)."],
+["01A3s7uvUz2HByh94c3xx1nB","Banner-Lesbarkeit im Video","2026-11-30T20:10:26Z","i",0,1,"Soll ich diese Version auch wieder mit dem scharfen Banner als Schlussbild versehen?"],
+["01A3s7uwfK9EraixmE6SMNAJ","Video-Konzept für Kundenanfrage","2026-11-30T15:30:25Z","w",0,1,"Wie soll der 15-Sekunden-Clip entstehen? CapCut AI oder Higgsfield?"],
+["01A3s7uvNKvZfvjBApL4bn7R","Analyse und Erklärung","2026-11-30T11:08:53Z","d",0,0,"Ankunft zentriert im Raum, Zoom per Mausrad oder Trackpad. Update mit git pull und ./build.sh."],
+["01A3s7utZxcNZYXXwby7gKhh","a7iv-open-gate-test installation","2026-11-29T13:12:18Z","c",0,0,"C3953 und C3954 zeigen korrekt 5760×3840; Knopf erkennt jetzt auch HEVC."],
+["01A3s7ux8VmXKwH5wuUeDkMM","Effekte im Video","2026-11-27T09:48:10Z","c",0,1,"Passt Fassung 2, sodass ich als Nächstes weihnachtliche Musik unterlege?"],
+["01A3s7utusRkMKiPt3eVifZK","Erbschaft Warninghoff","2026-11-27T09:43:38Z","c",0,0,"Bereit zur Durchsicht."],
+["01A3s7uwgsALYsJ7E8u28qvg","Datum und Uhrzeit in Chats","2026-11-27T08:47:52Z","c",0,0,"Jede Antwort beginnt jetzt mit Datum und Uhrzeit (settings.json + globale CLAUDE.md)."],
+["01A3s7uttPcnc4odFGnqJGjK","Document execution request","2026-11-27T07:31:02Z","i",0,0,"yt-dlp 2026.11.23 installiert; Setup-Skript aktualisiert es bei jeder neuen Sitzung."],
+["01A3s7uwEyS8cFYGq4JTTwWR","Adventsgruß hinzufügen","2026-11-27T13:25:04Z","i",0,0,"CapCut-AI-Logo aus christmas_surprise_advent.mp4 entfernt."],
+["01A3s7utGA3BmjL1DXwmpHvt","Weihnachtsclip Ristorante Italia","2026-11-26T23:32:23Z","c",1,0,"1126_Advent_23s_v2.mp4: alle 11 Szenen mit Kamerabewegung."],
+["01A3s7uuUtHpiud5xGLx7LQT","Instagram Reel-Analyse","2026-11-26T23:32:23Z","i",1,0,"Video-Prompt für 15-s-Clip 9:16 mit deutschem Voiceover fertig."],
+["01A3s7ux18WawvWRBeYxptjo","Genjustsu workflow setup on Tein","2026-11-26T23:32:23Z","c",1,0,"Soll ich mit dem Klonen und dem Skript anfangen?"],
+["01A3s7usZzKHaPfFY7JrGtZd","iPad macOS compatibility","2026-11-26T23:32:23Z","c",1,0,"macOS läuft nicht auf dem iPad; Alternativen: Fernzugriff, Cloud-Mac, Sidecar."],
+["01A3s7uwdXF2DruS1ckbsvHE","Bildschirmaufnahme analysieren","2026-11-24T21:29:57Z","c",1,0,"22-s-Reel mit sechs Gerichten und Soundtrack in edit/top6-reel/."],
+["01A3s7uvnmqsmTtPiF59xFYm","Chat-Ordner organisieren","2026-11-24T21:29:57Z","c",1,0,"DISH – Kasse und Da Mimmo Speisekarte wieder angeheftet."],
+["01A3s7usdhJy3x1Ux8gny44t","OpenMontage capabilities","2026-11-24T21:29:57Z","c",1,0,"Echtes Video mit Fahrt bauen (kostet Credits) oder Projekt stoppen?"],
+["01A3s7uuY8W36KgZ25PQkp3e","CLl-Anything installation","2026-11-21T18:47:18Z","c",0,1,"Welche Clips soll ich für den Test nehmen?"],
+["01A3s7usywUPB86QjeKSi88M","Voice-over Lippensynchron in Voice Studio","2026-11-22T10:28:05Z","c",0,0,"VoiceStudio: Pausen, Stimmungen, Satz neu erzeugen – an Vito2 getestet."],
+["01A3s7uvXhyUzc7iA8PuuiTP","Video effects installation","2026-11-22T15:22:22Z","i",0,1,"Soll ich es dort unscharf machen oder per Zoom aus dem Bild schieben?"],
+["01A3s7uv2fjaSx2rD4QfYQKV","Restaurant Da Mimmo Lieferung","2026-11-19T17:23:40Z","c",1,0,"Jetzt flüssig mit 30 fps, keine doppelten Frames mehr."],
+["01A3s7uwtUukhERz9D3VRmaZ","Virales Reel erstellen","2026-11-19T17:23:40Z","c",1,0,"Patti Fisch oder Fleisch edel_Story.mp4, 4,5 s, mit Platz für Link-Sticker."],
+["01A3s7uwYdKVt9dL3hndMuJf","Lipsync-App","2026-11-18T17:54:30Z","c",1,0,"Abgeschlossen."],
+["01A3s7uuZBF7uDFRDyT1DkaJ","Effekte und Animation","2026-11-17T21:18:07Z","i",0,0,"ossobuco_v5.mp4 (12,9 s, 8 Schritte), Finish-Szene entfernt."],
+["01A3s7uuoZSXuhMA5axWafxo","Story für Primi Reel","2026-11-17T22:09:13Z","c",1,0,"Slide 1: „MEIN LIEBLING? IM REEL!“ neu gerendert."],
+["01A3s7uv9LpC7zUUCBRUdstp","Übersicht Aussprache in Video","2026-11-17T15:23:37Z","c",1,0,"Primi_v2.mp4 liegt in lio reels neben Primi.mp4."],
+["01A3s7uutBziXTNivXMdTWFr","Seedance 2.0 Prompt John Wick","2026-11-16T22:04:21Z","c",1,0,"8-s-Neon-Noir-Prompt (9:16, zwei Angreifer) geliefert."],
+["01A3s7utUSDyRaTibYqRk837","Diese Effekte","2026-11-16T21:22:53Z","i",0,0,"pasta-effects.mp4 mit neuen Effekten gepusht."],
+["01A3s7usrzWUA1dWa5aTWzrX","Apps in chat history","2026-11-16T13:27:33Z","c",1,0,"Auf deinen Wunsch nicht gebaut."],
+["01A3s7uufEsie4MizBx6XE8H","Video-Clip Schneiden und Effekte","2026-11-16T13:27:33Z","c",1,0,"Risotto_Polpo_Automatisch_v3.mp4 und Varianten in risto claude/edit."],
+["01A3s7uscQRRuGK8wR9omjMR","Anthropic skills automation","2026-11-16T13:27:33Z","c",1,0,"Extra_Karte_04_Secondi_Patti_Hardcuts_v3.mp4 plus Handy-Vorschau."],
+["01A3s7uvSsGHhzyqfQsP4sU8","Router performance issue","2026-11-16T06:05:50Z","i",0,0,"Cloud-Sitzung erreicht den Router nicht; lokal prüfen."],
+["01A3s7ut47jbmf1xZgfeKvry","Video 1 mit Sound und Effekten wie Video 2","2026-11-14T23:52:06Z","c",1,0,"Neuer antipasti-frau-Clip mit korrigiertem „Brusketta“."],
+["01A3s7utYtbzq7M7WnR67CJe","Beste Website für italienisches Restaurant","2026-11-13T16:26:34Z","c",0,0,"Hero am Desktop jetzt schwarz wie mobil; italia-komplett-update-v96.zip gepackt."],
+["01A3s7uu1BQ9yFtjPPoU35uD","Börsen-Einstieg für Anfänger","2026-11-13T10:37:45Z","c",1,0,"Trade Republic bis 100.000 € abgesichert, Service gemischt."],
+["01A3s7uwfoAc654dMENZjCyv","Italian menu reel Seedance","2026-11-12T23:24:03Z","c",1,0,"Sollen Gerichte und Preise so bleiben?"],
+["01A3s7utDEfwaMYpdG27cMcR","ElevenLabs API-Schlüssel Einbindung","2026-11-12T10:42:35Z","c",1,0,"Schlüssel eingerichtet; deutsche Stimme noch in der Voice Library hinzufügen."],
+["01A3s7uvKN5Cp3q2XZHwaF6A","DISH - Kasse","2026-11-12T10:42:35Z","c",1,0,"Miesmuscheln #439 und #440 im Menue Speciale zu 23,00 €."],
+["01A3s7uv8agLA5bXiD9uFnjh","ElevenLabs prüfen","2026-11-12T10:05:58Z","w",0,0,"Beide Konnektoren funktionieren; 25 deutsche Stimmen gefunden."],
+["01A3s7uu1sadeiTafVazSmAL","Automatisch","2026-11-12T10:04:37Z","i",0,1,"ElevenLabs-Konnektoren trennen, neu verbinden und Markus's Workspace wählen."],
+["01A3s7utz8Q8pp5tWwu4iRZr","Floor text intro from video clip","2026-11-12T00:27:15Z","c",1,0,"italia-extrakarte-diagonal.mp4: 37°, 9,5 s, 1080×1920."],
+["01A3s7uvtrwykpBkkTDtcG6n","Floored plugin installation","2026-11-12T00:27:15Z","c",1,0,"floored v0.1.3 installiert; /floored in neuer Sitzung nutzen."],
+["01A3s7uv1wZtdyJLmRv5RNwS","Photoshop-ähnliche Bildbearbeitung","2026-11-10T18:36:38Z","c",1,0,"Anpassen-Panel mit Weißabgleich, Tonwert und Präsenz-Reglern."],
+["01A3s7uxERDc5tA2asZLCpng","Instagram-Video-Analyse mit Effekten","2026-11-09T22:27:27Z","c",1,0,"Slide 1: „Zeig mir den Teller“; Slide 2: Ort Bruchhausen-Vilsen."],
+["01A3s7uwtnmdssXXYVDBzFfN","Oktopus statt Spaghetti","2026-11-09T22:27:27Z","c",1,0,"…comes_alive_oktopus.mp4 im Ordner lio reels."],
+["01A3s7uugEQsaiUdkdpZ2AiJ","Higgsfield setup","2026-11-09T22:27:27Z","c",1,0,"Higgsfield CLI v1.2.2 installiert, 572 Credits."],
+["01A3s7uwWkTJRoCur1vwdxNN","Website-Analyse Ristorante Pizzeria Italia","2026-11-09T22:27:28Z","c",1,0,"Abgeschlossen."],
+["01A3s7uu9eu8pUQLdGoMJ7GY","Day trader skill","2026-11-09T07:35:42Z","i",0,0,"11 trader-Skills installiert und gepusht."],
+["01A3s7uubgonYFg7kHV6JBAL","Animation für Website auf iPhone","2026-11-09T00:34:21Z","c",1,0,"Hero-Animation (~146 KB) in burrata-web/index.html."],
+["01A3s7uvcWwzsr7MhXr44nBw","Character sheet board","2026-11-09T00:34:21Z","c",1,0,"character-sheet-board.png (2688×1520) geliefert."],
+["01A3s7uv59K27fmSP2AiVWpP","Virale Animation","2026-11-08T00:31:59Z","c",1,0,"italia-burrata-reel.mp4, −14 LUFS, ohne Musikbett."],
+["01A3s7uuNbWi5eQ58E1AQam3","MCP integration","2026-11-05T23:25:50Z","c",1,0,"sume registriert; Preis-Bestätigungsregel gespeichert."],
+["01A3s7uvJykTuNpdkmSQ14oR","Video effects","2026-11-05T20:35:54Z","c",1,0,"Passt die Fassung, oder soll ich etwas ändern?"],
+["01A3s7uwaD4XUuJu5pTetQEM","Cartoonify skill installation","2026-11-05T20:35:54Z","c",1,0,"Chat ist schneller für deinen Fall."],
+["01A3s7utejLYX1QaMqzKWyFW","Simone","2026-11-05T06:28:32Z","i",0,0,"Drei Testvideos gerendert, video-effects.zip verschickt."],
+["01A3s7utuP9r2PjW9op3sGCk","Anthropic skills automation","2026-11-04T23:07:17Z","c",1,0,"Abgeschlossen."],
+["01A3s7uw6C6Dq9m6ofyisvin","Website showreel video","2026-11-03T20:15:44Z","i",0,1,"Mac oder iPhone? Was passiert beim Klick? Screenshot hilft."],
+["01RhwGpTrTMu29Yz7Pp3V8iJ","21st CLI setup","2026-10-25T12:01:17Z","i",0,1,"Neue Sitzung starten und „21st testen“ eingeben."],
+["01Aei75r2pCMt4T463rhXstH","Over-the-shoulder zoom effect","2026-10-22T19:33:29Z","i",0,0,"Fertiges 9:16-Partyvideo im Chat."],
+["01S3xUKHKRgmgE5NGjYKZkx7","React installation check","2026-10-22T18:58:06Z","i",0,0,"Bereit zur Durchsicht."],
+["01Gq8kmrfx97RzrFsdqSJNNN","Edit setup installation","2026-10-22T12:52:22Z","i",0,0,"Repo nach ~/claude-videos geklont."],
+["01Nu61rezMSeESLdv6m3hCCw","Ristorante Pizzeria Italia motion reel","2026-10-19T08:17:42Z","i",0,0,"Showreel gerendert (10 MB Share, 75 MB Master)."],
+["01R4n63u8KZJPx4TbbvYpFPK","Ristorante Pizzeria Italia Werbefilm","2026-10-17T06:13:05Z","i",0,0,"Knöpfe „Video speichern“ und „Ohne Musik speichern“."],
+["01EvpiCer8jEUdZsK2JRbd8E","Bauernhof Werbefilm","2026-10-16T11:29:42Z","i",0,0,"78-s-Hochformatvideo fertig (27 MB)."],
+["0177VzG5ikvrAGXutwc9dcp4","Kinetic-multicam installation","2026-10-15T07:39:23Z","d",0,0,"Kinetic-Multicam-Prompt für das Vitocook-Video fertig."],
+["018LSdt3croYRtXRL92Fn9PN","Reel schneiden mit AFX, Hook und Text Overlay","2026-10-14T14:27:40Z","d",0,0,"Drei Caption-Varianten zur Kürbispizza."],
+["014Cr2jihwvmt2YsrN6TpWta","Video-Text Zoom-Animation","2026-10-14T12:21:00Z","d",0,0,"Video-Prompt mit exakter Schreibweise und Negativ-Prompt."],
+["01PNQcnrU4c19oGma5PBmHgP","Reel-Analyse mit AFX und SFX","2026-10-13T22:10:38Z","d",0,0,"Punkte 1–6 umgesetzt; 7–8 offen."],
+["01U2P5nZTaKt8bNQ8BnTHAJz","Dynamisches Motion-Graphics-Video","2026-10-13T15:13:07Z","i",0,0,"startseite.html fertig; bei Strato in „start“ hochladen."],
+["01TuP8NLPGdfC3LpPAezUwBt","Pizza Diavolo image prompts","2026-10-13T08:38:42Z","d",0,0,"Eigene Kamerafahrt pro Einstellung, 13 Shots."],
+["017YwX7xHZgWbGi9NAMkE19q","Editorial restaurant experience","2026-10-12T10:19:51Z","i",0,0,"Video und Überschrift stapeln sich auf Handy und Tablet."],
+["01HWDVwTNkNMGHBQYLeC1Qkj","Analyse erforderlich","2026-10-10T14:23:44Z","d",0,0,"vito-pasta-quiz-12-v5.mp4 (24,45 s) mit Voiceover v5."],
+["017nHSifHRf5J2uqtdk5kQFL","Analyse anfordern","2026-10-09T21:12:25Z","d",0,0,"Muscheln als Tagespreis, lange Namen gekürzt."],
+["011o3f9BvshyTks3gwYS1JmS","Kaffeemaschinen-Scroll-Animation","2026-10-08T12:29:29Z","d",0,0,"cappuccino-scroll/index.html fertig."],
+["01K3fWuyS5J6RDP9nA3JhYcY","Analyse und Kommentare","2026-10-07T12:32:18Z","d",0,0,"Pasta-Quiz-Videos, Tonspuren, Skript und ElevenLabs-Flow."],
+["01MSQUyDDZy665ggdxVG1cz4","Reel zu Story konvertieren","2026-10-04T10:05:12Z","d",0,0,"8-s-Story mit Steinpilz-Tagliatelle und Trüffel."],
+["015nd3VMA3S1s4sgD5y6WpSF","Webseite-Preisgestaltung","2026-10-02T11:27:28Z","d",0,0,"Onepager 800–2.000 €, kleine Seite 2–5.000 €, groß 5–10.000 €+."],
+["017qec74nKNKSzXX4fo9hw23","Restaurant-Gerichte Webapp","2026-10-01T21:19:34Z","d",0,0,"App als Artifact online und auf GitHub."],
+["01W1pf7W2cBCPD5qucQNAACT","Muschelgericht Video Prompt","2026-10-01T18:11:51Z","d",0,0,"15-s-Spot Meeresfrüchte-Flambé (16:9)."],
+["019BEXTKz1oz4mDDr4RhNwSo","New session","2026-09-29T06:58:43Z","d",0,1,"SKILL.md hochladen oder Schritte 1–3 bestätigen."],
+["01SaKabR659A8zHKaMttKkcQ","Google Gemini skills","2026-09-27T20:56:23Z","d",0,1,"Was hattest du mit Gemini vor?"],
+["015WTnmknB568RjyPVfexa8S","Bedeutung klären","2026-09-27T08:57:54Z","d",0,0,"Meta-Werbetreibenden-Verifizierung: Organisation statt Person."],
+["01Vw5TiqdddYZpujwEjAMWWx","Higgsfield API","2026-09-27T06:33:24Z","d",0,1,"Screenshot vom App-Menü schicken oder Browser/Handy bestätigen."],
+["01CNB8z6eHpzpGC4UnJZ4wKo","Erster termin 1080 musik","2026-09-14T22:51:38Z","c",1,0,"Abgeschlossen."],
+["014P37q2oVi956V1jUxgb4BS","Video editing with captions and animations","2026-09-14T22:51:38Z","c",1,0,"Abgeschlossen."],
+["01EEmacV7vY51aVp6vb2DQWn","Ristorante Italia Spezialmenü Overlay","2026-09-13T14:11:29Z","c",1,0,"Abgeschlossen."],
+["01XaQdHNVhCVCMLFksERuPYg","Prompt-Verbesserung","2026-09-11T20:28:48Z","c",1,0,"Abgeschlossen."],
+["01BWJCRijHGbrtdnaN28pcWb","Kostenlose Bildgenerierung","2026-09-10T17:32:04Z","c",1,0,"Abgeschlossen."],
+["01BWDfQYVE3PejwHvekx5bzX","Briefpapier","2026-09-10T11:46:48Z","c",1,0,"Abgeschlossen."],
+["01NgukHsWs4w58YBejxy3wky","Kameraeinstellung Statue","2026-09-09T17:47:47Z","c",1,0,"Abgeschlossen."],
+["01CQYeYmoPbY8CKH9HbbNogw","Fortbestand nach Herunterfahren und automatischer Neustart","2026-09-08T20:11:29Z","c",1,0,"Abgeschlossen."],
+["01D38frTXY9ykxd9spSqXtrf","HyperFrames video: menu speciale","2026-09-06T13:46:51Z","c",1,0,"Abgeschlossen."],
+["01DxDC2LEHEQc7TeU71C42KK","Claude Befehle mit Slash-Syntax","2026-09-06T07:02:13Z","c",1,0,"Abgeschlossen."]
+];
+const TZ="Europe/Berlin";
+const NOW=new Date("2026-12-02T10:55:00Z");
+const dayKey=d=>new Intl.DateTimeFormat("en-CA",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
+const fDate=d=>new Intl.DateTimeFormat("de-DE",{timeZone:TZ,day:"2-digit",month:"2-digit",year:"numeric"}).format(d);
+const fTime=d=>new Intl.DateTimeFormat("de-DE",{timeZone:TZ,hour:"2-digit",minute:"2-digit"}).format(d);
+const fWd=d=>new Intl.DateTimeFormat("de-DE",{timeZone:TZ,weekday:"long"}).format(d);
+const fMon=d=>new Intl.DateTimeFormat("de-DE",{timeZone:TZ,month:"long",year:"numeric"}).format(d);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const days=(a,b)=>Math.round((Date.parse(a)-Date.parse(b))/864e5);
+const today=dayKey(NOW);
+function group(d){
+  const n=days(today,dayKey(d));
+  if(n<=0)return"Heute";
+  if(n===1)return"Gestern";
+  if(n<7)return fWd(d);
+  if(n<30)return"Letzte 30 Tage";
+  return fMon(d);
+}
+const cal='<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+const data=S.map(r=>({id:r[0],t:r[1],d:new Date(r[2]),o:r[3],a:!!r[4],w:!!r[5],p:r[6]})).sort((x,y)=>y.d-x.d);
+const st={q:"",wait:false,arch:true};
+const list=document.getElementById("list");
+function render(){
+  const q=st.q.toLowerCase();
+  const rows=data.filter(c=>(st.arch||!c.a)&&(!st.wait||c.w)&&(!q||(c.t+" "+c.p).toLowerCase().includes(q)));
+  if(!rows.length){list.innerHTML='<div class="empty">Keine Chats gefunden.</div>';return}
+  const groups=[];
+  for(const c of rows){const g=group(c.d);let last=groups[groups.length-1];if(!last||last.g!==g){last={g,items:[]};groups.push(last)}last.items.push(c)}
+  list.innerHTML=groups.map(g=>'<section class="grp"><div class="gh">'+esc(g.g)+'</div>'+g.items.map(c=>
+    '<a class="c'+(c.a?' arch':'')+'" href="https://claude.ai/code/session_'+esc(c.id)+'">'+
+    '<div class="t"><span>'+esc(c.t)+'</span><em class="tag">'+esc(O[c.o])+'</em>'+(c.w?'<i class="dot" title="Wartet auf dich"></i>':'')+'</div>'+
+    '<div class="p"><span class="d">'+cal+esc(fDate(c.d))+' | '+esc(fTime(c.d))+' Uhr</span> '+(c.w?'<b class="w">Wartet: </b>':'')+esc(c.p)+'</div></a>'
+  ).join('')+'</section>').join('');
+}
+function hh(){const h=document.getElementById("hd").offsetHeight;document.documentElement.style.setProperty("--hh",h+"px")}
+document.getElementById("q").addEventListener("input",e=>{st.q=e.target.value;render()});
+const bW=document.getElementById("fWait"),bA=document.getElementById("fArch");
+bW.addEventListener("click",()=>{st.wait=!st.wait;bW.setAttribute("aria-pressed",st.wait);render()});
+bA.addEventListener("click",()=>{st.arch=!st.arch;bA.setAttribute("aria-pressed",st.arch);render()});
+new ResizeObserver(hh).observe(document.getElementById("hd"));
+render();hh();
+}
+</script>
