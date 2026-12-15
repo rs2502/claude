@@ -27,7 +27,7 @@ const P: Record<string, Pose> = {
   four: { l1: 25, l2: 10, r1: 160, r2: 0, lean: 0, crouch: 0 },
   open: { l1: 115, l2: 0, r1: 115, r2: 0, lean: 0, crouch: 0 },
   wave: { l1: 150, l2: 40, r1: 25, r2: 10, lean: 0, crouch: 0 },
-  waveR: { l1: 20, l2: 15, r1: 135, r2: -35, lean: -5, crouch: 0 },
+  waveR: { l1: 20, l2: 15, r1: 105, r2: 70, lean: -5, crouch: 0 }, // upper arm out, forearm and hand up
   march: { l1: 30, l2: 30, r1: 30, r2: 30, lean: 0, crouch: 0 },
   jump: { l1: 150, l2: 0, r1: 150, r2: 0, lean: 0, crouch: 0 },
   squat: { l1: -15, l2: -70, r1: -15, r2: -70, lean: 0, crouch: 1 },
@@ -94,7 +94,7 @@ export const Wolli: React.FC<{ t: number; frame: number }> = ({ t, frame }) => {
   const armSwing = marching ? step * 30 : 0;
   const L = limb(-W / 2 + 6, 20, p.l1 + wave + armSwing - pump, p.l2 + pump * 2, 78, 70, -1);
   const waveR = active(vt, "waveR") ? Math.sin(vt * 9) * 14 : 0;
-  const R = limb(W / 2 - 6, 20, p.r1 - armSwing - pump + waveR, p.r2 + pump * 2, 78, 70, 1);
+  const R = limb(W / 2 - 6, 20, p.r1 - armSwing - pump, p.r2 + pump * 2 + waveR, 78, 70, 1);
   const blink = BLINKS.some((b) => vt > b && vt < b + 0.12);
   const worried = WORRY.some(([a, b]) => vt > a && vt < b);
   const legLen = 120 - crouch * 0.9;
