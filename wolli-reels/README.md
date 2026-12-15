@@ -16,7 +16,7 @@ Referenz: `output/12_ruecken-lws_dunkel.mp4` und `output/12_ruecken-lws_hell.mp4
    - Hintergrund `assets/bg-v2.jpg`, Anatomie-Bild bildfüllend rechts (wie die Wirbelsäule), Wolli nach `assets/wolli-ref.png` (animiert, spricht ab Frame 1)
    - **Vorlage ist immer das zuletzt fertige Reel** (zurzeit `src/reels/Reel01Dark.tsx` und `src/reels/Reel01Light.tsx`); kopieren, Texte/Zeiten/Gesten/Bild tauschen.
    - **Dunkle Version** (Aufbau wie `WolliFull.tsx`): erstes Bild mit Hook in Cover-Typo (weiß/rot kursiv, Pinselstrich, Unterzeile, rotes „4 TIPPS“-Banner), feste Slots, Safe Zone (oben 269, unten 480, rechts 162, links 65 px), Untertitel mit grünem Marker, Schluss mit Logo + Telefonnummer, Wolli mittig
-   - **Helle Version** (Aufbau wie `WolliAlt.tsx`, Wolli: s 0.8, x 440, y 1100): Muster-Stil (große Wörter über Wolli, Ellipsen um rote Wörter, Pillen, Sticker, Karten, Wisch-Übergänge), keine Untertitel, Kommentarzeile + Logo + Telefonnummer, Schleife zum Anfang
+   - **Helle Version** (Aufbau wie `WolliAlt.tsx`, Wolli: s 0.8, x 260, y 1100; Anatomie-Bild in voller Höhe (1080 × 1920, von oben bis unten)): Muster-Stil (große Wörter über Wolli, Ellipsen um rote Wörter, Pillen, Sticker, Karten, Wisch-Übergänge), keine Untertitel, Kommentarzeile + Logo + Telefonnummer, Schleife zum Anfang
    - SCENES, Schlagwörter, Gesten (POSES) und Requisiten an das neue Thema anpassen; Zeiten aus den Wort-Zeitpunkten
    - Musik `assets/full-music.mp3` (0.16, Fade-out), Whoosh 0.18 (dunkel) / 0.1 (hell), Pop, Ding
 5. **Prüfen**: Standbild jeder Szene, Safe Zone eingezeichnet; nichts verdeckt, nichts abgeschnitten, keine Linie durch Wörter.
