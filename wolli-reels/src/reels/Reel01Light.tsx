@@ -26,7 +26,7 @@ const Giant: React.FC<{ t: number; at: number; text: string; y: number; color?: 
           fontSize: size, lineHeight: 1, letterSpacing: italic ? -2 : -size * 0.04, color, filter: `blur(${blur}px)` }}>
           {shown.slice(0, n)}<span style={{ opacity: 0 }}>{shown.slice(n)}</span>
           {ellipse && (
-            <svg viewBox="0 0 400 120" preserveAspectRatio="none" style={{ position: "absolute", left: "-10%", top: "-62%", width: "120%", height: "224%", overflow: "visible" }}>
+            <svg viewBox="0 0 400 120" preserveAspectRatio="none" style={{ position: "absolute", left: "-10%", top: "-38%", width: "120%", height: "176%", overflow: "visible" }}>
               <path d="M150 112 C60 110 6 90 8 60 C10 25 110 8 210 8 C320 8 396 30 394 62 C392 95 320 114 200 115 C150 115 110 112 92 106 M330 110 C352 118 366 128 368 142"
                 fill="none" stroke={RED} strokeWidth={5} strokeLinecap="round" vectorEffect="non-scaling-stroke" pathLength={1} strokeDasharray={1} strokeDashoffset={draw} />
             </svg>
@@ -99,7 +99,7 @@ const Pic: React.FC<{ kind: "pulse" | "run" | "chair" | "sit" | "leg" | "lines";
 
 /* ---------- camera: wide and punch-in, Wolli as the big subject ---------- */
 type Shot = "wide" | "close" | "end";
-const SHOT = { wide: { s: 1.05, x: 330, y: 1110 }, close: { s: 1.22, x: 400, y: 1140 }, end: { s: 1.05, x: 540, y: 1110 } }; // head top stays near y 900
+const SHOT = { wide: { s: 0.92, x: 430, y: 1100 }, close: { s: 0.92, x: 430, y: 1100 }, end: { s: 0.92, x: 540, y: 1100 } }; // same size and place as the dark version
 const Subject: React.FC<{ t: number; frame: number; shot: Shot; k: number }> = ({ t, frame, shot, k }) => {
   const c = SHOT[shot];
   const s = c.s * (1 + 0.03 * k);
@@ -119,42 +119,42 @@ const SCENES: Scene[] = [
       <div style={{ position: "absolute", right: 60, top: 470, fontFamily: FONT, fontWeight: 900, fontStyle: "italic", fontSize: 96, color: INK, transform: `rotate(-4deg) scale(${pop(t, -0.25, 9)})` }}>schmerzen?</div>
       <Card t={t} at={-0.3} x={70} y={190} w={230} h={190} rot={-8}><Pic kind="pulse" t={t} at={0} /></Card><Doodles t={t} seed={0} /></> },
   { v0: 1.25, v1: 5.0, shot: "wide",
-    back: (t) => <><Giant t={t} at={2.0} text="4 TIPPS" y={640} max={240} /><Giant t={t} at={4.08} text="ALLTAG" y={880} color={RED} quote ellipse max={190} /></>,
+    back: (t) => <><Giant t={t} at={1.6} text="4 TIPPS" y={600} max={240} /><Giant t={t} at={1.6} text="ALLTAG" y={880} color={RED} quote ellipse max={170} /></>,
     front: (t) => <><Avatars t={t} at={1.5} x={70} y={230} /><Sticker t={t} at={3.4} text="Fußsohle" x={700} y={230} rot={6} /><Doodles t={t} seed={1} /></> },
   { v0: 5.0, v1: 7.38, shot: "close",
-    back: (t) => <Giant t={t} at={6.0} text="DEHNEN" y={870} color={RED} />,
+    back: (t) => <Giant t={t} at={5.35} text="DEHNEN" y={870} color={RED} />,
     front: (t) => <><Pill t={t} at={5.05} text={t < 6.3 ? "Erstens" : "regelmäßig"} y={590} /><Sticker t={t} at={5.4} text="TIPP 1" x={70} y={420} rot={-10} />
       <Card t={t} at={6.2} x={790} y={400} w={210} h={180} rot={8}><Pic kind="leg" t={t} at={6.4} /></Card><Doodles t={t} seed={2} /></> },
   { v0: 7.38, v1: 9.05, shot: "wide",
     back: (t) => <Giant t={t} at={7.72} text="ZEHEN" y={870} max={260} />,
     front: (t) => <><Label t={t} at={7.4} text="zieh sanft die" y={500} /><Sticker t={t} at={8.6} text="zu dir" x={760} y={330} rot={6} light /><Doodles t={t} seed={3} /></> },
   { v0: 9.05, v1: 10.84, shot: "close",
-    back: (t) => <Giant t={t} at={10.0} text="WADE" y={880} color={RED} quote ellipse max={230} />,
+    back: (t) => <Giant t={t} at={9.4} text="WADE" y={880} color={RED} quote ellipse max={230} />,
     front: (t) => <><Pill t={t} at={9.1} text="und dehne deine" y={680} /><Heart t={t} at={10.3} x={880} y={360} /></> },
   { v0: 10.84, v1: 13.2, shot: "wide",
-    back: (t) => <><Giant t={t} at={12.04} text="GUTES" y={640} max={240} /><Giant t={t} at={12.4} text="SCHUHWERK" y={880} color={RED} quote ellipse max={170} /></>,
+    back: (t) => <><Giant t={t} at={11.19} text="GUTES" y={600} max={240} /><Giant t={t} at={11.19} text="SCHUHWERK" y={880} color={RED} quote ellipse max={170} /></>,
     front: (t) => <><Sticker t={t} at={10.9} text="TIPP 2" x={70} y={250} rot={-6} /><Doodles t={t} seed={4} /></> },
   { v0: 13.2, v1: 15.96, shot: "close",
-    back: (t) => <><Giant t={t} at={13.76} text="DÄMPFUNG" y={640} max={190} /><Giant t={t} at={15.28} text="HALT" y={880} color={RED} quote ellipse max={220} /></>,
+    back: (t) => <><Giant t={t} at={13.55} text="DÄMPFUNG" y={600} max={190} /><Giant t={t} at={13.55} text="HALT" y={880} color={RED} quote ellipse max={170} /></>,
     front: (t) => <><Pill t={t} at={13.25} text="achte auf" y={340} /><Doodles t={t} seed={5} /></> },
   { v0: 15.96, v1: 18.3, shot: "wide",
-    back: (t) => <Giant t={t} at={17.4} text="FUSS" y={870} color={RED} max={330} />,
+    back: (t) => <Giant t={t} at={16.31} text="FUSS" y={870} color={RED} max={330} />,
     front: (t) => <><Sticker t={t} at={16.0} text="TIPP 3" x={70} y={330} rot={-6} /><Label t={t} at={16.84} text="roll deinen" y={460} />
       <div style={{ position: "absolute", right: 60, top: 430, fontFamily: FONT, fontWeight: 900, fontStyle: "italic", fontSize: 90, color: INK, transform: `rotate(-4deg) scale(${pop(t, 17.68, 9)})` }}>aus!</div></> },
   { v0: 18.3, v1: 21.14, shot: "wide",
-    back: (t) => <><Giant t={t} at={18.8} text="BALL" y={640} max={240} /><Giant t={t} at={19.44} text="UNTER DER SOHLE" y={880} color={RED} quote ellipse max={120} /></>,
-    front: (t) => <><Pill t={t} at={18.35} text="ein kleiner" y={340} />
+    back: (t) => <><Giant t={t} at={18.65} text="BALL" y={600} max={240} /><Giant t={t} at={18.65} text="UNTER DER SOHLE" y={880} color={RED} quote ellipse max={120} /></>,
+    front: (t) => <><Pill t={t} at={18.35} text="ein kleiner" y={250} />
       <Card t={t} at={19.9} x={30} y={1420} w={190} h={240} rot={-7}><Pic kind="lines" t={t} at={20.0} /></Card>
       <Card t={t} at={20.1} x={850} y={1400} w={190} h={240} rot={7} float={1}><Pic kind="run" t={t} at={20.2} /></Card></> },
   { v0: 21.14, v1: 23.4, shot: "close",
-    back: (t) => <Giant t={t} at={22.0} text="KRÄFTIGE" y={870} color={RED} />,
+    back: (t) => <Giant t={t} at={21.49} text="KRÄFTIGE" y={870} color={RED} />,
     front: (t) => <><Sticker t={t} at={21.2} text="TIPP 4" x={70} y={470} rot={-6} />
       <div style={{ position: "absolute", right: 60, top: 480, fontFamily: FONT, fontWeight: 900, fontStyle: "italic", fontSize: 80, color: INK, transform: `rotate(-4deg) scale(${pop(t, 22.72, 9)})` }}>deine Füße</div><Doodles t={t} seed={7} /></> },
   { v0: 23.4, v1: 25.96, shot: "wide",
-    back: (t) => <Giant t={t} at={24.92} text="ZEHENSPITZEN" y={880} color={RED} quote ellipse max={130} />,
+    back: (t) => <Giant t={t} at={23.75} text="ZEHENSPITZEN" y={880} color={RED} quote ellipse max={130} />,
     front: (t) => <><Label t={t} at={23.4} text="stell dich öfter auf die" y={660} /><Trend t={t} at={25.2} x={60} y={330} /><Heart t={t} at={25.4} x={870} y={360} /></> },
   { v0: 25.96, v1: 28.9, shot: "wide",
-    back: (t) => <><Giant t={t} at={27.28} text="WIR HELFEN" y={640} max={200} /><Giant t={t} at={27.92} text="GERNE" y={880} color={RED} quote ellipse max={200} /></>,
+    back: (t) => <><Giant t={t} at={26.31} text="WIR HELFEN" y={600} max={200} /><Giant t={t} at={26.31} text="GERNE" y={880} color={RED} quote ellipse max={170} /></>,
     front: (t) => <><Label t={t} at={26.0} text="bei anhaltenden Beschwerden" y={400} /><Doodles t={t} seed={8} /></> },
   { v0: 28.9, v1: 33.0, shot: "end",
     back: (t) => <>
@@ -208,7 +208,7 @@ export const Reel01Light: React.FC = () => {
       <AbsoluteFill style={stageStyle}>
         {/* soft studio light + the spine as anatomical backdrop, cropped on the right */}
         <AbsoluteFill style={{ background: "radial-gradient(ellipse 70% 55% at 50% 45%, #ffffff 0%, #F3F1ED 55%, #E6E2DB 100%)" }} />
-        <Img src={staticFile("anat-01.png")} style={{ position: "absolute", left: 90 + 1000 * interpolate(v, [28.6, 29.2], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) }), top: -460, width: 1350, height: 2400, opacity: 0.95 }} />
+        <Img src={staticFile("anat-01.png")} style={{ position: "absolute", left: 200 + 1000 * interpolate(v, [28.6, 29.2], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) }), top: -160, width: 1000, height: 1777, opacity: 0.95 }} />
         {sc.back(v)}
         <Subject t={sec} frame={frame} shot={sc.shot} k={k} />
         {sc.front(v)}
