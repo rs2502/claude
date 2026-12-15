@@ -25,7 +25,7 @@ Referenz: `output/12_ruecken-lws_dunkel.mp4` und `output/12_ruecken-lws_hell.mp4
 
 ## Regeln aus dem Feedback
 - **Nur noch die dunkle Version** bauen (Entscheidung 15.12.2026).
-- **Schlussbild = `assets/endframe.png`** (Entwurf des Kunden, 1:1, sanft eingeblendet mit leichtem Zoom; kein Nachbau).
+- **Schluss = `assets/endframe-ohne-wolli.png`** (Entwurf des Kunden: Logo, Nummer, „Jetzt Termin vereinbaren“, Lichtkegel) als Hintergrund, darauf der **animierte, sprechende Wolli** groß und mittig (Mitte x 510 / y 1315, Skalierung 1.12, winkt rechts). Nie als Standbild.
 - Anatomie-Bild so platzieren, dass der rote Schmerzpunkt neben Wolli frei sichtbar ist und das Körperteil erkennbar bleibt (nicht zu stark anschneiden).
 - Helle Version: großes Wort spätestens 0,35 s nach Szenenbeginn, keine leeren Bilder; Ellipse darf das Wort darüber nicht schneiden.
 - Untertitel (dunkel) mit halbtransparentem dunklem Hintergrund.

@@ -376,13 +376,13 @@ export const Reel01Dark: React.FC = () => {
       <AbsoluteFill style={layer}><Stage t={t} frame={frame} withWolli={false} /></AbsoluteFill>
       <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,8,24,.55) 0%, rgba(0,8,24,0) 40%)" }} />
       <AbsoluteFill style={{ filter: blur ? `blur(${blur}px)` : undefined }}>{sc.back(st)}</AbsoluteFill>
+      {/* end frame: the customer's design (logo, number, line, light) with the talking Wolli on top */}
+      <AbsoluteFill style={{ opacity: interpolate(t, [at(28.92) - 0.25, at(28.92) + 0.15], [0, 1], clamp) }}>
+        <Img src={staticFile("ende-01-leer.png")} style={{ width: 1080, height: 1920 }} />
+      </AbsoluteFill>
       <AbsoluteFill style={layer}><WolliOnly t={t} frame={frame} /></AbsoluteFill>
       <AbsoluteFill style={{ filter: blur ? `blur(${blur}px)` : undefined }}>{sc.front(st)}</AbsoluteFill>
       <Captions t={t} />
-      {/* end frame: the customer's own design, 1:1 */}
-      <AbsoluteFill style={{ opacity: interpolate(t, [at(28.92) - 0.25, at(28.92) + 0.15], [0, 1], clamp) }}>
-        <Img src={staticFile("ende-01.png")} style={{ width: 1080, height: 1920, transform: `scale(${interpolate(t, [at(28.92) - 0.25, END], [1.04, 1], clamp)})` }} />
-      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
