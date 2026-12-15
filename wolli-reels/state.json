@@ -1,7 +1,7 @@
 {
   "next": 2,
   "done": {
-    "12": "12_ruecken-lws (Referenz-Reel, 15.12.2026)",
+    "12": "12_ruecken-lws (final, 15.12.2026)",
     "01": "01_ferse-plantarfaszie (15.12.2026)"
   },
   "voice": {
@@ -11,5 +11,6 @@
     "model": "eleven_v4",
     "prompt_tag": "[warm, friendly]"
   },
-  "phone": "04252 9384343"
+  "phone": "04252 9384343",
+  "final_version": "15.12.2026 – dunkel, Vorlage src/template/ReelDark.tsx"
 }
