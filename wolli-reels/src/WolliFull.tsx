@@ -39,7 +39,7 @@ const P: Record<string, Pose> = {
 };
 // [voice time, pose]
 const POSES: [number, keyof typeof P][] = [
-  [-0.4, "idle"], [0.2, "side"], [1.25, "idle"], [1.8, "four"], [2.6, "open"], [3.6, "point"],
+  [-0.4, "thumb"], [1.25, "idle"], [1.8, "four"], [2.6, "open"], [3.6, "point"],
   [4.9, "idle"], [5.6, "march"], [7.2, "idle"], [8.3, "jump"], [8.75, "idle"], [9.4, "sway"], [10.6, "idle"],
   [11.6, "squat"], [12.9, "lift"], [14.6, "squat"], [15.5, "lift"], [16.9, "idle"],
   [17.8, "sway"], [22.3, "idle"], [23.1, "flex"], [27.2, "idle"], [27.4, "open"], [29.6, "wave"], [30.1, "waveR"],
@@ -61,7 +61,7 @@ const active = (vt: number, name: string) => {
   return POSES[i][1] === name;
 };
 const BLINKS = [1.4, 4.4, 7.0, 10.2, 13.0, 16.4, 19.6, 22.0, 25.2, 28.4, 31.8];
-const WORRY: [number, number][] = [[0.15, 1.3]];
+const WORRY: [number, number][] = [];
 
 const endK = (t: number) => interpolate(t, [at(30.36) - 0.4, at(30.36) + 0.3], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
 
@@ -275,28 +275,39 @@ const SCENES: Scene[] = [
 const COVER_END = at(1.2);
 
 /* ================= first frame: the cover rebuilt on the full-bleed stage ================= */
-const CoverType: React.FC<{ children: React.ReactNode; style: React.CSSProperties }> = ({ children, style }) => (
+export const CoverType: React.FC<{ children: React.ReactNode; style: React.CSSProperties }> = ({ children, style }) => (
   <div style={{ position: "absolute", fontFamily: "OpenSansItalic, sans-serif", fontStyle: "italic", fontWeight: 800, lineHeight: 1, transform: "rotate(-4deg)", transformOrigin: "left center",
     textShadow: "0 6px 22px rgba(0,8,24,.75)", ...style }}>{children}</div>
 );
 const Cover: React.FC<{ t: number; frame: number }> = ({ t, frame }) => {
+  // first frame in the style of the customer's Fersen start design (start-01-entwurf.png)
   const out = interpolate(t, [COVER_END - 0.3, COVER_END], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
-  const slide = (d: number) => ({ opacity: 1 - out, transform: `rotate(-4deg) translateX(${-out * (300 + d)}px)` });
+  const IT: React.CSSProperties = { position: "absolute", fontFamily: "OpenSansItalic, sans-serif", fontStyle: "italic", fontWeight: 800, lineHeight: 1, textShadow: "0 6px 22px rgba(0,8,24,.75)" };
   return (
     <AbsoluteFill>
-      <Stage t={t} frame={frame} />
-      <CoverType style={{ left: 70, top: 300, fontSize: 150, color: "#fff", ...slide(0) }}>RÜCKEN-</CoverType>
-      <CoverType style={{ left: 62, top: 455, fontSize: 128, color: RED, ...slide(60) }}>SCHMERZEN?</CoverType>
-      <svg width="640" height="60" viewBox="0 0 640 60" style={{ position: "absolute", left: 80, top: 615, ...slide(120) }}>
-        <path d="M6 40 C150 22 380 12 630 10 L626 24 C390 28 170 40 12 54 Z" fill={RED} />
-      </svg>
-      <CoverType style={{ left: 88, top: 680, fontSize: 54, color: "#fff", lineHeight: 1.18, fontWeight: 700, ...slide(180) }}>So entlastest du<br />deinen Rücken<br />im Alltag</CoverType>
-      <div style={{ position: "absolute", left: 60, top: 1300, ...slide(40) }}>
-        <svg width="560" height="140" viewBox="0 0 560 140" style={{ position: "absolute", left: 0, top: 0 }}>
-          <path d="M18 30 L540 6 L528 36 L552 58 L534 82 L548 108 L30 132 L44 104 L8 86 L36 62 L4 44 Z" fill={RED} />
+      <Stage t={t} frame={frame} withWolli={false} />
+      <AbsoluteFill style={{ opacity: 1 - out, filter: out ? `blur(${out * 14}px)` : undefined, transform: `scale(${1 + 0.2 * out})`, transformOrigin: "600px 1000px" }}>
+        <div style={{ ...IT, left: 66, top: 322, fontSize: 150, color: "#fff", transform: "rotate(-3deg)" }}>RÜCKEN-</div>
+        <div style={{ ...IT, left: 58, top: 458, fontSize: 132, color: RED, transform: "rotate(-3deg)" }}>SCHMERZEN?</div>
+        <svg width="520" height="60" viewBox="0 0 520 60" style={{ position: "absolute", left: 70, top: 600 }}>
+          <path d="M6 44 C140 26 330 14 512 10 L508 24 C330 30 150 42 12 56 Z" fill={RED} />
         </svg>
-        <div style={{ position: "relative", width: 560, height: 140, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "OpenSansItalic, sans-serif", fontStyle: "italic", fontWeight: 800, fontSize: 96, color: "#fff" }}>4 TIPPS</div>
-      </div>
+        <div style={{ ...IT, left: 72, top: 678, fontSize: 64, color: "#fff", lineHeight: 1.16, fontWeight: 700 }}>So entlastest du<br />deinen Rücken<br /><span style={{ color: LIME, fontWeight: 800 }}>im Alltag</span></div>
+        {/* thumbs-up Wolli with little rays, like the design */}
+        <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+          <g transform={`translate(300 1090) scale(${0.59 / 0.92}) translate(-430 -1020)`}><Wolli t={t} frame={frame} /></g>
+          {[[-30, 0], [0, 0], [30, 0]].map((_, i) => <path key={i} d={`M${420 + i * 26} ${985 - (i === 1 ? 14 : 0)} l${i === 0 ? -6 : i === 1 ? 2 : 10} -30`} stroke="#fff" strokeWidth="7" strokeLinecap="round" />)}
+          {[0, 1, 2].map((i) => <path key={"g" + i} d={`M${62 + i * 30} ${1290 - (i === 1 ? 16 : 0)} l${i === 0 ? -10 : i === 1 ? -2 : 8} -34`} stroke={LIME} strokeWidth="8" strokeLinecap="round" />)}
+        </svg>
+        {/* 4 TIPPS badge + "für den Alltag" pill + lime underline */}
+        <div style={{ position: "absolute", left: 82, top: 1295, width: 486, height: 168, background: RED, borderRadius: 30, transform: "rotate(-3deg)", boxShadow: "0 12px 30px rgba(0,0,0,.35)",
+          display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "OpenSansItalic, sans-serif", fontStyle: "italic", fontWeight: 800, lineHeight: 1, fontSize: 118, color: "#fff", textShadow: "none" }}>4 TIPPS</div>
+        <div style={{ position: "absolute", left: 132, top: 1425, width: 476, height: 112, background: "#fff", borderRadius: 56, transform: "rotate(-3deg)", boxShadow: "0 10px 26px rgba(0,0,0,.3)",
+          display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "OpenSansItalic, sans-serif", fontStyle: "italic", fontWeight: 800, fontSize: 60, color: "#031124" }}>für den Alltag</div>
+        <svg width="320" height="30" viewBox="0 0 320 30" style={{ position: "absolute", left: 265, top: 1532 }}>
+          <path d="M4 20 C100 8 220 6 316 8 L314 16 C220 16 110 22 8 28 Z" fill={LIME} />
+        </svg>
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
