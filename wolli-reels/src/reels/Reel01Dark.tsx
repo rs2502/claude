@@ -39,7 +39,7 @@ const P: Record<string, Pose> = {
 };
 // [voice time, pose]
 const POSES: [number, keyof typeof P][] = [
-  [-0.4, "idle"], [0.2, "side"], [1.25, "idle"], [1.95, "four"], [2.6, "open"], [3.4, "point"],
+  [-0.4, "thumb"], [1.25, "idle"], [1.95, "four"], [2.6, "open"], [3.4, "point"],
   [5.0, "idle"], [6.0, "squat"], [7.3, "idle"], [7.7, "point"], [8.4, "sway"], [9.2, "squat"], [10.8, "idle"],
   [11.7, "open"], [12.4, "point"], [13.7, "jump"], [14.3, "idle"], [15.2, "thumb"], [15.9, "idle"],
   [16.8, "march"], [21.1, "idle"], [22.0, "flex"], [23.4, "jump"], [24.0, "idle"], [24.9, "jump"], [25.5, "thumb"],
@@ -62,7 +62,7 @@ const active = (vt: number, name: string) => {
   return POSES[i][1] === name;
 };
 const BLINKS = [1.4, 4.4, 7.0, 10.2, 13.0, 16.4, 19.6, 22.0, 25.2, 28.4, 31.8];
-const WORRY: [number, number][] = [[0.15, 1.25]];
+const WORRY: [number, number][] = [];
 
 const endK = (t: number) => interpolate(t, [at(28.92) - 0.4, at(28.92) + 0.3], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
 
@@ -281,28 +281,22 @@ const SCENES: Scene[] = [
 const COVER_END = at(1.25);
 
 /* ================= first frame: the cover rebuilt on the full-bleed stage ================= */
-const CoverType: React.FC<{ children: React.ReactNode; style: React.CSSProperties }> = ({ children, style }) => (
+export const CoverType: React.FC<{ children: React.ReactNode; style: React.CSSProperties }> = ({ children, style }) => (
   <div style={{ position: "absolute", fontFamily: "OpenSansItalic, sans-serif", fontStyle: "italic", fontWeight: 800, lineHeight: 1, transform: "rotate(-4deg)", transformOrigin: "left center",
     textShadow: "0 6px 22px rgba(0,8,24,.75)", ...style }}>{children}</div>
 );
 const Cover: React.FC<{ t: number; frame: number }> = ({ t, frame }) => {
+  // first frame = the customer's design (start-01-leer.png), the talking Wolli stands where the drawn one was
   const out = interpolate(t, [COVER_END - 0.3, COVER_END], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
-  const slide = (d: number) => ({ opacity: 1 - out, transform: `rotate(-4deg) translateX(${-out * (300 + d)}px)` });
   return (
     <AbsoluteFill>
-      <Stage t={t} frame={frame} />
-      <CoverType style={{ left: 70, top: 300, fontSize: 150, color: "#fff", ...slide(0) }}>FERSEN-</CoverType>
-      <CoverType style={{ left: 62, top: 455, fontSize: 128, color: RED, ...slide(60) }}>SCHMERZEN?</CoverType>
-      <svg width="640" height="60" viewBox="0 0 640 60" style={{ position: "absolute", left: 80, top: 615, ...slide(120) }}>
-        <path d="M6 40 C150 22 380 12 630 10 L626 24 C390 28 170 40 12 54 Z" fill={RED} />
-      </svg>
-      <CoverType style={{ left: 88, top: 680, fontSize: 54, color: "#fff", lineHeight: 1.18, fontWeight: 700, ...slide(180) }}>So entlastest du<br />deine Fußsohle<br />im Alltag</CoverType>
-      <div style={{ position: "absolute", left: 60, top: 1300, ...slide(40) }}>
-        <svg width="560" height="140" viewBox="0 0 560 140" style={{ position: "absolute", left: 0, top: 0 }}>
-          <path d="M18 30 L540 6 L528 36 L552 58 L534 82 L548 108 L30 132 L44 104 L8 86 L36 62 L4 44 Z" fill={RED} />
+      <Stage t={t} frame={frame} withWolli={false} />
+      <AbsoluteFill style={{ opacity: 1 - out, filter: out ? `blur(${out * 14}px)` : undefined, transform: `scale(${1 + 0.02 * interpolate(t, [0, COVER_END], [0, 1], clamp) + 0.2 * out})`, transformOrigin: "600px 1000px" }}>
+        <Img src={staticFile("start-01-leer.png")} style={{ width: 1080, height: 1920 }} />
+        <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+          <g transform={`translate(300 1090) scale(${0.59 / 0.92}) translate(-430 -1020)`}><Wolli t={t} frame={frame} /></g>
         </svg>
-        <div style={{ position: "relative", width: 560, height: 140, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "OpenSansItalic, sans-serif", fontStyle: "italic", fontWeight: 800, fontSize: 96, color: "#fff" }}>4 TIPPS</div>
-      </div>
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };

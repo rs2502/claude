@@ -24,6 +24,7 @@ Referenz: `output/12_ruecken-lws_dunkel.mp4` und `output/12_ruecken-lws_hell.mp4
 7. `state.json`: Nummer in `done` eintragen, `next` hochzählen. Committen und pushen.
 
 ## Regeln aus dem Feedback
+- **Anfang = Entwurf des Kunden** pro Thema (wie `assets/start-01-entwurf.png`): Bild ohne Wolli als Hintergrund, darauf der animierte, sprechende Wolli an derselben Stelle/Größe (Daumen hoch). Fehlt ein Entwurf für das Thema, den Nutzer danach fragen oder im gleichen Stil nachbauen.
 - **Nur noch die dunkle Version** bauen (Entscheidung 15.12.2026).
 - **Schluss = `assets/endframe-ohne-wolli.png`** (Entwurf des Kunden: Logo, Nummer, „Jetzt Termin vereinbaren“, Lichtkegel) als Hintergrund, darauf der **animierte, sprechende Wolli** groß und mittig (Mitte x 510 / y 1315, Skalierung 1.12, winkt rechts). Nie als Standbild.
 - Anatomie-Bild so platzieren, dass der rote Schmerzpunkt neben Wolli frei sichtbar ist und das Körperteil erkennbar bleibt (nicht zu stark anschneiden).
