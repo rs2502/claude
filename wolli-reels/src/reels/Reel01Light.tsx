@@ -99,7 +99,7 @@ const Pic: React.FC<{ kind: "pulse" | "run" | "chair" | "sit" | "leg" | "lines";
 
 /* ---------- camera: wide and punch-in, Wolli as the big subject ---------- */
 type Shot = "wide" | "close" | "end";
-const SHOT = { wide: { s: 0.92, x: 430, y: 1100 }, close: { s: 0.92, x: 430, y: 1100 }, end: { s: 0.92, x: 540, y: 1100 } }; // same size and place as the dark version
+const SHOT = { wide: { s: 0.8, x: 440, y: 1100 }, close: { s: 0.8, x: 440, y: 1100 }, end: { s: 0.8, x: 540, y: 1100 } }; // same size and place as the dark version
 const Subject: React.FC<{ t: number; frame: number; shot: Shot; k: number }> = ({ t, frame, shot, k }) => {
   const c = SHOT[shot];
   const s = c.s * (1 + 0.03 * k);
@@ -124,13 +124,13 @@ const SCENES: Scene[] = [
   { v0: 5.0, v1: 7.38, shot: "close",
     back: (t) => <Giant t={t} at={5.35} text="DEHNEN" y={870} color={RED} />,
     front: (t) => <><Pill t={t} at={5.05} text={t < 6.3 ? "Erstens" : "regelmäßig"} y={590} /><Sticker t={t} at={5.4} text="TIPP 1" x={70} y={420} rot={-10} />
-      <Card t={t} at={6.2} x={790} y={400} w={210} h={180} rot={8}><Pic kind="leg" t={t} at={6.4} /></Card><Doodles t={t} seed={2} /></> },
+      <Card t={t} at={6.2} x={70} y={1060} w={190} h={170} rot={-6}><Pic kind="leg" t={t} at={6.4} /></Card><Doodles t={t} seed={2} /></> },
   { v0: 7.38, v1: 9.05, shot: "wide",
     back: (t) => <Giant t={t} at={7.72} text="ZEHEN" y={870} max={260} />,
     front: (t) => <><Label t={t} at={7.4} text="zieh sanft die" y={500} /><Sticker t={t} at={8.6} text="zu dir" x={760} y={330} rot={6} light /><Doodles t={t} seed={3} /></> },
   { v0: 9.05, v1: 10.84, shot: "close",
     back: (t) => <Giant t={t} at={9.4} text="WADE" y={880} color={RED} quote ellipse max={230} />,
-    front: (t) => <><Pill t={t} at={9.1} text="und dehne deine" y={680} /><Heart t={t} at={10.3} x={880} y={360} /></> },
+    front: (t) => <><Pill t={t} at={9.1} text="und dehne deine" y={480} /><Heart t={t} at={10.3} x={880} y={360} /></> },
   { v0: 10.84, v1: 13.2, shot: "wide",
     back: (t) => <><Giant t={t} at={11.19} text="GUTES" y={600} max={240} /><Giant t={t} at={11.19} text="SCHUHWERK" y={880} color={RED} quote ellipse max={170} /></>,
     front: (t) => <><Sticker t={t} at={10.9} text="TIPP 2" x={70} y={250} rot={-6} /><Doodles t={t} seed={4} /></> },
@@ -144,8 +144,8 @@ const SCENES: Scene[] = [
   { v0: 18.3, v1: 21.14, shot: "wide",
     back: (t) => <><Giant t={t} at={18.65} text="BALL" y={600} max={240} /><Giant t={t} at={18.65} text="UNTER DER SOHLE" y={880} color={RED} quote ellipse max={120} /></>,
     front: (t) => <><Pill t={t} at={18.35} text="ein kleiner" y={250} />
-      <Card t={t} at={19.9} x={30} y={1420} w={190} h={240} rot={-7}><Pic kind="lines" t={t} at={20.0} /></Card>
-      <Card t={t} at={20.1} x={850} y={1400} w={190} h={240} rot={7} float={1}><Pic kind="run" t={t} at={20.2} /></Card></> },
+      <Card t={t} at={19.9} x={120} y={1360} w={190} h={240} rot={-7}><Pic kind="lines" t={t} at={20.0} /></Card>
+      <Card t={t} at={20.1} x={760} y={1340} w={190} h={240} rot={7} float={1}><Pic kind="run" t={t} at={20.2} /></Card></> },
   { v0: 21.14, v1: 23.4, shot: "close",
     back: (t) => <Giant t={t} at={21.49} text="KRÄFTIGE" y={870} color={RED} />,
     front: (t) => <><Sticker t={t} at={21.2} text="TIPP 4" x={70} y={470} rot={-6} />
