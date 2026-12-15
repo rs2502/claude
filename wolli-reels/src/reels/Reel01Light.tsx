@@ -208,7 +208,7 @@ export const Reel01Light: React.FC = () => {
       <AbsoluteFill style={stageStyle}>
         {/* soft studio light + the spine as anatomical backdrop, cropped on the right */}
         <AbsoluteFill style={{ background: "radial-gradient(ellipse 70% 55% at 50% 45%, #ffffff 0%, #F3F1ED 55%, #E6E2DB 100%)" }} />
-        <Img src={staticFile("anat-01.png")} style={{ position: "absolute", left: 0 + 1000 * interpolate(v, [28.6, 29.2], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) }), top: 0, width: 1080, height: 1920, opacity: 0.95 }} />
+        <Img src={staticFile("anat-01.png")} style={{ position: "absolute", left: 60 + 1000 * interpolate(v, [28.6, 29.2], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) }), top: 200, width: 1160, height: 2062, opacity: 0.95, transform: "rotate(-16deg)", transformOrigin: "50% 50%" }} />
         {sc.back(v)}
         <Subject t={sec} frame={frame} shot={sc.shot} k={k} />
         {sc.front(v)}

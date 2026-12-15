@@ -27,6 +27,7 @@ const P: Record<string, Pose> = {
   four: { l1: 25, l2: 10, r1: 160, r2: 0, lean: 0, crouch: 0 },
   open: { l1: 115, l2: 0, r1: 115, r2: 0, lean: 0, crouch: 0 },
   wave: { l1: 150, l2: 40, r1: 25, r2: 10, lean: 0, crouch: 0 },
+  waveR: { l1: 20, l2: 15, r1: 135, r2: -35, lean: -5, crouch: 0 },
   march: { l1: 30, l2: 30, r1: 30, r2: 30, lean: 0, crouch: 0 },
   jump: { l1: 150, l2: 0, r1: 150, r2: 0, lean: 0, crouch: 0 },
   squat: { l1: -15, l2: -70, r1: -15, r2: -70, lean: 0, crouch: 1 },
@@ -42,7 +43,7 @@ const POSES: [number, keyof typeof P][] = [
   [5.0, "idle"], [6.0, "squat"], [7.3, "idle"], [7.7, "point"], [8.4, "sway"], [9.2, "squat"], [10.8, "idle"],
   [11.7, "open"], [12.4, "point"], [13.7, "jump"], [14.3, "idle"], [15.2, "thumb"], [15.9, "idle"],
   [16.8, "march"], [21.1, "idle"], [22.0, "flex"], [23.4, "jump"], [24.0, "idle"], [24.9, "jump"], [25.5, "thumb"],
-  [25.96, "open"], [27.3, "wave"], [28.9, "wave"], [30.8, "thumb"],
+  [25.96, "open"], [27.3, "wave"], [28.7, "waveR"],
 ];
 const poseAt = (vt: number): Pose => {
   let i = 0;
@@ -62,6 +63,8 @@ const active = (vt: number, name: string) => {
 };
 const BLINKS = [1.4, 4.4, 7.0, 10.2, 13.0, 16.4, 19.6, 22.0, 25.2, 28.4, 31.8];
 const WORRY: [number, number][] = [[0.15, 1.25]];
+
+const endK = (t: number) => interpolate(t, [at(28.92) - 0.4, at(28.92) + 0.3], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
 
 const limb = (x: number, y: number, a1: number, a2: number, l1: number, l2: number, side: 1 | -1) => {
   const r = (d: number) => (d * Math.PI) / 180;
@@ -90,12 +93,13 @@ export const Wolli: React.FC<{ t: number; frame: number }> = ({ t, frame }) => {
   const pump = flexing ? Math.sin(vt * 7) * 14 : 0;
   const armSwing = marching ? step * 30 : 0;
   const L = limb(-W / 2 + 6, 20, p.l1 + wave + armSwing - pump, p.l2 + pump * 2, 78, 70, -1);
-  const R = limb(W / 2 - 6, 20, p.r1 - armSwing - pump, p.r2 + pump * 2, 78, 70, 1);
+  const waveR = active(vt, "waveR") ? Math.sin(vt * 9) * 14 : 0;
+  const R = limb(W / 2 - 6, 20, p.r1 - armSwing - pump + waveR, p.r2 + pump * 2, 78, 70, 1);
   const blink = BLINKS.some((b) => vt > b && vt < b + 0.12);
   const worried = WORRY.some(([a, b]) => vt > a && vt < b);
   const legLen = 120 - crouch * 0.9;
   return (
-    <g transform={`translate(${430 + 110 * interpolate(t, [at(28.92) - 0.4, at(28.92) + 0.2], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) })} ${1020 - hop + crouch}) scale(0.92) rotate(${lean})`}>
+    <g transform={`translate(${430 + 80 * endK(t)} ${1020 + 295 * endK(t) - hop + crouch}) scale(${0.92 + 0.2 * endK(t)}) rotate(${lean})`}>
       {[-55, 55].map((x, i) => {
         const lift = marching ? Math.max(0, i ? step : -step) * 40 : 0;
         const spread = p.crouch * (i ? 30 : -30);
@@ -258,14 +262,18 @@ const SCENES: Scene[] = [
       const lp = interpolate(t, [logoAt, logoAt + 0.5], [0, 1], { ...clamp, easing: ease });
       return <>
         <div style={{ opacity: out }}><Big t={t} text="WIR HELFEN" y={SLOT.head} size={140} delay={rel(25.96, 27.28)} /><Big t={t} text="GERNE WEITER" y={H2(120)} size={120} color={RED} circle delay={rel(25.96, 27.92)} /></div>
-        <Img src={staticFile("logo-white.png")} style={{ position: "absolute", left: (1080 - 560) / 2, top: SLOT.tag, width: 560, opacity: lp, transform: `scale(${0.9 + 0.1 * lp})`,
+        <Img src={staticFile("logo-white.png")} style={{ position: "absolute", left: 247, top: 292, width: 584, opacity: lp, transform: `scale(${0.9 + 0.1 * lp})`,
           filter: "drop-shadow(0 6px 20px rgba(0,0,0,.5))" }} />
-        <div style={{ position: "absolute", left: 0, right: 0, top: 730, display: "flex", justifyContent: "center", transform: `scale(${pop(t, logoAt + 0.6, 10)})` }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 20, background: LIME, color: "#031124", fontFamily: FONT, fontWeight: 800, fontSize: 54, padding: "16px 40px", borderRadius: 28, boxShadow: "0 12px 30px rgba(0,0,0,.35)" }}>
-            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#031124" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" /></svg>
+        <div style={{ position: "absolute", left: 143, width: 794, top: 797, height: 129, display: "flex", transform: `scale(${pop(t, logoAt + 0.6, 10)})` }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 20, background: LIME, color: "#031124", fontFamily: FONT, fontWeight: 800, fontSize: 76, width: "100%", height: "100%", justifyContent: "center", borderRadius: 34, boxShadow: "0 12px 30px rgba(0,0,0,.35)" }}>
+            <svg width="62" height="62" viewBox="0 0 24 24" fill="none" stroke="#031124" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" /></svg>
             04252 9384343
           </div>
         </div>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 962, textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: 66, color: "#fff",
+          opacity: interpolate(t, [logoAt + 1.0, logoAt + 1.3], [0, 1], clamp), transform: `translateY(${interpolate(t, [logoAt + 1.0, logoAt + 1.3], [16, 0], clamp)}px)` }}>Jetzt Termin vereinbaren</div>
+        <div style={{ position: "absolute", left: 260, width: 560, top: 1575, height: 120, borderRadius: "50%", opacity: lp,
+          background: "radial-gradient(ellipse at center, rgba(63,169,255,.55) 0%, rgba(63,169,255,0) 70%)" }} />
       </>;
     },
     front: (t) => <div style={{ opacity: interpolate(t, [rel(25.96, 28.92) - 0.2, rel(25.96, 28.92)], [1, 0], clamp) }}><Label t={t} text="bei anhaltenden Beschwerden" x={SAFE.l} y={SLOT.intro} delay={0.1} /></div> },
@@ -371,6 +379,10 @@ export const Reel01Dark: React.FC = () => {
       <AbsoluteFill style={layer}><WolliOnly t={t} frame={frame} /></AbsoluteFill>
       <AbsoluteFill style={{ filter: blur ? `blur(${blur}px)` : undefined }}>{sc.front(st)}</AbsoluteFill>
       <Captions t={t} />
+      {/* end frame: the customer's own design, 1:1 */}
+      <AbsoluteFill style={{ opacity: interpolate(t, [at(28.92) - 0.25, at(28.92) + 0.15], [0, 1], clamp) }}>
+        <Img src={staticFile("ende-01.png")} style={{ width: 1080, height: 1920, transform: `scale(${interpolate(t, [at(28.92) - 0.25, END], [1.04, 1], clamp)})` }} />
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
