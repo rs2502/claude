@@ -1,8 +1,9 @@
 {
-  "next": 2,
+  "next": 3,
   "done": {
     "12": "12_ruecken-lws (final, 15.12.2026)",
-    "01": "01_ferse-plantarfaszie (15.12.2026)"
+    "01": "01_ferse-plantarfaszie (15.12.2026)",
+    "02": "02_achillessehne (23.12.2026)"
   },
   "voice": {
     "provider": "ElevenLabs",

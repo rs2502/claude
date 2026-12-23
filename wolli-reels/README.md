@@ -12,6 +12,7 @@ Jedes neue Reel sieht genau so aus. Nur die **dunkle Version** wird gebaut.
 4. **Video**: Remotion-Projekt `/root/claude-video-effects` (Skill `video-effects`). Dateien aus `src/`, `src/reels/`, `assets/`, `fonts/` dorthin kopieren (`src/` bzw. `public/`, Schriften nach `public/fonts/`).
    **Vorlage: `src/template/ReelDark.tsx`** → nach `src/Reel<NN>Dark.tsx` kopieren und nur die im Kopf genannten Stellen anpassen; in `Root.tsx` registrieren (1080 × 1920, 30 fps, 1020 Frames).
 5. **Prüfen**: Standbild jeder Szene mit Safe Zone (oben 269, unten 480, rechts 162, links 65 px); nichts verdeckt, nichts abgeschnitten, keine Linie durch Wörter, rote Stelle der Anatomie sichtbar.
+5b. Ist die Stimme länger als 32 s: END = Stimme + 0,4 s + ca. 2 s, Musik mit `atempo` auf diese Länge ziehen (wie `assets/music-36.mp3`).
 6. Rendern → `output/<NN>_<thema>_dunkel.mp4`, dem Nutzer schicken.
 7. `state.json`: in `done` eintragen, `next` hochzählen. Committen, pushen.
 

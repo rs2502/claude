@@ -9,6 +9,7 @@ import { WolliFull } from "./WolliFull";
 import { WolliAlt } from "./WolliAlt";
 import { Reel01Dark } from "./Reel01Dark";
 import { Reel01Light } from "./Reel01Light";
+import { Reel02Dark } from "./Reel02Dark";
 
 const defaultProps: EffectsVideoProps = {
   video: PROJECT.video,
@@ -24,6 +25,7 @@ const defaultProps: EffectsVideoProps = {
 export const RemotionRoot: React.FC = () => (
   <>
   <Composition id="Reel01Dark" component={Reel01Dark} width={1080} height={1920} fps={30} durationInFrames={1020} />
+  <Composition id="Reel02Dark" component={Reel02Dark} width={1080} height={1920} fps={30} durationInFrames={1080} />
   <Composition id="Reel01Light" component={Reel01Light} width={1080} height={1920} fps={30} durationInFrames={1020} />
   <Composition id="WolliAlt" component={WolliAlt} width={1080} height={1920} fps={30} durationInFrames={1020} />
   <Composition id="WolliFull" component={WolliFull} width={1080} height={1920} fps={30} durationInFrames={1020} />
