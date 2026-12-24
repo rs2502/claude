@@ -20,8 +20,10 @@ const pop = (t: number, delay = 0, damping = 11) => spring({ frame: (t - delay) 
 
 /* ================= Wolf: vorab in 3D gerenderte Bilder (3d/wolf-reel.js), 763 px Feld, Füße bei y = 1305 ================= */
 const Wolf: React.FC<{ t: number; frame: number }> = ({ t, frame }) => (
-  <Img src={staticFile(`wolf/${String(frame).padStart(4, "0")}.png`)} style={{ position: "absolute", width: 763, height: 763, top: 661,
-    left: 48 + 110 * interpolate(t, [at(30.36) - 0.4, at(30.36) + 0.2], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) }) }} />
+  <Img src={staticFile(`wolf/${String(frame).padStart(4, "0")}.png`)} style={{ position: "absolute", width: 763, height: 763,
+    top: 661 + 20 * interpolate(t, [at(30.36) - 0.4, at(30.36) + 0.2], [0, 1], clamp), // Abstand zur Telefonnummer
+    left: 48 + 26 * interpolate(t, [COVER_END - 0.3, COVER_END], [1, 0], clamp) // Abstand zur Cover-Unterzeile
+      + 110 * interpolate(t, [at(30.36) - 0.4, at(30.36) + 0.2], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) }) }} />
 );
 
 /* the world: background, glow, Wolli */
