@@ -38,7 +38,7 @@ const full=n=>{const p={...S0,...PO[n]},R=A[p.R],L=mir(A[p.L]);const o={pel:p.pe
   for(const[k,h]of[['L',p.L],['R',p.R]])if(REL.has(h)){const d=p.pel.clone().sub(S0.pel);const z=.72*sin(p.lean),y=.72*(cos(p.lean)-1);o[k].hand=o[k].hand.clone().add(V(0,d.y+y+(h==='fwd'?.42:0),d.z+z+(h==='fwd'?.48:0)));}return o;};
 // [Sprechzeit, Haltung, Übergangsdauer] – 0 = harter Wechsel im Szenenschnitt
 const KEYS=[[-1,'pain',0],[1.22,'idle',.3],[1.72,'four',.35],[2.75,'open',.35],[3.45,'hip',.35],[4.93,'four',.35],[5.65,'march',.3],[7.21,'sitz',0],[7.95,'streck',.5],[8.75,'nein',.35],[9.95,'hip',.3],
-  [10.3,'grab',0],[11.35,'hold',.75],[14.05,'tief',.5],[14.8,'hold',.6],[16.0,'ball',0],[19.4,'ballauf',.35],[20.35,'ball',.35],[21.2,'idle',0],[21.95,'flex',.35],[23.9,'steh2',.35],[24.3,'knieb',.45],[24.9,'steh2',.45],[25.4,'knieb',.4],[25.85,'steh2',.3],
+  [10.3,'grab',0],[11.35,'hold',.75],[14.05,'tief',.5],[14.8,'hold',.6],[16.0,'ball',0],[19.4,'ballauf',.35],[20.35,'ball',.35],[21.21,'idle',0],[21.95,'flex',.35],[23.9,'steh2',.35],[24.3,'knieb',.45],[24.9,'steh2',.45],[25.4,'knieb',.4],[25.85,'steh2',.3],
   [26.05,'herz',0],[27.3,'open',.35],[28.75,'idle',.3],[29.5,'wink',.35],[33.2,'open',.3]];
 const F={};for(const k in PO)F[k]=full(k);
 const lv=(a,b,k)=>a.clone().lerp(b,k),ln=(a,b,k)=>a+(b-a)*k;
@@ -61,11 +61,11 @@ export function poseAt(v){
   // Kopfschütteln + Hand bei "vermeide langes Sitzen"
   const n=on(v,8.75,9.95);p.head[1]+=.3*n*sin((v-8.75)*11);p.R.hand.x+=.17*n*sin((v-8.75)*11);p.R.dir.x+=.4*n*sin((v-8.75)*11);
   // Sitzen auf dem Ball: Gewicht verlagern
-  const q=on(v,16.0,21.2,.3),s=sin((v-16.6)*PI*2*.62);p.pel.x+=.17*q*s;p.pel.y-=.05*q*abs(s);p.roll-=.17*q*s;p.head[2]+=.1*q*s;p.ballx=.12*q*s;
+  const q=on(v,16.0,21.21,.3),s=sin((v-16.6)*PI*2*.62);p.pel.x+=.17*q*s;p.pel.y-=.05*q*abs(s);p.roll-=.17*q*s;p.head[2]+=.1*q*s;p.ballx=.12*q*s;
   // Bizeps pumpen, dann winken
   const g=on(v,22.2,23.9);for(const[k,w]of[['L',1],['R',-1]]){p[k].hand.x-=w*.0;p[k].hand.y+=.09*g*sin(v*8.5);p[k].hand.x+=(k==='L'?1:-1)*.09*g*sin(v*8.5);}
   const w=max(on(v,29.7,33.2),on(v,4.95,5.6,.2)*.6)*sin(v*11.5);p.R.hand.x+=.17*w;p.R.dir.x+=.42*w;p.roll+=.03*w;
-  p.box=v>=10.3&&v<16.0;p.ball=v>=16.0&&v<21.2;return p;
+  p.box=v>=10.3&&v<16.0;p.ball=v>=16.0&&v<21.21;return p;
 }
 /* ---------- Szene ---------- */
 const N=720,OUT=1080,r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true,premultipliedAlpha:true});
