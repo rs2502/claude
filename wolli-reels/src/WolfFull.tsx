@@ -6,7 +6,7 @@ import words from "./full-words.json";
 const FPS = 30, VO = 0.4, END = 34;
 /* master layout: Reels safe zone (top 269, bottom 480, right 162, left 65 px) and fixed slots */
 const SAFE = { l: 65, r: 1080 - 162, t: 269, b: 1920 - 480 };
-const SLOT = { tag: 290, intro: 370, head: 450, info: 744, caption: 1352 };
+const SLOT = { tag: 290, intro: 370, head: 450, info: 734, caption: 1362 };
 // the scene plan was written against the first recording; ANCHORS map its word times onto the du-form recording
 const ANCHORS: [number, number][] = [[-1, -1], [0.149, 0.2], [1.92, 1.92], [2.48, 2.48], [3.36, 3.36], [3.84, 3.92], [4.92, 5.0], [5.733, 5.813], [6.373, 6.293], [7.28, 7.24], [7.76, 7.52], [8.4, 8.16], [8.88, 8.64], [9.52, 9.16], [9.76, 9.48], [10.68, 10.32], [11.68, 11.28], [12.24, 11.52], [12.96, 12.36], [13.36, 12.64], [13.88, 13.16], [14.24, 13.48], [14.96, 14.24], [15.52, 14.72], [16.08, 15.24], [16.96, 16.04], [17.84, 16.88], [18.4, 17.28], [19.28, 18.24], [20.6, 19.52], [21.28, 20.24], [22.36, 21.24], [23.2, 22.08], [23.92, 22.72], [24.4, 23.2], [25.68, 24.4], [26.48, 25.36], [27.36, 26.08], [27.56, 26.28], [28.64, 27.44], [29.36, 28.08], [29.6, 28.36], [30.36, 29.08], [31.04, 29.84], [31.88, 30.64], [32.16, 30.88], [32.96, 31.68], [40, 38.72]];
 const M = (x: number) => interpolate(x, ANCHORS.map((a) => a[0]), ANCHORS.map((a) => a[1]));
@@ -18,13 +18,13 @@ const ease = Easing.out(Easing.cubic);
 const at = (s: number) => M(s) + VO; // plan time -> video time
 const pop = (t: number, delay = 0, damping = 11) => spring({ frame: (t - delay) * FPS, fps: FPS, config: { damping, stiffness: 170 } });
 
-/* ================= Wolf: vorab in 3D gerenderte Bilder (3d/wolf-reel.js), 763 px Feld, Füße bei y = 1305 ================= */
-const Wolf: React.FC<{ t: number; frame: number }> = ({ t, frame }) => (
-  <Img src={staticFile(`wolf/${String(frame).padStart(4, "0")}.png`)} style={{ position: "absolute", width: 763, height: 763,
-    top: 661 + 20 * interpolate(t, [at(30.36) - 0.4, at(30.36) + 0.2], [0, 1], clamp), // Abstand zur Telefonnummer
-    left: 48 + 26 * interpolate(t, [COVER_END - 0.3, COVER_END], [1, 0], clamp) // Abstand zur Cover-Unterzeile
-      + 110 * interpolate(t, [at(30.36) - 0.4, at(30.36) + 0.2], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) }) }} />
-);
+/* ================= Wolf: vorab in 3D gerenderte Bilder (3d/wolf-reel.js) =================
+   855 px Feld, Füße bei y = 1338, Mitte x = 268: in jeder Szene mindestens 40 px Abstand zur Wirbelsäule.
+   Am Schluss geht er zur Bildmitte und 54 px tiefer (Abstand zur Telefonnummer). */
+const Wolf: React.FC<{ t: number; frame: number }> = ({ t, frame }) => {
+  const go = interpolate(t, [at(30.36) - 0.45, at(30.36) + 0.5], [0, 1], { ...clamp, easing: Easing.inOut(Easing.quad) });
+  return <Img src={staticFile(`wolf/${String(frame).padStart(4, "0")}.png`)} style={{ position: "absolute", width: 855, height: 855, top: 616 + 54 * go, left: 268 - 427.5 + 272 * go }} />;
+};
 
 /* the world: background, glow, Wolli */
 const Stage: React.FC<{ t: number; frame: number; withWolli?: boolean }> = ({ t, frame, withWolli = true }) => (
@@ -56,7 +56,7 @@ const Info: React.FC<{ t: number; text: string; delay?: number }> = ({ t, text, 
   const p = interpolate(t, [delay, delay + 0.25], [0, 1], { ...clamp, easing: ease });
   return (
     <div style={{ position: "absolute", left: SAFE.l, top: SLOT.info, opacity: p, transform: `translateY(${(1 - p) * 16}px)`, background: "rgba(3,17,36,.85)", border: "2px solid rgba(255,255,255,.25)",
-      color: "#fff", fontFamily: FONT, fontWeight: 700, fontSize: 38, padding: "10px 24px", borderRadius: 16 }}>{text}</div>
+      color: "#fff", fontFamily: FONT, fontWeight: 700, fontSize: 32, padding: "7px 20px", borderRadius: 16 }}>{text}</div>
   );
 };
 const Big: React.FC<{ t: number; text: string; y: number; size: number; color?: string; delay?: number; circle?: boolean; strike?: number; dur?: number }> =
@@ -152,7 +152,7 @@ const Cover: React.FC<{ t: number; frame: number }> = ({ t, frame }) => {
       <svg width="640" height="60" viewBox="0 0 640 60" style={{ position: "absolute", left: 80, top: 615, ...slide(120) }}>
         <path d="M6 40 C150 22 380 12 630 10 L626 24 C390 28 170 40 12 54 Z" fill={RED} />
       </svg>
-      <CoverType style={{ left: 88, top: 680, fontSize: 54, color: "#fff", lineHeight: 1.18, fontWeight: 700, ...slide(180) }}>So entlastest du<br />deinen Rücken<br />im Alltag</CoverType>
+      <CoverType style={{ left: 88, top: 668, fontSize: 50, color: "#fff", whiteSpace: "nowrap", lineHeight: 1.12, fontWeight: 700, ...slide(180) }}>So entlastest du<br />deinen Rücken im Alltag</CoverType>
       <div style={{ position: "absolute", left: 60, top: 1300, ...slide(40) }}>
         <svg width="560" height="140" viewBox="0 0 560 140" style={{ position: "absolute", left: 0, top: 0 }}>
           <path d="M18 30 L540 6 L528 36 L552 58 L534 82 L548 108 L30 132 L44 104 L8 86 L36 62 L4 44 Z" fill={RED} />

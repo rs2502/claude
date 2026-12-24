@@ -56,7 +56,7 @@ export function poseAt(v){
   // Schmerz: Hand reibt den Rücken
   if(v<1.3){p.R.hand.y+=.05*sin(v*13);p.lean+=.03*sin(v*6);}
   // Marschieren (auch beim Gang zur Bildmitte am Schluss)
-  const m=max(p.march,on(v,28.72,29.5,.18));if(m>.01){const f=sin(v*PI*2*1.35);p.lift=[m*max(0,f)*.4,m*max(0,-f)*.4];p.pel.y+=m*.05*abs(f);
+  const m=max(p.march,on(v,28.6,29.62,.18));if(m>.01){const f=sin(v*PI*2*1.35);p.lift=[m*max(0,f)*.4,m*max(0,-f)*.4];p.pel.y+=m*.05*abs(f);
     p.R.hand.add(V(0,.32*max(0,f)*m+.12*m,(.1+.5*f)*m));p.L.hand.add(V(0,.32*max(0,-f)*m+.12*m,(.1-.5*f)*m));p.R.dir.lerp(V(0,-.2+f*.7,1),m*.7);p.L.dir.lerp(V(0,-.2-f*.7,1),m*.7);p.roll+=.05*f*m;p.tw+=.14*f*m;}
   // Kopfschütteln + Hand bei "vermeide langes Sitzen"
   const n=on(v,8.75,9.95);p.head[1]+=.3*n*sin((v-8.75)*11);p.R.hand.x+=.17*n*sin((v-8.75)*11);p.R.dir.x+=.4*n*sin((v-8.75)*11);
