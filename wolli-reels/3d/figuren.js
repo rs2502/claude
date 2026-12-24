@@ -141,6 +141,7 @@ function figure(kind,pose){
   }
   ao(parts.slice(own));return G;
 }
+export {V,cl,st,smin,smax,cone,ell,box,U,cut,local,grad,net,ik,C};
 const POSE={
   steh:{pel:V(0,1.24,0),lean:0,head:[.0,0,-.05],L:{hand:V(-.46,1.36,.16),pole:V(-1,-.1,-.35),thumb:V(0,.3,1),dir:V(.75,-.55,.25)},R:{hand:V(1.06,2.42,.3),pole:V(.6,-1,-.1),thumb:V(-1,.3,.1),dir:V(.12,1,.05)},
     fL:{at:V(-.24,.17,0),pole:V(-.2,0,1),yaw:-.38},fR:{at:V(.24,.17,0),pole:V(.2,0,1),yaw:.38}},
