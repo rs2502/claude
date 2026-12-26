@@ -1,5 +1,6 @@
 import { AbsoluteFill, Composition, registerRoot, useCurrentFrame } from "remotion";
 import { ClipsVideo, totalFrames, type ClipsProps } from "./ClipsVideo";
+import { CutsVideo, type CutsProps } from "./CutsVideo";
 import { GlTransition, SHADERS } from "./GlTransition";
 
 /** One frame per transition, half-way through: the overview sheet is made from it. */
@@ -17,6 +18,8 @@ const Catalog: React.FC<{ from: string; to: string }> = ({ from, to }) => {
 
 const defaults: ClipsProps = { width: 1080, height: 1920, fps: 30, clips: [] };
 
+const cutsDefaults: CutsProps = { src: "", width: 1080, height: 1920, fps: 30, frames: 1, cuts: [] };
+
 const Root: React.FC = () => (
   <>
     <Composition
@@ -32,6 +35,21 @@ const Root: React.FC = () => (
         height: props.height,
         fps: props.fps,
         durationInFrames: totalFrames(props.clips, props.fps),
+      })}
+    />
+    <Composition
+      id="CutsVideo"
+      component={CutsVideo}
+      width={1080}
+      height={1920}
+      fps={30}
+      durationInFrames={1}
+      defaultProps={cutsDefaults}
+      calculateMetadata={({ props }) => ({
+        width: props.width,
+        height: props.height,
+        fps: props.fps,
+        durationInFrames: props.frames,
       })}
     />
     <Composition

@@ -1,6 +1,6 @@
 import transitions from "gl-transitions/gl-transitions.json";
 import { useCallback, useLayoutEffect, useRef } from "react";
-import { AbsoluteFill, Img, OffthreadVideo, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Freeze, Img, OffthreadVideo, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 
 export type ParamValue = number | boolean | number[];
 type Shader = {
@@ -123,6 +123,8 @@ export type Media = {
   src: string;
   /** Second of the source file shown at the first frame of this component. Videos only. */
   startAt?: number;
+  /** Show exactly this frame of the source instead of playing it. Videos only. */
+  atFrame?: number;
 };
 
 export const isImage = (src: string) => /\.(png|jpe?g|webp|avif|gif)$/i.test(src);
@@ -133,7 +135,7 @@ const Source: React.FC<{ media: Media; onPicture: (source: TexImageSource) => vo
   if (isImage(media.src)) {
     return <Img src={staticFile(media.src)} style={style} onLoad={(e) => onPicture(e.currentTarget)} />;
   }
-  return (
+  const video = (
     <OffthreadVideo
       muted
       src={staticFile(media.src)}
@@ -142,6 +144,7 @@ const Source: React.FC<{ media: Media; onPicture: (source: TexImageSource) => vo
       onVideoFrame={(picture) => onPicture(picture as TexImageSource)}
     />
   );
+  return media.atFrame === undefined ? video : <Freeze frame={media.atFrame}>{video}</Freeze>;
 };
 
 /** Draws one GL transition full-screen. `progress` runs from 0 (only `from`) to 1 (only `to`). */
