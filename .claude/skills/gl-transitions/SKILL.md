@@ -19,6 +19,7 @@ beim Start; fehlt der Ordner: `bash .claude/skills/gl-transitions/scripts/instal
    ffmpeg -i in.mp4 -vf "scale=in_color_matrix=bt709:in_range=full:out_color_matrix=bt709:out_range=limited,format=yuv420p" \
      -c:v libx264 -crf 8 -color_primaries bt709 -color_trc bt709 -colorspace bt709 -color_range tv -an public/quelle.mp4
    ```
+   `in_color_matrix` muss zur Quelle passen: bei `color_space=bt470bg` oder `smpte170m` `bt601` eintragen.
 2. **Übergang wählen**: `katalog.jpg` ansehen (jeder Übergang bei 45 %). Ohne Wunsch des Nutzers:
    | Anlass | Übergänge |
    |---|---|
