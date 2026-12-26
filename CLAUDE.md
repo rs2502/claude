@@ -17,3 +17,9 @@ Approved reel scripts are kept in `.claude/instagram/reels/`.
 
 When the user says **"next"**, build the next Wolli reel: follow `wolli-reels/README.md` step by step
 (state in `wolli-reels/state.json`, anatomy images in `wolli-reels/anatomie/`, code in `wolli-reels/src/`).
+
+## Video styles
+
+- `stil-uebernehmen` turns a reference reel into its own style skill, saved as `.claude/skills/stil-<name>/`.
+- `gl-transitions` joins clips with shader transitions. Its code lives in the skill's `src/`; the session hook copies it
+  to `~/claude-video-effects/src/gl/`, so edit it in this repo, not there.

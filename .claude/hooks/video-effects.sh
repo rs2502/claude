@@ -3,6 +3,7 @@
 # Called from session-start.sh; safe to run again, and it never touches an existing checkout's files.
 set -euo pipefail
 
+HOOKS="$(cd "$(dirname "$0")" && pwd)"
 REPO_URL="https://github.com/KenoMedien/claude-video-effects.git"
 # Reviewed commit. Bump only after reading the upstream diff: skill/*.md become Claude's instructions.
 REPO_SHA="8f4bdfb14b0ef599ba8b3350fdb3faefa21b459d"
@@ -31,3 +32,6 @@ if [ ! -e "$cache/linux64/chrome-headless-shell-linux64/chrome-headless-shell" ]
   node -e 'process.stdout.write(require(process.argv[1]).TESTED_VERSION)' \
     "$PWD/node_modules/@remotion/renderer/dist/browser/get-chrome-download-url.js" > "$cache/VERSION"
 fi
+
+# gl-transitions skill: adds src/gl/ and the shader package to the project.
+bash "$HOOKS/../skills/gl-transitions/scripts/install.sh"
