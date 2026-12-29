@@ -3,14 +3,15 @@ import React from "react";
 import { AbsoluteFill, Audio, Easing, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame } from "remotion";
 import mouth from "./mouth.json";
 import words from "./words.json";
-import { MapEnd, PIN_AT } from "../MapEnd";
+import { MAP_LEAD, MAP_SOUND, MapOutro } from "../MapOutro";
 import { ZoomThrough } from "../ZoomThrough";
 
 const FPS = 30, VO = 0.4, END = 34;
 /* master layout: Reels safe zone (top 269, bottom 480, right 162, left 65 px) and fixed slots */
 const SAFE = { l: 65, r: 1080 - 162, t: 269, b: 1920 - 480 };
 const SLOT = { tag: 290, intro: 370, head: 450, info: 800, caption: 1352 };
-const TEAM = 28.36; // voice second of "Dein Team": end frame with logo and map
+const TEAM = 28.36; // voice second of "Dein Team"
+const MAP = TEAM + VO - MAP_LEAD; // video second where the closing map (MapOutro) wipes in
 // all scene times are voice seconds, read off words.json
 const RED = "#ED2937", INK = "#fff", FONT = "Montserrat, sans-serif";
 const LIME = "#B0D724", LINE = "#0b0b0b", TONGUE = "#EF4E48"; // from the Wolli reference (wolli-ref.png)
@@ -43,7 +44,7 @@ const POSES: [number, keyof typeof P][] = [
   [-0.4, "idle"], [0.2, "side"], [1.3, "idle"], [1.95, "four"], [2.7, "open"], [3.4, "point"], [4.9, "idle"],
   [6.3, "march"], [8.3, "idle"], [9.0, "sway"], [10.2, "idle"], [11.3, "stretch"], [14.3, "idle"],
   [15.3, "roll"], [18.5, "idle"], [19.0, "thumb"], [20.0, "idle"], [21.0, "march"], [22.8, "idle"], [24.2, "thumb"], [25.4, "idle"],
-  [25.6, "open"], [27.4, "wave"], [29.0, "wave"], [30.8, "thumb"],
+  [25.6, "open"], [27.0, "idle"], [28.75, "point"], [30.9, "wave"], [32.6, "thumb"],
 ];
 const poseAt = (vt: number): Pose => {
   let i = 0;
@@ -98,7 +99,7 @@ export const Wolli: React.FC<{ t: number; frame: number }> = ({ t, frame }) => {
   const worried = WORRY.some(([a, b]) => vt > a && vt < b);
   const legLen = 120 - crouch * 0.9;
   return (
-    <g transform={`translate(${430 + 110 * interpolate(t, [at(TEAM) - 0.4, at(TEAM) + 0.2], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) })} ${1020 - hop + crouch}) scale(0.92) rotate(${lean})`}>
+    <g transform={`translate(${430} ${1020 - hop + crouch}) scale(0.92) rotate(${lean})`}>
       {ballIn > 0.01 && (
         <g transform={`translate(${78 + roll} ${H / 2 + 96}) scale(${ballIn}) rotate(${roll * 2.4})`}>
           <circle r={33} fill="#EF4E48" stroke={LINE} strokeWidth={8} /><path d="M-29 -5 Q0 16 29 -5" stroke="#fff" strokeWidth={5} fill="none" />
@@ -175,7 +176,7 @@ export const Wolli: React.FC<{ t: number; frame: number }> = ({ t, frame }) => {
 const Stage: React.FC<{ t: number; frame: number; withWolli?: boolean }> = ({ t, frame, withWolli = true }) => (
   <AbsoluteFill>
     <Img src={staticFile("bg-v2.jpg")} style={{ width: 1080, height: 1920 }} />
-    <Img src={staticFile("r01/anatomie.png")} style={{ position: "absolute", left: 1000 * interpolate(t, [at(TEAM) - 0.4, at(TEAM) + 0.2], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) }), top: 0, width: 1080, height: 1920 }} />
+    <Img src={staticFile("r01/anatomie.png")} style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920 }} />
     {withWolli && <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}><Wolli t={t} frame={frame} /></svg>}
   </AbsoluteFill>
 );
@@ -257,27 +258,9 @@ const SCENES: Scene[] = [
   { ...S(20.06, 25.38), cam: ONE,
     back: (t) => <><Big t={t} text="LANGSAM STEIGERN" y={SLOT.head} size={100} delay={rel(20.06, 21.0)} /><Big t={t} text="PAUSEN GÖNNEN" y={H2(70)} size={110} color={RED} circle delay={rel(20.06, 23.15)} /></>,
     front: (t) => <><Tag t={t} text="TIPP 4" /><Label t={t} text="Belastung" x={SAFE.l} y={SLOT.intro} delay={rel(20.06, 21.0)} /><Info t={t} text="zwischendurch" delay={rel(20.06, 24.04)} /></> },
-  { from: at(25.38), to: END, cam: ONE,
-    back: (t) => {
-      const logoAt = rel(25.38, TEAM);
-      const out = interpolate(t, [logoAt - 0.2, logoAt], [1, 0], clamp);
-      const lp = interpolate(t, [logoAt, logoAt + 0.5], [0, 1], { ...clamp, easing: ease });
-      return <>
-        <div style={{ opacity: out }}><Big t={t} text="WIR HELFEN" y={SLOT.head} size={140} delay={rel(25.38, 26.77)} /><Big t={t} text="GERNE WEITER" y={H2(120)} size={120} color={RED} circle delay={rel(25.38, 27.36)} /></div>
-        <Img src={staticFile("logo-white.png")} style={{ position: "absolute", left: (1080 - 560) / 2, top: SLOT.tag, width: 560, opacity: lp, transform: `scale(${0.9 + 0.1 * lp})`,
-          filter: "drop-shadow(0 6px 20px rgba(0,0,0,.5))" }} />
-        <div style={{ position: "absolute", left: 0, right: 0, top: 730, display: "flex", justifyContent: "center", transform: `scale(${pop(t, logoAt + 0.6, 10)})` }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 20, background: LIME, color: "#031124", fontFamily: FONT, fontWeight: 800, fontSize: 54, padding: "16px 40px", borderRadius: 28, boxShadow: "0 12px 30px rgba(0,0,0,.35)" }}>
-            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#031124" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" /></svg>
-            04252 9384343
-          </div>
-        </div>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 1335, display: "flex", justifyContent: "center", transform: `scale(${pop(t, logoAt + PIN_AT, 12)})` }}>
-          <div style={{ background: "#fff", color: "#031124", fontFamily: FONT, fontWeight: 800, fontSize: 36, padding: "14px 34px", borderRadius: 24, boxShadow: "0 12px 30px rgba(0,0,0,.35)" }}>Am Bürgerpark 6, Bruchhausen-Vilsen</div>
-        </div>
-      </>;
-    },
-    front: (t) => <div style={{ opacity: interpolate(t, [rel(25.38, TEAM) - 0.2, rel(25.38, TEAM)], [1, 0], clamp) }}><Label t={t} text="bei anhaltenden Beschwerden" x={SAFE.l} y={SLOT.intro} delay={0.1} /></div> },
+  { from: at(25.38), to: END, cam: ONE, // from MAP on the closing map covers these words
+    back: (t) => t > MAP + 0.55 - at(25.38) ? null : <><Big t={t} text="ANHALTENDE" y={SLOT.head} size={125} delay={rel(25.38, 25.64)} /><Big t={t} text="BESCHWERDEN?" y={H2(105)} size={110} color={RED} circle delay={rel(25.38, 26.16)} /></>,
+    front: () => null },
 ];
 const COVER_END = at(1.3);
 
@@ -328,7 +311,7 @@ const CHUNKS: Wd[][] = (() => {
 })();
 const KEY = /^(Füße|Schuhe|Dämpfung|Dehne|Waden|Fußsohle|Ball|langsam|Pausen|Wolters|vier|Tipps)/i;
 const Captions: React.FC<{ t: number }> = ({ t }) => {
-  if (t > at(TEAM) - 0.1) return null; // the end frame belongs to logo, number and Wolli
+  if (t > MAP + MAP_SOUND.logo - 0.05) return null; // the end frame belongs to logo, number and address
   const vt = t - VO;
   const chunk = CHUNKS.find((c, i) => vt >= c[0][1] - 0.05 && vt < (CHUNKS[i + 1]?.[0][1] ?? c[c.length - 1][2] + 0.6) - 0.05);
   if (!chunk || chunk === CHUNKS[0]) return null; // the hook already stands on the cover
@@ -364,8 +347,9 @@ const Soundtrack: React.FC = () => {
     <Sequence from={f(VO)}><Audio src={staticFile("r01/vo.mp3")} /></Sequence>
     {[COVER_END - 0.3, ...SceneStarts.slice(1).map((s) => s - 0.15)].map((s) => <Sequence key={"w" + s} from={f(s)} durationInFrames={20}><Audio src={staticFile("sfx-whoosh.mp3")} volume={0.18} /></Sequence>)}
     {pops.map((s) => <Sequence key={"p" + s} from={f(s)} durationInFrames={16}><Audio src={staticFile("sfx-pop.mp3")} volume={0.4} /></Sequence>)}
-    <Sequence from={f(at(TEAM))} durationInFrames={16}><Audio src={staticFile("sfx-ding.mp3")} volume={0.5} /></Sequence>
-    <Sequence from={f(at(TEAM) - 0.2 + PIN_AT)} durationInFrames={16}><Audio src={staticFile("sfx-pop.mp3")} volume={0.45} /></Sequence>
+    {[MAP, MAP + MAP_SOUND.rise].map((s) => <Sequence key={"m" + s} from={f(s)} durationInFrames={20}><Audio src={staticFile("sfx-whoosh.mp3")} volume={0.2} /></Sequence>)}
+    {[MAP_SOUND.pin, MAP_SOUND.logo + 0.3].map((s) => <Sequence key={"q" + s} from={f(MAP + s)} durationInFrames={16}><Audio src={staticFile("sfx-pop.mp3")} volume={0.45} /></Sequence>)}
+    <Sequence from={f(MAP + MAP_SOUND.name)} durationInFrames={16}><Audio src={staticFile("sfx-ding.mp3")} volume={0.4} /></Sequence>
   </>;
 };
 
@@ -384,9 +368,9 @@ export const Dunkel01: React.FC = () => {
     <AbsoluteFill style={{ background: "#00102a" }}>
       <Soundtrack />
       <AbsoluteFill style={layer}><AbsoluteFill style={spotStyle(t)}><Stage t={t} frame={frame} withWolli={false} /></AbsoluteFill></AbsoluteFill>
-      <MapEnd t={t - at(TEAM) + 0.2} theme="dark" />
       <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,8,24,.55) 0%, rgba(0,8,24,0) 40%)" }} />
       <AbsoluteFill style={{ filter: blur ? `blur(${blur}px)` : undefined }}>{sc.back(st)}</AbsoluteFill>
+      <MapOutro t={t - MAP} />
       <AbsoluteFill style={layer}><WolliOnly t={t} frame={frame} /></AbsoluteFill>
       <AbsoluteFill style={{ filter: blur ? `blur(${blur}px)` : undefined }}>{sc.front(st)}</AbsoluteFill>
       <Captions t={t} />

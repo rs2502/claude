@@ -22,3 +22,10 @@ new FontFace("OpenSansItalic", `url(${staticFile("fonts/OpenSansItalic.ttf")}) f
   .then((font) => document.fonts.add(font))
   .catch((error: unknown) => console.warn("Open Sans Italic could not be loaded", error))
   .finally(() => continueRender(openSansHandle));
+
+const antonHandle = delayRender("Loading Anton");
+new FontFace("Anton", `url(${staticFile("fonts/Anton.woff2")}) format("woff2")`)
+  .load()
+  .then((font) => document.fonts.add(font))
+  .catch((error: unknown) => console.warn("Anton could not be loaded", error))
+  .finally(() => continueRender(antonHandle));
