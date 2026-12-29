@@ -3,6 +3,8 @@ import React from "react";
 import { AbsoluteFill, Audio, Easing, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame } from "remotion";
 import mouth from "./full-mouth.json";
 import words from "./full-words.json";
+import { MapEnd, PIN_AT } from "./MapEnd";
+import { ZoomThrough } from "./ZoomThrough";
 
 const FPS = 30, VO = 0.4, END = 34;
 /* master layout: Reels safe zone (top 269, bottom 480, right 162, left 65 px) and fixed slots */
@@ -264,6 +266,9 @@ const SCENES: Scene[] = [
             04252 9384343
           </div>
         </div>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 1335, display: "flex", justifyContent: "center", transform: `scale(${pop(t, logoAt + PIN_AT, 12)})` }}>
+          <div style={{ background: "#fff", color: "#031124", fontFamily: FONT, fontWeight: 800, fontSize: 36, padding: "14px 34px", borderRadius: 24, boxShadow: "0 12px 30px rgba(0,0,0,.35)" }}>Am Bürgerpark 6, Bruchhausen-Vilsen</div>
+        </div>
       </>;
     },
     front: (t) => <div style={{ opacity: interpolate(t, [rel(27.32, 30.36) - 0.2, rel(27.32, 30.36)], [1, 0], clamp) }}><Label t={t} text="bei anhaltenden Beschwerden" x={SAFE.l} y={SLOT.intro} delay={0.1} /></div> },
@@ -275,27 +280,35 @@ const CoverType: React.FC<{ children: React.ReactNode; style: React.CSSPropertie
   <div style={{ position: "absolute", fontFamily: "OpenSansItalic, sans-serif", fontStyle: "italic", fontWeight: 800, lineHeight: 1, transform: "rotate(-4deg)", transformOrigin: "left center",
     textShadow: "0 6px 22px rgba(0,8,24,.75)", ...style }}>{children}</div>
 );
-const Cover: React.FC<{ t: number; frame: number }> = ({ t, frame }) => {
-  const out = interpolate(t, [COVER_END - 0.3, COVER_END], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
-  const slide = (d: number) => ({ opacity: 1 - out, transform: `rotate(-4deg) translateX(${-out * (300 + d)}px)` });
-  return (
-    <AbsoluteFill>
-      <Stage t={t} frame={frame} />
-      <CoverType style={{ left: 70, top: 300, fontSize: 150, color: "#fff", ...slide(0) }}>RÜCKEN-</CoverType>
-      <CoverType style={{ left: 62, top: 455, fontSize: 128, color: RED, ...slide(60) }}>SCHMERZEN?</CoverType>
-      <svg width="640" height="60" viewBox="0 0 640 60" style={{ position: "absolute", left: 80, top: 615, ...slide(120) }}>
-        <path d="M6 40 C150 22 380 12 630 10 L626 24 C390 28 170 40 12 54 Z" fill={RED} />
-      </svg>
-      <CoverType style={{ left: 88, top: 680, fontSize: 54, color: "#fff", lineHeight: 1.18, fontWeight: 700, ...slide(180) }}>So entlastest du<br />deinen Rücken<br />im Alltag</CoverType>
-      <div style={{ position: "absolute", left: 60, top: 1300, ...slide(40) }}>
-        <svg width="560" height="140" viewBox="0 0 560 140" style={{ position: "absolute", left: 0, top: 0 }}>
-          <path d="M18 30 L540 6 L528 36 L552 58 L534 82 L548 108 L30 132 L44 104 L8 86 L36 62 L4 44 Z" fill={RED} />
+const ZOOM_FROM = COVER_END - 0.72; // the camera starts to fly through "RÜCKEN"
+// behind the letters waits the sore spot, close up; the camera settles while the first tip scene starts
+const spotZoom = (t: number) => interpolate(t, [ZOOM_FROM, COVER_END + 0.45], [2.6, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
+const spotStyle = (t: number): React.CSSProperties => ({ transformOrigin: "790px 1050px", // the red spot in the anatomy picture
+  transform: `translateX(${interpolate(t, [ZOOM_FROM, COVER_END], [-300, 0], { ...clamp, easing: Easing.inOut(Easing.cubic) })}px) scale(${spotZoom(t)})` });
+const Cover: React.FC<{ t: number; frame: number }> = ({ t, frame }) => (
+  <AbsoluteFill>
+    <AbsoluteFill style={spotStyle(t)}><Stage t={t} frame={frame} withWolli={false} /></AbsoluteFill>
+    <ZoomThrough
+      p={interpolate(t, [ZOOM_FROM, COVER_END], [0, 1], clamp)}
+      word={{ text: "RÜCKEN-", x: 70, y: 433, size: 150, color: "#fff", family: "OpenSansItalic, sans-serif", weight: 800, italic: true, rotate: -4, focus: [430, 370] }}
+      wall={<Stage t={t} frame={frame} withWolli={false} />}
+      extras={<>
+        <CoverType style={{ left: 62, top: 455, fontSize: 128, color: RED }}>SCHMERZEN?</CoverType>
+        <svg width="640" height="60" viewBox="0 0 640 60" style={{ position: "absolute", left: 80, top: 615, transform: "rotate(-4deg)" }}>
+          <path d="M6 40 C150 22 380 12 630 10 L626 24 C390 28 170 40 12 54 Z" fill={RED} />
         </svg>
-        <div style={{ position: "relative", width: 560, height: 140, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "OpenSansItalic, sans-serif", fontStyle: "italic", fontWeight: 800, fontSize: 96, color: "#fff" }}>4 TIPPS</div>
-      </div>
-    </AbsoluteFill>
-  );
-};
+        <CoverType style={{ left: 88, top: 680, fontSize: 54, color: "#fff", lineHeight: 1.18, fontWeight: 700 }}>So entlastest du<br />deinen Rücken<br />im Alltag</CoverType>
+        <div style={{ position: "absolute", left: 60, top: 1300, transform: "rotate(-4deg)" }}>
+          <svg width="560" height="140" viewBox="0 0 560 140" style={{ position: "absolute", left: 0, top: 0 }}>
+            <path d="M18 30 L540 6 L528 36 L552 58 L534 82 L548 108 L30 132 L44 104 L8 86 L36 62 L4 44 Z" fill={RED} />
+          </svg>
+          <div style={{ position: "relative", width: 560, height: 140, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "OpenSansItalic, sans-serif", fontStyle: "italic", fontWeight: 800, fontSize: 96, color: "#fff" }}>4 TIPPS</div>
+        </div>
+      </>}
+    />
+    <WolliOnly t={t} frame={frame} />
+  </AbsoluteFill>
+);
 
 /* ================= kinetic captions ================= */
 type Wd = [string, number, number];
@@ -312,7 +325,7 @@ const Captions: React.FC<{ t: number }> = ({ t }) => {
   if (t > at(30.36) - 0.1) return null; // the end frame belongs to logo, number and Wolli
   const vt = t - VO;
   const chunk = CHUNKS.find((c, i) => vt >= c[0][1] - 0.05 && vt < (CHUNKS[i + 1]?.[0][1] ?? c[c.length - 1][2] + 0.6) - 0.05);
-  if (!chunk) return null;
+  if (!chunk || chunk === CHUNKS[0]) return null; // the hook already stands on the cover
   const cIn = pop(vt, chunk[0][1] - 0.05, 12);
   return (
     <div style={{ position: "absolute", left: SAFE.l, width: SAFE.r - SAFE.l, top: SLOT.caption, display: "flex", justifyContent: "center", flexWrap: "wrap", gap: "6px 18px",
@@ -346,6 +359,7 @@ const Soundtrack: React.FC = () => {
     {[COVER_END - 0.3, ...SceneStarts.slice(1).map((s) => s - 0.15)].map((s) => <Sequence key={"w" + s} from={f(s)} durationInFrames={20}><Audio src={staticFile("sfx-whoosh.mp3")} volume={0.18} /></Sequence>)}
     {pops.map((s) => <Sequence key={"p" + s} from={f(s)} durationInFrames={16}><Audio src={staticFile("sfx-pop.mp3")} volume={0.4} /></Sequence>)}
     <Sequence from={f(at(30.36))} durationInFrames={16}><Audio src={staticFile("sfx-ding.mp3")} volume={0.5} /></Sequence>
+    <Sequence from={f(at(30.36) - 0.2 + PIN_AT)} durationInFrames={16}><Audio src={staticFile("sfx-pop.mp3")} volume={0.45} /></Sequence>
   </>;
 };
 
@@ -357,13 +371,14 @@ export const WolliFull: React.FC = () => {
   const sc = SCENES[idx];
   const st = t - sc.from;
   const zoom = 1 + 0.03 * interpolate(st, [0, sc.to - sc.from], [0, 1], clamp);
-  const blur = interpolate(st, [0, 0.2], [20, 0], { ...clamp, easing: ease });
-  const kick = interpolate(st, [0, 0.25], [0.04, 0], { ...clamp, easing: ease });
+  const blur = idx === 0 ? 0 : interpolate(st, [0, 0.2], [20, 0], { ...clamp, easing: ease }); // scene 1 comes out of the zoom
+  const kick = idx === 0 ? 0 : interpolate(st, [0, 0.25], [0.04, 0], { ...clamp, easing: ease });
   const layer: React.CSSProperties = { transform: `translate(${sc.cam.tx}px, ${sc.cam.ty}px) scale(${sc.cam.s * zoom + kick})`, transformOrigin: "430px 1100px", filter: blur ? `blur(${blur}px)` : undefined };
   return (
     <AbsoluteFill style={{ background: "#00102a" }}>
       <Soundtrack />
-      <AbsoluteFill style={layer}><Stage t={t} frame={frame} withWolli={false} /></AbsoluteFill>
+      <AbsoluteFill style={layer}><AbsoluteFill style={spotStyle(t)}><Stage t={t} frame={frame} withWolli={false} /></AbsoluteFill></AbsoluteFill>
+      <MapEnd t={t - at(30.36) + 0.2} theme="dark" />
       <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,8,24,.55) 0%, rgba(0,8,24,0) 40%)" }} />
       <AbsoluteFill style={{ filter: blur ? `blur(${blur}px)` : undefined }}>{sc.back(st)}</AbsoluteFill>
       <AbsoluteFill style={layer}><WolliOnly t={t} frame={frame} /></AbsoluteFill>

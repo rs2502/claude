@@ -1,7 +1,7 @@
 # Wolli-Reels – Automatik für „next“
 
 Reel-Serie für **Therapie und Sport Wolters** mit dem Maskottchen **Wolli**.
-Referenz: `output/12_ruecken-lws_dunkel.mp4` und `output/12_ruecken-lws_hell.mp4`. Jedes neue Reel sieht genau so aus.
+Referenz: `output/12_ruecken-lws_dunkel_v2.mp4` und `output/12_ruecken-lws_hell_v2.mp4` (mit Zoom Through am Anfang und 3D-Karte am Schluss). Jedes neue Reel sieht genau so aus.
 
 ## Wenn der Nutzer „next“ sagt
 
@@ -18,6 +18,9 @@ Referenz: `output/12_ruecken-lws_dunkel.mp4` und `output/12_ruecken-lws_hell.mp4
    - **Helle Version** = `WolliAlt.tsx`: Muster-Stil (große Wörter über Wolli, Ellipsen um rote Wörter, Pillen, Sticker, Karten, Wisch-Übergänge), keine Untertitel, Kommentarzeile + Logo + Telefonnummer, Schleife zum Anfang
    - SCENES, Schlagwörter, Gesten (POSES) und Requisiten an das neue Thema anpassen; Zeiten aus den Wort-Zeitpunkten
    - Musik `assets/full-music.mp3` (0.16, Fade-out), Whoosh 0.18 (dunkel) / 0.1 (hell), Pop, Ding
+   - **Zoom Through am Anfang** (`ZoomThrough.tsx`): Die Kamera fliegt durch das Hook-Wort in die Anatomie. Pro Reel anpassen: `text`, Größe/Position und `focus` (Punkt mitten in einem dicken Buchstabenstrich, am Standbild ablesen) sowie die Stelle des roten Punkts im Bild (`spotStyle` bzw. `transformOrigin` + Verschiebung), damit hinter den Buchstaben die Anatomie liegt. Wolli bleibt immer davor.
+   - **3D-Karte am Schluss** (`MapEnd.tsx` + `map-data.json`): in jedem Reel gleich, nichts ändern; nur der Startzeitpunkt („Dein Team …“) kommt aus den Wort-Zeitpunkten. Pin auf Am Bürgerpark 6, Bruchhausen-Vilsen. Der Hinweis „© OpenStreetMap“ muss sichtbar bleiben (Lizenz).
+   - `public/` braucht außerdem `full-vo.mp3` (neue Stimme) und `spine-v2.png` (= Anatomie-Bild des Themas als PNG). Rendern mit `--timeout=180000`, sonst kann das Laden der Schrift abbrechen.
 5. **Prüfen**: Standbild jeder Szene, Safe Zone eingezeichnet; nichts verdeckt, nichts abgeschnitten, keine Linie durch Wörter.
 6. Rendern (1080 × 1920, 30 fps) → `output/<NN>_<thema>_dunkel.mp4` und `output/<NN>_<thema>_hell.mp4`, beide dem Nutzer schicken.
 7. `state.json`: Nummer in `done` eintragen, `next` hochzählen. Committen und pushen.
@@ -26,5 +29,5 @@ Referenz: `output/12_ruecken-lws_dunkel.mp4` und `output/12_ruecken-lws_hell.mp4
 - Wolli: Aussehen exakt wie `assets/wolli-ref.png`, immer gleiche Größe, nie über Text, nie aus dem Bild.
 - Text nie von Wolli verdeckt; rote Hervorhebung nur als Unterstrich (dunkel) bzw. Ellipse mit Abstand (hell).
 - Logo am Ende ohne Rahmen, mittig, Anatomie gleitet vorher aus dem Bild.
-- Du-Form überall. Keine erfundenen Angebote; Telefonnummer `04252 9384343`.
+- Du-Form überall. Keine erfundenen Angebote; Telefonnummer `04252 9384343`, Adresse `Am Bürgerpark 6, Bruchhausen-Vilsen`.
 - Gesundheitstexte sind allgemeine Tipps – Nutzer auf fachliche Prüfung vor Veröffentlichung hinweisen.

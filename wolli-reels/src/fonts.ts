@@ -16,13 +16,6 @@ montserrat
   })
   .finally(() => continueRender(handle));
 
-const quicksandHandle = delayRender("Loading Quicksand");
-new FontFace("Quicksand", `url(${staticFile("fonts/Quicksand.ttf")}) format("truetype")`, { weight: "300 700", style: "normal" })
-  .load()
-  .then((font) => document.fonts.add(font))
-  .catch((error: unknown) => console.warn("Quicksand could not be loaded", error))
-  .finally(() => continueRender(quicksandHandle));
-
 const openSansHandle = delayRender("Loading Open Sans Italic");
 new FontFace("OpenSansItalic", `url(${staticFile("fonts/OpenSansItalic.ttf")}) format("truetype")`, { weight: "300 800", style: "italic" })
   .load()

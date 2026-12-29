@@ -1,7 +1,9 @@
 import "./fonts";
 import React from "react";
 import { AbsoluteFill, Audio, Easing, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame } from "remotion";
+import { MapEnd, PIN_AT } from "./MapEnd";
 import { Wolli } from "./WolliFull";
+import { ZoomThrough } from "./ZoomThrough";
 
 /* Alternative cut: built scene by scene after the reference reel (light studio, giant words behind the subject,
    punch-ins with blur whips, icons, stickers, comment bar, loops back to frame one). Same voice and music. */
@@ -114,7 +116,7 @@ type Scene = { v0: number; v1: number; shot: Shot; back: (t: number) => React.Re
 // times are voice seconds; inside a scene, `t` is voice seconds too (absolute) so cues read like the transcript
 const SCENES: Scene[] = [
   { v0: -0.4, v1: 1.3, shot: "wide",
-    back: (t) => <Giant t={t} at={-0.4} text="RÜCKEN" y={870} color={RED} />,
+    back: () => null, // the word RÜCKEN is drawn by ZoomThrough below
     front: (t) => <><Label t={t} at={-0.4} text="Hast du" y={540} />
       <div style={{ position: "absolute", right: 60, top: 470, fontFamily: FONT, fontWeight: 900, fontStyle: "italic", fontSize: 96, color: INK, transform: `rotate(-4deg) scale(${pop(t, -0.25, 9)})` }}>schmerzen?</div>
       <Card t={t} at={-0.3} x={70} y={190} w={230} h={190} rot={-8}><Pic kind="pulse" t={t} at={0} /></Card><Doodles t={t} seed={0} /></> },
@@ -177,13 +179,13 @@ const SCENES: Scene[] = [
       const word = "Therapie und Sport Wolters";
       const typed = word.slice(0, Math.max(0, Math.floor((t - 29.84) / 0.045)));
       const sentAt = 29.84 + word.length * 0.045 + 0.25;
-      const reply = "Wir helfen dir gerne";
-      const rt = reply.slice(0, Math.max(0, Math.floor((t - sentAt - 0.2) / 0.03)));
+      const reply = "Am Bürgerpark 6, Bruchhausen-Vilsen";
+      const rt = reply.slice(0, Math.max(0, Math.floor((t - sentAt - 0.2) / 0.02)));
       const inn = pop(t, 29.5, 14);
       const sent = t > sentAt;
       return <div style={{ position: "absolute", left: 70, right: 70, top: 1440, transform: `translateY(${(1 - inn) * 200}px)`, opacity: inn }}>
         {rt.length > 0 && <div style={{ display: "inline-flex", gap: 14, alignItems: "center", background: "#fff", color: INK, fontFamily: FONT, fontSize: 38, fontWeight: 600, padding: "12px 26px", borderRadius: 30, marginBottom: 18, marginLeft: 20, boxShadow: "0 8px 20px rgba(0,0,0,.1)" }}>
-          {rt}{rt.length === reply.length && <div style={{ width: 42, height: 42, borderRadius: 99, background: RED, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26, transform: `scale(${pop(t, sentAt + 0.2 + reply.length * 0.03, 7)})` }}>✓</div>}</div>}
+          {rt}{rt.length === reply.length && <div style={{ width: 42, height: 42, borderRadius: 99, background: RED, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26, transform: `scale(${pop(t, sentAt + 0.2 + reply.length * 0.02, 7)})` }}>✓</div>}</div>}
         <div style={{ display: "flex", alignItems: "center", gap: 22, background: "#fff", borderRadius: 70, padding: "18px 22px", boxShadow: "0 14px 40px rgba(0,0,0,.15)" }}>
           <div style={{ width: 66, height: 66, borderRadius: 99, background: RED, opacity: 0.85 }} />
           <div style={{ flex: 1, whiteSpace: "nowrap", fontFamily: FONT, fontSize: 42, fontWeight: 600, color: INK }}>{typed}<span style={{ opacity: Math.floor(t * 2.5) % 2 ? 0 : 1, color: RED }}>|</span></div>
@@ -193,18 +195,26 @@ const SCENES: Scene[] = [
     } },
 ];
 
+const ZOOM_FROM = 0.72, ZOOM_TO = 1.3; // voice seconds: the camera flies through "RÜCKEN"
+const MAP_FROM = 29.0; // voice second of "Dein Team"
+const spotZoom = (v: number) => interpolate(v, [ZOOM_FROM, ZOOM_TO + 0.45], [2.2, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
+const Studio: React.FC<{ v: number }> = ({ v }) => <>
+  <AbsoluteFill style={{ background: "radial-gradient(ellipse 70% 55% at 50% 45%, #ffffff 0%, #F3F1ED 55%, #E6E2DB 100%)" }} />
+  <Img src={staticFile("spine-v2.png")} style={{ position: "absolute", left: -60 + 1000 * interpolate(v, [28.8, 29.4], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) }), top: -330, width: 1350, height: 2400, opacity: 0.95 }} />
+</>;
+
 export const WolliAlt: React.FC = () => {
   const frame = useCurrentFrame();
   const sec = frame / FPS;
   const loop = sec >= 33.0 + VO; // last second: back to frame one so the reel loops
-  const v = loop ? 1.25 : sec - VO;
+  const v = loop ? 0.6 : sec - VO;
   const idx = loop ? 0 : Math.max(0, SCENES.findIndex((s) => v >= s.v0 && v < s.v1));
   const sc = SCENES[idx];
   const since = loop ? sec - (33.0 + VO) : v - sc.v0;
-  const blur = idx === 0 && !loop && v < 0 ? 0 : interpolate(since, [0, 0.18], [22, 0], { ...clamp, easing: ease });
+  const blur = (idx === 0 && !loop) || idx === 1 ? 0 : interpolate(since, [0, 0.18], [22, 0], { ...clamp, easing: ease });
   const k = interpolate(v, [sc.v0, sc.v1], [0, 1], clamp);
   const f = (s: number) => Math.round(s * FPS);
-  const stageStyle: React.CSSProperties = { filter: blur ? `blur(${blur}px)` : undefined, transform: `scale(${1 + interpolate(since, [0, 0.22], [0.06, 0], clamp)})` };
+  const stageStyle: React.CSSProperties = { filter: blur ? `blur(${blur}px)` : undefined, transform: `scale(${1 + interpolate(since, [0, 0.22], [idx === 1 || (idx === 0 && !loop) ? 0 : 0.06, 0], clamp)})` };
   return (
     <AbsoluteFill style={{ background: BG }}>
       <Audio src={staticFile("full-music.mp3")} volume={(fr) => 0.16 * interpolate(fr, [f(END - 1.2), f(END)], [1, 0], clamp)} />
@@ -212,13 +222,20 @@ export const WolliAlt: React.FC = () => {
       {SCENES.slice(1).map((s) => <Sequence key={s.v0} from={f(s.v0 + VO - 0.12)} durationInFrames={20}><Audio src={staticFile("sfx-whoosh.mp3")} volume={0.1} /></Sequence>)}
       <Sequence from={f(33.0 + VO - 0.12)} durationInFrames={20}><Audio src={staticFile("sfx-whoosh.mp3")} volume={0.1} /></Sequence>
       <Sequence from={f(29.84 + VO + 26 * 0.045 + 0.25)} durationInFrames={16}><Audio src={staticFile("sfx-ding.mp3")} volume={0.5} /></Sequence>
+      <Sequence from={f(MAP_FROM + VO + PIN_AT)} durationInFrames={16}><Audio src={staticFile("sfx-pop.mp3")} volume={0.4} /></Sequence>
       <AbsoluteFill style={stageStyle}>
         {/* soft studio light + the spine as anatomical backdrop, cropped on the right */}
-        <AbsoluteFill style={{ background: "radial-gradient(ellipse 70% 55% at 50% 45%, #ffffff 0%, #F3F1ED 55%, #E6E2DB 100%)" }} />
-        <Img src={staticFile("spine-v2.png")} style={{ position: "absolute", left: -60 + 1000 * interpolate(v, [28.8, 29.4], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) }), top: -330, width: 1350, height: 2400, opacity: 0.95 }} />
+        <AbsoluteFill style={{ transform: `translateX(${interpolate(v, [ZOOM_FROM, ZOOM_TO], [-420, 0], { ...clamp, easing: Easing.inOut(Easing.cubic) })}px) scale(${spotZoom(v)})`, transformOrigin: "930px 980px" }}><Studio v={v} /></AbsoluteFill>
+        {!loop && <MapEnd t={v - MAP_FROM} theme="light" />}
+        {idx === 0 && <ZoomThrough
+          p={interpolate(v, [ZOOM_FROM, ZOOM_TO], [0, 1], clamp)}
+          word={{ text: "RÜCKEN", x: 540, y: 837, size: 202.7, color: RED, family: FONT, weight: 900, anchor: "middle", letterSpacing: -8.1, focus: [577, 765] }}
+          wall={<Studio v={v} />}
+          extras={sc.front(v)}
+        />}
         {sc.back(v)}
         <Subject t={sec} frame={frame} shot={sc.shot} k={k} />
-        {sc.front(v)}
+        {idx > 0 && sc.front(v)}
       </AbsoluteFill>
     </AbsoluteFill>
   );
