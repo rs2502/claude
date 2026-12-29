@@ -2,7 +2,7 @@
 
 Reel-Serie für **Therapie und Sport Wolters** mit dem Maskottchen **Wolli**.
 **Nur noch die dunkle Version bauen** (Vorgabe des Nutzers vom 29.12.2026, gilt für alle weiteren Reels).
-Referenz: `output/01_ferse-plantarfaszie_dunkel_v2.mp4` (Code `src/r01/Dunkel.tsx`). Jedes neue Reel sieht genau so aus.
+Referenz: `output/01_ferse-plantarfaszie_dunkel_v3.mp4` (Code `src/r01/Dunkel.tsx`). Jedes neue Reel sieht genau so aus.
 
 ## Wenn der Nutzer „next“ sagt
 
@@ -19,7 +19,7 @@ Referenz: `output/01_ferse-plantarfaszie_dunkel_v2.mp4` (Code `src/r01/Dunkel.ts
    - SCENES, Schlagwörter, Gesten (POSES) und Requisiten an das neue Thema anpassen; Zeiten aus den Wort-Zeitpunkten
    - Musik `assets/full-music.mp3` (0.16, Fade-out), Whoosh 0.18, Pop, Ding
    - **Zoom Through am Anfang** (`ZoomThrough.tsx`): Die Kamera fliegt durch das Hook-Wort in die Anatomie. Pro Reel anpassen: `text`, Größe/Position und `focus` (Punkt mitten in einem dicken Buchstabenstrich, am Standbild ablesen) sowie die Stelle des roten Punkts im Bild (`spotStyle` bzw. `transformOrigin` + Verschiebung), damit hinter den Buchstaben die Anatomie liegt. Wolli bleibt immer davor.
-   - **3D-Karte am Schluss** (`MapOutro.tsx` + `map-data.json`, Vorbild „3D Maps“ von jyl.optics): in jedem Reel gleich, nichts ändern. Ablauf: flache Straßenkarte wischt von oben herein → kippt → Häuser wachsen → Pin fällt auf Am Bürgerpark 6 → „BRUCHHAUSEN-VILSEN“ riesig → rote Welle durch die Häuser → Logo, Telefonnummer, Adresse. Wolli bleibt links davor und zeigt auf den Pin. Start `MAP` = `MAP_LEAD` vor „Dein Team“; Töne aus `MAP_SOUND`. Der Hinweis „© OpenStreetMap“ muss sichtbar bleiben (Lizenz). (`MapEnd.tsx` ist die alte Karte, nur noch für die alten Reels.)
+   - **3D-Karte am Schluss** (`MapOutro.tsx` + `map-real.json`, erzeugt mit `tools/map-real.py`, Vorbild „3D Maps“ von jyl.optics): in jedem Reel gleich, nichts ändern. Echte Karte, Norden oben, echte Hausgrundrisse, Wald, Bahnlinie, Straßennamen „Am Bürgerpark“ und „Homfelder Straße“ (Vorgabe des Nutzers: Lage muss stimmen und wiederzuerkennen sein). Ablauf: flache Straßenkarte wischt von oben herein → kippt → Häuser wachsen → Pin fällt auf Am Bürgerpark 6 → „BRUCHHAUSEN-VILSEN“ riesig → rote Welle durch die Häuser → Logo, Telefonnummer, Adresse. Wolli bleibt links davor und zeigt auf den Pin. Start `MAP` = `MAP_LEAD` vor „Dein Team“; Töne aus `MAP_SOUND`. Der Hinweis „© OpenStreetMap“ muss sichtbar bleiben (Lizenz). (`MapEnd.tsx` ist die alte Karte, nur noch für die alten Reels.)
    - `public/` braucht außerdem `full-vo.mp3` (neue Stimme) und `spine-v2.png` (= Anatomie-Bild des Themas als PNG). Rendern mit `--timeout=180000`, sonst kann das Laden der Schrift abbrechen.
    - **Am schnellsten**: `src/r01/` (Ferse, ohne `Hell.tsx`) als `src/r<NN>/` kopieren und in `Root.tsx` eintragen. Dort sind alle Zeiten echte Sprechzeiten aus `words.json`; `TEAM` = Sekunde von „Dein Team“. Stimme `vo.mp3`, Mund: `python3 tools/mouth.py vo.mp3 mouth.json`, Zoom-Punkt: `node tools/focus.cjs WORT`. Nach `public/r<NN>/` gehören `vo.mp3` und `anatomie.png` (Bild auf 1080 × 1920 so gelegt, dass die rote Stelle rechts neben Wollis Bein liegt, etwa x 790, y 1050–1160).
 5. **Prüfen**: Standbild jeder Szene, Safe Zone eingezeichnet; nichts verdeckt, nichts abgeschnitten, keine Linie durch Wörter.

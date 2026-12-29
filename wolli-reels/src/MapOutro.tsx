@@ -1,51 +1,42 @@
 import React, { useLayoutEffect, useRef } from "react";
 import { AbsoluteFill, Easing, Img, interpolate, spring, staticFile } from "remotion";
-import data from "./map-data.json";
+import data from "./map-real.json";
 
 /* Closing scene of every dark reel, modelled on the "3D Maps" reference: a flat street map wipes in from the top,
-   tilts into 3D, blocks grow out of the ground, the pin drops, the town name lands in huge letters and a colour
-   wave runs through the blocks. Then the name makes room for logo, number and address.
+   tilts into 3D, houses grow out of the ground, the pin drops on the practice, the town name lands in huge letters and
+   a colour wave runs through the houses. Then the name makes room for logo, number and address.
+   The map is the real one: north is up, real footprints, woods, Bürgerpark, railway and street names (tools/map-real.py).
    Identical in every reel; only `t` (seconds since MAP_LEAD before "Dein Team") comes from the reel. Wolli stands in front, left.
    Map data: OpenStreetMap (ODbL) - the "© OpenStreetMap" credit must stay visible. */
-type MapData = { target: number; buildings: number[][]; roads: number[][]; streams: number[][] };
+type MapData = { target: number; buildings: number[][]; roads: number[][]; streams: number[][]; rail: number[][]; water: number[][]; wood: number[][]; park: number[][] };
 const D = data as unknown as MapData;
 type RGB = [number, number, number];
 const FPS = 30, F = 1150, NEAR = 25;
 export const MAP_LEAD = 1.26; // the map starts this long before "Dein Team"
 export const MAP_SOUND = { rise: 0.75, pin: 1.9, name: 2.05, logo: 3.5 }; // whoosh, pop, ding, pop
-const PIN: [number, number] = [802, 1130];
+const PIN: [number, number] = [785, 1130];
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+const WOOD: RGB = [18, 62, 62], PARK: RGB = [26, 82, 74], RAIL: RGB = [120, 134, 160];
 const FOG: RGB = [5, 15, 34], GROUND: RGB = [13, 32, 60], WATER: RGB = [70, 176, 230], ROOF: RGB = [176, 200, 224], WALL: RGB = [92, 122, 158];
 const ROADS: RGB[] = [[70, 98, 136], [150, 172, 200], [232, 234, 236]];
 const WAVE: RGB = [255, 104, 84], LIME: RGB = [176, 215, 36];
 
-// real building positions, drawn as clean blocks: sheds left out, crowded spots thinned, long halls shortened
-type Block = { x: number; y: number; h: number; c: [number, number][]; hit: boolean; far: number };
-const BLOCKS: Block[] = (() => {
-  const all = D.buildings.map((b, i) => {
-    const n = (b.length - 1) / 2; let x = 0, y = 0, area = 0, best = 0, ang = 0;
-    for (let j = 0; j < n; j++) {
-      const a = 1 + j * 2, e = 1 + ((j + 1) % n) * 2, dx = b[e] - b[a], dy = b[e + 1] - b[a + 1], l = Math.hypot(dx, dy);
-      x += b[a] / n; y += b[a + 1] / n; area += (b[a] * b[e + 1] - b[e] * b[a + 1]) / 2;
-      if (l > best) { best = l; ang = Math.atan2(dy, dx); }
-    }
-    return { x, y, area: Math.abs(area), ang, i, h: b[0] };
-  }).filter((b) => b.i === D.target || b.area > 70).sort((a, b) => (b.i === D.target ? 1e9 : b.area) - (a.i === D.target ? 1e9 : a.area));
-  const kept: typeof all = [];
-  all.forEach((b) => { if (Math.hypot(b.x, b.y) < 2300 && kept.every((k) => Math.hypot(k.x - b.x, k.y - b.y) > 25)) kept.push(b); });
-  return kept.map((b) => {
-    const s = Math.min(24, Math.max(11, Math.sqrt(b.area))) / 2, c = Math.cos(b.ang) * s, d = Math.sin(b.ang) * s;
-    const vary = 0.75 + 0.75 * Math.abs(Math.sin(b.i * 12.9898));
-    return { x: b.x, y: b.y, h: Math.min(46, Math.min(16, b.h) * 4.2 * vary), hit: b.i === D.target, far: Math.hypot(b.x, b.y),
-      c: [[b.x - c + d, b.y - d - c], [b.x + c + d, b.y + d - c], [b.x + c - d, b.y + d + c], [b.x - c - d, b.y - d + c]] as [number, number][] };
-  });
-})();
+// street names lie on the ground: [text, x, y, direction in degrees, letter height in m, colour] - metres east/north of the practice
+const NAMES: [string, number, number, number, number, string][] = [
+  ["Am Bürgerpark", 4, -39, 14.5, 17, "#fff"], ["Homfelder Straße", 124, -72, 96, 15, "#fff"],
+];
+type House = { b: number[]; x: number; y: number; h: number; hit: boolean; far: number; sign: number };
+const HOUSES: House[] = D.buildings.map((b, i) => {
+  const n = (b.length - 1) / 2; let x = 0, y = 0, area = 0;
+  for (let j = 0; j < n; j++) { const a = 1 + j * 2, e = 1 + ((j + 1) % n) * 2; x += b[a] / n; y += b[a + 1] / n; area += b[a] * b[e + 1] - b[e] * b[a + 1]; }
+  return { b, x, y, h: b[0] * 1.5, hit: i === D.target, far: Math.hypot(x, y), sign: Math.sign(area) || 1 };
+});
 
 const draw = (c: CanvasRenderingContext2D, t: number, heading: number) => {
   const tilt = interpolate(t, [0.75, 1.75], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
-  const dist = 1150 - 330 * tilt - 14 * t;
-  const head = heading - 0.12 + 0.05 * t;
-  const pitch = 1.5 - 0.99 * tilt;
+  const dist = 1080 - 470 * tilt - 8 * t;
+  const head = heading + 0.12 * tilt + 0.012 * t; // starts north up like every map
+  const pitch = 1.52 - 0.87 * tilt;
   const sh = Math.sin(head), ch = Math.cos(head), sp = Math.sin(pitch), cp = Math.cos(pitch);
   // camera space: x right, y down, z forward; the practice always sits at PIN
   const cam = (x: number, y: number, z: number): RGB => {
@@ -60,6 +51,27 @@ const draw = (c: CanvasRenderingContext2D, t: number, heading: number) => {
   const g = c.createLinearGradient(0, top, 0, 1920), sky = FOG.map((v, i) => Math.round(GROUND[i] + (v - GROUND[i]) * tilt));
   g.addColorStop(0, `rgb(${sky.join(",")})`); g.addColorStop(0.5, `rgb(${GROUND.join(",")})`); g.addColorStop(1, `rgb(${GROUND.join(",")})`);
   c.fillStyle = g; c.fillRect(0, top, 1080, 1920);
+  // ground areas: cut at the near plane, fogged along the distance
+  const flat = (p: number[]) => { const o: RGB[] = []; for (let i = 0; i < p.length; i += 2) o.push(cam(p[i], p[i + 1], 0)); return o; };
+  const cut = (pts: RGB[]) => {
+    const out: RGB[] = [];
+    pts.forEach((a, i) => {
+      const b = pts[(i + 1) % pts.length];
+      if (a[2] >= NEAR) out.push(a);
+      if ((a[2] >= NEAR) !== (b[2] >= NEAR)) { const k = (NEAR - a[2]) / (b[2] - a[2]); out.push([a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, NEAR]); }
+    });
+    return out;
+  };
+  const path = (pts: RGB[]) => { c.beginPath(); pts.forEach((p, i) => { const [x, y] = scr(p); if (i) c.lineTo(x, y); else c.moveTo(x, y); }); c.closePath(); };
+  const poly = (raw: RGB[], col: RGB) => {
+    const pts = cut(raw); if (pts.length < 3) return;
+    const zs = pts.map((p) => p[2]), ys = pts.map((p) => scr(p)[1]);
+    const zFar = Math.max(...zs), zNear = Math.min(...zs), yFar = Math.min(...ys), yNear = Math.max(...ys);
+    if (yNear < 0 || yFar > 1920) return;
+    const grad = c.createLinearGradient(0, yFar, 0, Math.max(yFar + 1, yNear));
+    for (let i = 0; i <= 6; i++) grad.addColorStop(i / 6, mix(col, 1 / ((1 / zFar) * (1 - i / 6) + (1 / zNear) * (i / 6))));
+    path(pts); c.fillStyle = grad; c.fill();
+  };
   c.lineCap = "round"; c.lineJoin = "round";
   const line = (p: number[], w: number, col: RGB) => {
     for (let i = 1; i < p.length - 3; i += 2) {
@@ -74,27 +86,40 @@ const draw = (c: CanvasRenderingContext2D, t: number, heading: number) => {
       c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
     }
   };
-  D.streams.forEach((p) => line(p, p[0] === 2 ? 16 : 11, WATER));
-  [0, 1, 2].forEach((k) => D.roads.forEach((p) => { if (p[0] === k) line(p, [2, 5, 10][k], ROADS[k]); }));
+  D.wood.forEach((p) => poly(flat(p), WOOD));
+  D.park.forEach((p) => poly(flat(p), PARK));
+  D.water.forEach((p) => poly(flat(p), WATER));
+  D.streams.forEach((p) => line(p, p[0] === 2 ? 3.5 : 1.8, WATER));
+  D.rail.forEach((p) => { line([0, ...p], 5, RAIL); line([0, ...p], 2, GROUND); });
+  [0, 1, 2].forEach((k) => D.roads.forEach((p) => { if (p[0] === k) line(p, [1.6, 7, 11][k], ROADS[k]); }));
   // rings of colour run outwards from the pin
   const glow = (far: number) => Math.max(...[MAP_SOUND.pin, MAP_SOUND.pin + 2.2].map((s) => (t < s ? 0 : Math.max(0, 1 - Math.abs(far - (t - s) * 620) / 130))));
-  BLOCKS.map((b) => ({ b, z: cam(b.x, b.y, 0)[2] })).filter((e) => e.z > 90).sort((a, b) => b.z - a.z).forEach(({ b, z }) => {
-    const wait = 1.25 + b.far / 1900;
+  NAMES.forEach(([text, x, y, deg, size, col]) => {
+    const a = (deg * Math.PI) / 180, o = cam(x, y, 0); if (o[2] < 120) return;
+    const [ox, oy] = scr(o), [ax, ay] = scr(cam(x + Math.cos(a), y + Math.sin(a), 0)), [bx, by] = scr(cam(x + Math.sin(a), y - Math.cos(a), 0));
+    c.save(); c.setTransform(ax - ox, ay - oy, bx - ox, by - oy, ox, oy);
+    c.font = `800 ${size}px Montserrat, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.globalAlpha = 1 - fogAt(o[2]);
+    c.lineWidth = size * 0.28; c.strokeStyle = "rgba(6,18,38,.9)"; c.strokeText(text, 0, 0); c.fillStyle = col; c.fillText(text, 0, 0); c.restore();
+  });
+  HOUSES.map((b) => ({ b, z: cam(b.x, b.y, 0)[2] })).filter((e) => e.z > 60).sort((a, b) => b.z - a.z).forEach(({ b, z }) => {
+    const wait = 1.2 + b.far / 2200;
     const up = interpolate(t, [wait, wait + 0.5], [0, 1], { ...clamp, easing: Easing.out(Easing.back(1.4)) });
-    if (up <= 0) return;
     const k = b.hit ? 0 : glow(b.far), tint = (col: RGB): RGB => (b.hit ? LIME : (col.map((v, i) => v + (WAVE[i] - v) * k) as RGB));
-    const lo = b.c.map((q) => cam(q[0], q[1], 0)), hi = b.c.map((q) => cam(q[0], q[1], b.h * up));
-    if ([...lo, ...hi].some((q) => q[2] < NEAR)) return;
-    const face = (pts: RGB[], fill: string) => { c.beginPath(); pts.forEach((p, i) => { const [x, y] = scr(p); if (i) c.lineTo(x, y); else c.moveTo(x, y); }); c.closePath(); c.fillStyle = fill; c.strokeStyle = fill; c.lineWidth = 0.8; c.fill(); c.stroke(); };
-    [0, 1, 2, 3].map((i) => ({ i, z: lo[i][2] + lo[(i + 1) % 4][2] })).sort((a, e) => e.z - a.z).slice(2).forEach(({ i }) => {
-      const j = (i + 1) % 4; // left and right walls get different light
-      face([lo[i], lo[j], hi[j], hi[i]], mix(tint(WALL), z, (b.hit || k > 0 ? 0.75 : 1) * (0.86 + 0.26 * Math.sign((lo[i][0] + lo[j][0]) / 2 - (lo[0][0] + lo[2][0]) / 2))));
+    const n = (b.b.length - 1) / 2, lo: RGB[] = [], hi: RGB[] = [];
+    for (let j = 0; j < n; j++) { const x = b.b[1 + j * 2], y = b.b[2 + j * 2]; lo.push(cam(x, y, 0)); hi.push(cam(x, y, b.h * up)); }
+    if (lo.every((q) => q[2] < NEAR)) return;
+    const face = (raw: RGB[], fill: string) => { const pts = cut(raw); if (pts.length < 3) return; path(pts); c.fillStyle = fill; c.strokeStyle = fill; c.lineWidth = 0.8; c.fill(); c.stroke(); };
+    if (up > 0) lo.map((q, i) => ({ i, z: q[2] + lo[(i + 1) % n][2] })).sort((a, e) => e.z - a.z).forEach(({ i }) => {
+      const j = (i + 1) % n, dx = b.b[1 + j * 2] - b.b[1 + i * 2], dy = b.b[2 + j * 2] - b.b[2 + i * 2];
+      face([lo[i], lo[j], hi[j], hi[i]], mix(tint(WALL), z, (b.hit || k > 0 ? 0.78 : 1) * (0.92 + 0.22 * b.sign * (dy / (Math.hypot(dx, dy) || 1)))));
     });
-    face(hi, mix(tint(ROOF), z));
+    // before they rise the houses are already on the flat map, a little darker
+    const flatRoof = ROOF.map((v, i) => v * (0.45 + 0.55 * Math.min(1, up)) + GROUND[i] * 0.3 * (1 - Math.min(1, up))) as RGB;
+    face(hi, mix(b.hit ? LIME : tint(flatRoof), z));
   });
 };
 
-export const MapCanvas: React.FC<{ t: number; heading?: number }> = ({ t, heading = 3.35 }) => {
+export const MapCanvas: React.FC<{ t: number; heading?: number }> = ({ t, heading = 0 }) => {
   const ref = useRef<HTMLCanvasElement>(null);
   useLayoutEffect(() => { const c = ref.current?.getContext("2d"); if (c) draw(c, t, heading); }, [t, heading]);
   return <canvas ref={ref} width={1080} height={1920} style={{ position: "absolute", inset: 0 }} />;
@@ -114,6 +139,8 @@ export const MapOutro: React.FC<{ t: number }> = ({ t }) => {
   return (
     <AbsoluteFill style={{ maskImage: mask, WebkitMaskImage: mask }}>
       <MapCanvas t={t} />
+      {/* calm night sky behind the town name and the logo, once the map has tilted */}
+      <AbsoluteFill style={{ opacity: interpolate(t, [1.2, 1.8], [0, 1], clamp), background: `linear-gradient(180deg, rgb(${FOG.join(",")}) 32%, rgba(${FOG.join(",")},0) 41%)` }} />
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
         {drop > 0 && (
           <g transform={`translate(${PIN[0]} ${PIN[1] - (1 - drop) * 520}) scale(${2 - squash} ${squash})`} opacity={Math.min(1, drop * 5)}>
