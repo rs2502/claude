@@ -1,27 +1,44 @@
-# Wolli-Reels – finale Version, Automatik für „next“
+# Wolli-Reels – Automatik für „next“
 
 Reel-Serie für **Therapie und Sport Wolters** mit dem Maskottchen **Wolli**.
-**Finale Referenz** (festgelegt 15.12.2026): `output/01_ferse-plantarfaszie_dunkel.mp4` und `output/12_ruecken-lws_dunkel.mp4`.
-Jedes neue Reel sieht genau so aus. Nur die **dunkle Version** wird gebaut.
+**Nur noch die dunkle Version bauen** (Vorgabe des Nutzers vom 29.12.2026, gilt für alle weiteren Reels).
+Referenz: `output/01_ferse-plantarfaszie_dunkel_v3.mp4` (Code `src/r01/Dunkel.tsx`). Jedes neue Reel sieht genau so aus.
+
+**Aktuelle Fassungen** (Stand 31.12.2026, alle mit der echten 3D-Karte am Schluss):
+
+| Reel | Video | Code |
+|---|---|---|
+| 01 Ferse | `output/01_ferse-plantarfaszie_dunkel_v3.mp4` | `src/r01/Dunkel.tsx` |
+| 02 Achillessehne | `output/02_achillessehne_dunkel_v2.mp4` | `src/r02/Dunkel.tsx` |
+| 12 Rücken | `output/12_ruecken-lws_dunkel_v3.mp4` | `src/r12/Dunkel.tsx` |
+
+Alles andere in `output/` sind ältere Fassungen. `*_kundenstart.mp4` = Startbild im Kundenentwurf mit altem Schluss (Code `src/reels/`, `src/template/`); `*_wolf.mp4`, `*3d*` und `3d/` = Tests mit 3D-Figuren, vorerst geparkt.
 
 ## Wenn der Nutzer „next“ sagt
 
-1. `state.json` lesen → `next` = Nummer. Bild `anatomie/<NN>_*.webp`.
-2. **Text** (Du-Form, 30–35 s): Hook „<Beschwerde>?“ · „Mit diesen vier Tipps entlastest du … im Alltag.“ · „Erstens … Zweitens … Drittens … Viertens …“ (allgemein, fachlich unstrittig) · Schluss wörtlich „Bei anhaltenden Beschwerden helfen wir dir gerne weiter. Dein Team von Therapie und Sport Wolters.“
-3. **Stimme**: ElevenLabs, voice_id `AnvlJBAqSLDzEevYr9Ap` (Ava), `eleven_v4`, Text mit `[warm, friendly]`, `generations_count: 1`. Wortzeiten → `src/words-<NN>.json`, Mund-Hüllkurve (RMS je Frame, 30 fps) → `src/mouth-<NN>.json`, MP3 → `public/vo-<NN>.mp3`.
-4. **Video**: Remotion-Projekt `/root/claude-video-effects` (Skill `video-effects`). Dateien aus `src/`, `src/reels/`, `assets/`, `fonts/` dorthin kopieren (`src/` bzw. `public/`, Schriften nach `public/fonts/`).
-   **Vorlage: `src/template/ReelDark.tsx`** → nach `src/Reel<NN>Dark.tsx` kopieren und nur die im Kopf genannten Stellen anpassen; in `Root.tsx` registrieren (1080 × 1920, 30 fps, 1020 Frames).
-5. **Prüfen**: Standbild jeder Szene mit Safe Zone (oben 269, unten 480, rechts 162, links 65 px); nichts verdeckt, nichts abgeschnitten, keine Linie durch Wörter, rote Stelle der Anatomie sichtbar.
-5b. Ist die Stimme länger als 32 s: END = Stimme + 0,4 s + ca. 2 s, Musik mit `atempo` auf diese Länge ziehen (wie `assets/music-36.mp3`).
-6. Rendern → `output/<NN>_<thema>_dunkel.mp4`, dem Nutzer schicken.
-7. `state.json`: in `done` eintragen, `next` hochzählen. Committen, pushen.
+1. `state.json` lesen → `next` = Nummer des Themas. Bild: `anatomie/<NN>_*.webp` (überspringen, was in `done` steht).
+2. **Text schreiben** (Du-Form, 30–35 s gesprochen), immer dieser Aufbau:
+   - Hook-Frage: „<Beschwerde>?“ (z. B. „Fersenschmerzen?“)
+   - „Mit diesen vier Tipps …“
+   - „Erstens: … Zweitens: … Drittens: … Viertens: …“ – je ein kurzer, allgemeiner, fachlich unstrittiger Tipp, keine Heilversprechen, keine Diagnosen
+   - Schluss wörtlich: „Bei anhaltenden Beschwerden helfen wir dir gerne weiter. Dein Team von Therapie und Sport Wolters.“
+3. **Stimme**: ElevenLabs `creative_generate_speech`, voice_id `AnvlJBAqSLDzEevYr9Ap` (Ava), model `eleven_v4`, Text mit `[warm, friendly]` davor, `generations_count: 1`. Wort-Zeitpunkte aus dem Ergebnis → `src/full-words.json`; Mund-Hüllkurve aus der MP3 berechnen (RMS je Frame, 30 fps) → `src/full-mouth.json`.
+4. **Video bauen** mit dem Remotion-Projekt `/root/claude-video-effects` (Skill `video-effects`; Dateien aus `src/`, `assets/`, `fonts/` hierher nach `src/` bzw. `public/` kopieren):
+   - Hintergrund `assets/bg-v2.jpg`, Anatomie-Bild bildfüllend rechts (wie die Wirbelsäule), Wolli nach `assets/wolli-ref.png` (animiert, spricht ab Frame 1)
+   - **Dunkle Version** = `WolliFull.tsx`: erstes Bild mit Hook in Cover-Typo (weiß/rot kursiv, Pinselstrich, Unterzeile, rotes „4 TIPPS“-Banner), feste Slots, Safe Zone (oben 269, unten 480, rechts 162, links 65 px), Untertitel mit grünem Marker
+   - SCENES, Schlagwörter, Gesten (POSES) und Requisiten an das neue Thema anpassen; Zeiten aus den Wort-Zeitpunkten
+   - Musik `assets/full-music.mp3` (0.16, Fade-out), Whoosh 0.18, Pop, Ding
+   - **Zoom Through am Anfang** (`ZoomThrough.tsx`): Die Kamera fliegt durch das Hook-Wort in die Anatomie. Pro Reel anpassen: `text`, Größe/Position und `focus` (Punkt mitten in einem dicken Buchstabenstrich, am Standbild ablesen) sowie die Stelle des roten Punkts im Bild (`spotStyle` bzw. `transformOrigin` + Verschiebung), damit hinter den Buchstaben die Anatomie liegt. Wolli bleibt immer davor.
+   - **3D-Karte am Schluss** (`MapOutro.tsx` + `map-real.json`, erzeugt mit `tools/map-real.py`, Vorbild „3D Maps“ von jyl.optics): in jedem Reel gleich, nichts ändern. Echte Karte, Norden oben, echte Hausgrundrisse, Wald, Bahnlinie, Straßennamen „Am Bürgerpark“ und „Homfelder Straße“ (Vorgabe des Nutzers: Lage muss stimmen und wiederzuerkennen sein). Ablauf: flache Straßenkarte wischt von oben herein → kippt → Häuser wachsen → Pin fällt auf Am Bürgerpark 6 → „BRUCHHAUSEN-VILSEN“ riesig → rote Welle durch die Häuser → Logo, Telefonnummer, Adresse. Wolli bleibt links davor und zeigt auf den Pin. Start `MAP` = `MAP_LEAD` vor „Dein Team“; Töne aus `MAP_SOUND`. Der Hinweis „© OpenStreetMap“ muss sichtbar bleiben (Lizenz). (`MapEnd.tsx` ist die alte Karte, nur noch für alte Fassungen.)
+   - `public/` braucht außerdem `full-vo.mp3` (neue Stimme) und `spine-v2.png` (= Anatomie-Bild des Themas als PNG). Rendern mit `--timeout=1800000` (30 min): Der Zeitgeber von `delayRender("Loading fonts")` wird nie abgestellt und bricht sonst jeden Render ab, der länger als das Limit dauert („Loading fonts … not cleared“), obwohl Schriften und Bilder in Ordnung sind. Ist die Stimme länger als 31,6 s, `END` = `MAP` + mindestens 5,8 s setzen und die Musik mit `atempo` auf diese Länge ziehen (wie `assets/music-37.mp3`).
+   - **Am schnellsten**: `src/r01/` (Ferse, ohne `Hell.tsx`) als `src/r<NN>/` kopieren und in `Root.tsx` eintragen. Dort sind alle Zeiten echte Sprechzeiten aus `words.json`; `TEAM` = Sekunde von „Dein Team“. Stimme `vo.mp3`, Mund: `python3 tools/mouth.py vo.mp3 mouth.json`, Zoom-Punkt: `node tools/focus.cjs WORT`. Nach `public/r<NN>/` gehören `vo.mp3` und `anatomie.png` (Bild auf 1080 × 1920 so gelegt, dass die rote Stelle rechts neben Wollis Bein liegt, etwa x 790, y 1050–1160).
+5. **Prüfen**: Standbild jeder Szene, Safe Zone eingezeichnet; nichts verdeckt, nichts abgeschnitten, keine Linie durch Wörter.
+6. Rendern (1080 × 1920, 30 fps) → `output/<NN>_<thema>_dunkel.mp4`, dem Nutzer schicken.
+7. `state.json`: Nummer in `done` eintragen, `next` hochzählen. Committen und pushen.
 
-## Finale Gestaltung (nicht ändern)
-
-- **Anfang**: Kundenentwurf, falls geschickt (Bild ohne Wolli + sprechender Wolli an gleicher Stelle, Daumen hoch – wie Reel 01). Sonst selbst gebaut im gleichen Stil (wie Reel 12): „<WORT>-“ weiß, „SCHMERZEN?“ rot (Open Sans Italic 800), roter Pinselstrich, „So entlastest du / <Objekt> / im Alltag“ (letzte Zeile grün), kleiner Wolli mit Daumen hoch + Strahlen, rotes „4 TIPPS“-Banner + weiße Pille „für den Alltag“ + grüner Unterstrich. Anatomie über volle Höhe.
-- **Tipp-Szenen**: Tag „TIPP n“ oben links, Einleitung klein weiß, Schlagwort groß (Montserrat 900), rotes Wort mit Pinsel-Unterstrich, Infofeld, Untertitel unten mit grünem Wort-Marker auf halbtransparentem dunklem Hintergrund. Feste Slots, Safe Zone.
-- **Wolli**: Aussehen wie `assets/wolli-ref.png` (#B0D724, dünne Kontur, Daumen-Hände, Füße nach außen, roter Mund), immer gleich groß und an gleicher Stelle (x 430, y 1020, Skalierung 0.92), spricht synchron, Gesten passend zum Text.
-- **Anatomie**: rechts, volle Höhe, so platziert, dass die rote Stelle neben Wolli frei ist; gleitet vor dem Schluss nach rechts weg.
-- **Schluss**: `assets/endframe-ohne-wolli.png` (Logo, Nummer 04252 9384343, „Jetzt Termin vereinbaren“, Lichtkegel) + großer sprechender Wolli mittig (x 510, y 1315, Skalierung 1.12), winkt mit dem rechten Arm **nach oben**. Nie als Standbild.
-- **Ton**: Musik `assets/full-music.mp3` (0.16, Fade-out), Whoosh 0.18 bei Szenenwechseln, Pop bei Tags/Infos, Ding beim Schluss.
-- Du-Form überall, keine erfundenen Angebote, Gesundheitstipps vor Veröffentlichung fachlich prüfen lassen.
+## Regeln aus dem Feedback
+- Wolli: Aussehen exakt wie `assets/wolli-ref.png`, immer gleiche Größe, nie über Text, nie aus dem Bild.
+- Text nie von Wolli verdeckt; rote Hervorhebung nur als Unterstrich.
+- Logo am Ende ohne Rahmen, mittig; die Karte wischt vorher über die Anatomie.
+- Du-Form überall. Keine erfundenen Angebote; Telefonnummer `04252 9384343`, Adresse `Am Bürgerpark 6, Bruchhausen-Vilsen`.
+- Gesundheitstexte sind allgemeine Tipps – Nutzer auf fachliche Prüfung vor Veröffentlichung hinweisen.
