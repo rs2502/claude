@@ -27,6 +27,7 @@ const P: Record<string, Pose> = {
   four: { l1: 25, l2: 10, r1: 160, r2: 0, lean: 0, crouch: 0 },
   open: { l1: 115, l2: 0, r1: 115, r2: 0, lean: 0, crouch: 0 },
   wave: { l1: 150, l2: 40, r1: 25, r2: 10, lean: 0, crouch: 0 },
+  waveR: { l1: 20, l2: 15, r1: 105, r2: 70, lean: -5, crouch: 0 }, // upper arm out, forearm and hand up
   march: { l1: 30, l2: 30, r1: 30, r2: 30, lean: 0, crouch: 0 },
   jump: { l1: 150, l2: 0, r1: 150, r2: 0, lean: 0, crouch: 0 },
   squat: { l1: -15, l2: -70, r1: -15, r2: -70, lean: 0, crouch: 1 },
@@ -38,10 +39,10 @@ const P: Record<string, Pose> = {
 };
 // [voice time, pose]
 const POSES: [number, keyof typeof P][] = [
-  [-0.4, "idle"], [0.2, "side"], [1.25, "idle"], [1.8, "four"], [2.6, "open"], [3.6, "point"],
+  [-0.4, "thumb"], [1.25, "idle"], [1.8, "four"], [2.6, "open"], [3.6, "point"],
   [4.9, "idle"], [5.6, "march"], [7.2, "idle"], [8.3, "jump"], [8.75, "idle"], [9.4, "sway"], [10.6, "idle"],
   [11.6, "squat"], [12.9, "lift"], [14.6, "squat"], [15.5, "lift"], [16.9, "idle"],
-  [17.8, "sway"], [22.3, "idle"], [23.1, "flex"], [27.2, "idle"], [27.4, "open"], [29.6, "wave"], [31.0, "wave"], [32.8, "thumb"],
+  [17.8, "sway"], [22.3, "idle"], [23.1, "flex"], [27.2, "idle"], [27.4, "open"], [29.6, "wave"], [30.1, "waveR"],
 ];
 const poseAt = (vt: number): Pose => {
   let i = 0;
@@ -60,7 +61,9 @@ const active = (vt: number, name: string) => {
   return POSES[i][1] === name;
 };
 const BLINKS = [1.4, 4.4, 7.0, 10.2, 13.0, 16.4, 19.6, 22.0, 25.2, 28.4, 31.8];
-const WORRY: [number, number][] = [[0.15, 1.3]];
+const WORRY: [number, number][] = [];
+
+const endK = (t: number) => interpolate(t, [at(30.36) - 0.4, at(30.36) + 0.3], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
 
 const limb = (x: number, y: number, a1: number, a2: number, l1: number, l2: number, side: 1 | -1) => {
   const r = (d: number) => (d * Math.PI) / 180;
@@ -88,12 +91,13 @@ export const Wolli: React.FC<{ t: number; frame: number }> = ({ t, frame }) => {
   const pump = flexing ? Math.sin(vt * 7) * 14 : 0;
   const armSwing = marching ? step * 30 : 0;
   const L = limb(-W / 2 + 6, 20, p.l1 + wave + armSwing - pump, p.l2 + pump * 2, 78, 70, -1);
-  const R = limb(W / 2 - 6, 20, p.r1 - armSwing - pump, p.r2 + pump * 2, 78, 70, 1);
+  const waveR = active(vt, "waveR") ? Math.sin(vt * 9) * 14 : 0;
+  const R = limb(W / 2 - 6, 20, p.r1 - armSwing - pump, p.r2 + pump * 2 + waveR, 78, 70, 1);
   const blink = BLINKS.some((b) => vt > b && vt < b + 0.12);
   const worried = WORRY.some(([a, b]) => vt > a && vt < b);
   const legLen = 120 - crouch * 0.9;
   return (
-    <g transform={`translate(${430 + 110 * interpolate(t, [at(30.36) - 0.4, at(30.36) + 0.2], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) })} ${1020 - hop + crouch}) scale(0.92) rotate(${lean})`}>
+    <g transform={`translate(${430 + 80 * endK(t)} ${1020 + 295 * endK(t) - hop + crouch}) scale(${0.92 + 0.2 * endK(t)}) rotate(${lean})`}>
       {[-55, 55].map((x, i) => {
         const lift = marching ? Math.max(0, i ? step : -step) * 40 : 0;
         const spread = p.crouch * (i ? 30 : -30);
@@ -271,28 +275,39 @@ const SCENES: Scene[] = [
 const COVER_END = at(1.2);
 
 /* ================= first frame: the cover rebuilt on the full-bleed stage ================= */
-const CoverType: React.FC<{ children: React.ReactNode; style: React.CSSProperties }> = ({ children, style }) => (
+export const CoverType: React.FC<{ children: React.ReactNode; style: React.CSSProperties }> = ({ children, style }) => (
   <div style={{ position: "absolute", fontFamily: "OpenSansItalic, sans-serif", fontStyle: "italic", fontWeight: 800, lineHeight: 1, transform: "rotate(-4deg)", transformOrigin: "left center",
     textShadow: "0 6px 22px rgba(0,8,24,.75)", ...style }}>{children}</div>
 );
 const Cover: React.FC<{ t: number; frame: number }> = ({ t, frame }) => {
+  // first frame in the style of the customer's Fersen start design (start-01-entwurf.png)
   const out = interpolate(t, [COVER_END - 0.3, COVER_END], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
-  const slide = (d: number) => ({ opacity: 1 - out, transform: `rotate(-4deg) translateX(${-out * (300 + d)}px)` });
+  const IT: React.CSSProperties = { position: "absolute", fontFamily: "OpenSansItalic, sans-serif", fontStyle: "italic", fontWeight: 800, lineHeight: 1, textShadow: "0 6px 22px rgba(0,8,24,.75)" };
   return (
     <AbsoluteFill>
-      <Stage t={t} frame={frame} />
-      <CoverType style={{ left: 70, top: 300, fontSize: 150, color: "#fff", ...slide(0) }}>RÜCKEN-</CoverType>
-      <CoverType style={{ left: 62, top: 455, fontSize: 128, color: RED, ...slide(60) }}>SCHMERZEN?</CoverType>
-      <svg width="640" height="60" viewBox="0 0 640 60" style={{ position: "absolute", left: 80, top: 615, ...slide(120) }}>
-        <path d="M6 40 C150 22 380 12 630 10 L626 24 C390 28 170 40 12 54 Z" fill={RED} />
-      </svg>
-      <CoverType style={{ left: 88, top: 680, fontSize: 54, color: "#fff", lineHeight: 1.18, fontWeight: 700, ...slide(180) }}>So entlastest du<br />deinen Rücken<br />im Alltag</CoverType>
-      <div style={{ position: "absolute", left: 60, top: 1300, ...slide(40) }}>
-        <svg width="560" height="140" viewBox="0 0 560 140" style={{ position: "absolute", left: 0, top: 0 }}>
-          <path d="M18 30 L540 6 L528 36 L552 58 L534 82 L548 108 L30 132 L44 104 L8 86 L36 62 L4 44 Z" fill={RED} />
+      <Stage t={t} frame={frame} withWolli={false} />
+      <AbsoluteFill style={{ opacity: 1 - out, filter: out ? `blur(${out * 14}px)` : undefined, transform: `scale(${1 + 0.2 * out})`, transformOrigin: "600px 1000px" }}>
+        <div style={{ ...IT, left: 66, top: 322, fontSize: 150, color: "#fff", transform: "rotate(-3deg)" }}>RÜCKEN-</div>
+        <div style={{ ...IT, left: 58, top: 458, fontSize: 132, color: RED, transform: "rotate(-3deg)" }}>SCHMERZEN?</div>
+        <svg width="520" height="60" viewBox="0 0 520 60" style={{ position: "absolute", left: 70, top: 600 }}>
+          <path d="M6 44 C140 26 330 14 512 10 L508 24 C330 30 150 42 12 56 Z" fill={RED} />
         </svg>
-        <div style={{ position: "relative", width: 560, height: 140, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "OpenSansItalic, sans-serif", fontStyle: "italic", fontWeight: 800, fontSize: 96, color: "#fff" }}>4 TIPPS</div>
-      </div>
+        <div style={{ ...IT, left: 72, top: 678, fontSize: 64, color: "#fff", lineHeight: 1.16, fontWeight: 700 }}>So entlastest du<br />deinen Rücken<br /><span style={{ color: LIME, fontWeight: 800 }}>im Alltag</span></div>
+        {/* thumbs-up Wolli with little rays, like the design */}
+        <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+          <g transform={`translate(300 1090) scale(${0.59 / 0.92}) translate(-430 -1020)`}><Wolli t={t} frame={frame} /></g>
+          {[[-30, 0], [0, 0], [30, 0]].map((_, i) => <path key={i} d={`M${420 + i * 26} ${985 - (i === 1 ? 14 : 0)} l${i === 0 ? -6 : i === 1 ? 2 : 10} -30`} stroke="#fff" strokeWidth="7" strokeLinecap="round" />)}
+          {[0, 1, 2].map((i) => <path key={"g" + i} d={`M${62 + i * 30} ${1290 - (i === 1 ? 16 : 0)} l${i === 0 ? -10 : i === 1 ? -2 : 8} -34`} stroke={LIME} strokeWidth="8" strokeLinecap="round" />)}
+        </svg>
+        {/* 4 TIPPS badge + "für den Alltag" pill + lime underline */}
+        <div style={{ position: "absolute", left: 82, top: 1295, width: 486, height: 168, background: RED, borderRadius: 30, transform: "rotate(-3deg)", boxShadow: "0 12px 30px rgba(0,0,0,.35)",
+          display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "OpenSansItalic, sans-serif", fontStyle: "italic", fontWeight: 800, lineHeight: 1, fontSize: 118, color: "#fff", textShadow: "none" }}>4 TIPPS</div>
+        <div style={{ position: "absolute", left: 132, top: 1425, width: 476, height: 112, background: "#fff", borderRadius: 56, transform: "rotate(-3deg)", boxShadow: "0 10px 26px rgba(0,0,0,.3)",
+          display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "OpenSansItalic, sans-serif", fontStyle: "italic", fontWeight: 800, fontSize: 60, color: "#031124" }}>für den Alltag</div>
+        <svg width="320" height="30" viewBox="0 0 320 30" style={{ position: "absolute", left: 265, top: 1532 }}>
+          <path d="M4 20 C100 8 220 6 316 8 L314 16 C220 16 110 22 8 28 Z" fill={LIME} />
+        </svg>
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
@@ -315,7 +330,7 @@ const Captions: React.FC<{ t: number }> = ({ t }) => {
   if (!chunk) return null;
   const cIn = pop(vt, chunk[0][1] - 0.05, 12);
   return (
-    <div style={{ position: "absolute", left: SAFE.l, width: SAFE.r - SAFE.l, top: SLOT.caption, display: "flex", justifyContent: "center", flexWrap: "wrap", gap: "6px 18px",
+    <div style={{ position: "absolute", left: SAFE.l, width: SAFE.r - SAFE.l, top: SLOT.caption, background: "rgba(3,17,36,.62)", borderRadius: 22, padding: "8px 6px", boxSizing: "border-box", display: "flex", justifyContent: "center", flexWrap: "wrap", gap: "6px 18px",
       transform: `translateY(${(1 - cIn) * 40}px) scale(${0.85 + 0.15 * cIn})`, opacity: Math.min(1, cIn * 1.4) }}>
       {chunk.map(([text, s0, s1], i) => {
         const on = vt >= s0 - 0.03 && vt < s1 + 0.05;
@@ -366,6 +381,10 @@ export const WolliFull: React.FC = () => {
       <AbsoluteFill style={layer}><Stage t={t} frame={frame} withWolli={false} /></AbsoluteFill>
       <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,8,24,.55) 0%, rgba(0,8,24,0) 40%)" }} />
       <AbsoluteFill style={{ filter: blur ? `blur(${blur}px)` : undefined }}>{sc.back(st)}</AbsoluteFill>
+      {/* end frame: the customer's design (logo, number, line, light) with the talking Wolli on top */}
+      <AbsoluteFill style={{ opacity: interpolate(t, [at(30.36) - 0.25, at(30.36) + 0.15], [0, 1], clamp) }}>
+        <Img src={staticFile("ende-01-leer.png")} style={{ width: 1080, height: 1920 }} />
+      </AbsoluteFill>
       <AbsoluteFill style={layer}><WolliOnly t={t} frame={frame} /></AbsoluteFill>
       <AbsoluteFill style={{ filter: blur ? `blur(${blur}px)` : undefined }}>{sc.front(st)}</AbsoluteFill>
       <Captions t={t} />

@@ -1,6 +1,17 @@
 {
-  "next": 1,
-  "done": { "12": "12_ruecken-lws (Referenz-Reel, 15.12.2026)" },
-  "voice": { "provider": "ElevenLabs", "voice_id": "AnvlJBAqSLDzEevYr9Ap", "name": "Ava", "model": "eleven_v4", "prompt_tag": "[warm, friendly]" },
-  "phone": "04252 9384343"
+  "next": 3,
+  "done": {
+    "12": "12_ruecken-lws (final, 15.12.2026)",
+    "01": "01_ferse-plantarfaszie (15.12.2026)",
+    "02": "02_achillessehne (23.12.2026)"
+  },
+  "voice": {
+    "provider": "ElevenLabs",
+    "voice_id": "AnvlJBAqSLDzEevYr9Ap",
+    "name": "Ava",
+    "model": "eleven_v4",
+    "prompt_tag": "[warm, friendly]"
+  },
+  "phone": "04252 9384343",
+  "final_version": "15.12.2026 – dunkel, Vorlage src/template/ReelDark.tsx"
 }
