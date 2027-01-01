@@ -25,7 +25,7 @@ Eigenes Instagram-Format, falls die Praxis die Wolli-Reels nicht übernimmt. **N
 - Code: `src/Zwicki.tsx`, `src/zwicki-entry.tsx`; braucht `wolli-kit.tsx`, `frage-mouth.json` und die Töne aus `wolli-reels/`. Rendern mit `--timeout=600000`.
 
 ## Englische Probe (01.01.2027)
-Folge 11 auf Englisch: `englisch/`, Code `src/Zwicki11en.tsx`, gleiche Stimme (Rumble Rufus, `eleven_v4`, 591 Credits). Die festen Texte (Kopfzeile, Schlusstitel, Hinweis) kommen aus `lang: EN` in `src/zwicki-kit.tsx`; ohne Angabe bleibt alles deutsch. Die Figur heißt auf Englisch **Twingebert** (vom Nutzer am 01.01.2027 gewählt): Kopfzeile „TWINGEBERT EXPLAINS“, Schlusstitel „Why the twinge?“. Statt 112 steht „SOS“ auf dem Telefon, weil die Nummer je Land anders ist. Ein englisches Konto soll getrennt vom deutschen laufen.
+Folge 11 auf Englisch: `englisch/`, Code `src/Zwicki11en.tsx`, gleiche Stimme (Rumble Rufus, `eleven_v4`, 591 Credits). Die festen Texte (Kopfzeile, Schlusstitel, Hinweis) kommen aus `lang: EN` in `src/zwicki-kit.tsx`; ohne Angabe bleibt alles deutsch. Die Figur heißt auf Englisch **Twingebert** (vom Nutzer am 01.01.2027 gewählt): Kopfzeile „TWINGEBERT EXPLAINS“, Schlusstitel seit 02.01.2027 „Twingebert explains your body“ (vorher „Why the twinge?“, vom Nutzer nicht verstanden; „twinge“ ist kein Alltagswort). Statt 112 steht „SOS“ auf dem Telefon, weil die Nummer je Land anders ist. Ein englisches Konto soll getrennt vom deutschen laufen.
 
 ### Englische Namen, geprüft am 01.01.2027 (gewählt: Twingebert)
 Geprüft: Websuche, WIPO-Markendatenbank (US, GB, EU, DE, international), .com und .de, Instagram, TikTok, YouTube. Keine Rechtsberatung.

@@ -4,7 +4,7 @@ import { EN } from "./zwicki-kit";
 import { Raw, plan, timer } from "./zwicki-parts";
 import { reel } from "./Zwicki11scene";
 
-/* English trial of episode 11: brain freeze. The character is called Twingebert here, the format "Why the Twinge?". */
+/* English trial of episode 11: brain freeze. The character is called Twingebert here, the closing title is "Twingebert explains your body". */
 const END = 37.02, T = timer(words as Raw);
 const A = { q: T("Is"), ice: T("Ice", 2), ves: T("Most"), nerv: T("A", 2), help: T("What"), warm: T("or"), slow: T("And", 3), over: T("It's", 2), like: T("Pinch") };
 const P = plan(11, words as Raw, mouth, END, `
