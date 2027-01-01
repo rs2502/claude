@@ -9,7 +9,7 @@ export const FRAMES_03 = SECONDS * 30;
 const S = 50;
 /* ---- where Wolli stands: next to the graphic, on alternating sides ---- */
 const L = 235, R = 745, G = 1150; // left spot, right spot, ground
-const MOVES: [from: number, to: number, x: number][] = [[6.6, 7.05, R], [12.4, 12.85, L], [14.1, 14.5, 292], [14.95, 15.3, L], [23.5, 23.95, L], [29.8, 30.25, CX + 48]];
+const MOVES: [from: number, to: number, x: number][] = [[6.6, 7.05, R], [12.4, 12.85, L], [14.1, 14.5, 292], [14.95, 15.3, L], [23.5, 23.95, L], [29.8, 30.25, CX]];
 const HILL = (x: number) => 960 + (x - 75) * 0.5; // surface of the slope
 const STEP0 = 20.25, STEP = 0.8;
 const walk = (v: number) => { const n = Math.min(3.999, Math.max(0, (v - STEP0) / STEP)), i = Math.floor(n), f = v < STEP0 ? 1 : Math.min(1, (n - i) / 0.55); return { i, f, p: v < STEP0 ? 0 : (i + io(f)) / 4, lift: Math.sin(f * Math.PI) * 30, brake: v > STEP0 && f >= 1 ? 1 - ((n - i) - 0.55) / 0.45 : 0 }; };

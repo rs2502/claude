@@ -11,7 +11,7 @@ const L = 175, R = 800; // left and right spot
 const SP = { x: 625, s: 1.3, y: 1382 - 185 * 1.3 }; // spine, stands on the ground
 /* Wolli himself is the weight: he hops onto the spine and presses the water out */
 const stage = (v: number): Spot => {
-  const p = hopTo(v, CX, [[2.45, 2.95, R], [5.85, 6.3, L], [22.25, 22.75, R], [29.0, 29.45, CX + 48]]);
+  const p = hopTo(v, CX, [[2.45, 2.95, R], [5.85, 6.3, L], [22.25, 22.75, R], [29.0, 29.45, CX]]);
   const on = ramp(v, 12.3, 12.75, io) * (1 - ramp(v, 14.5, 14.95, io)), air = on > 0 && on < 1 ? Math.sin(on * Math.PI) * 45 : 0;
   const top = SP.y + stackTop(discH(v)) * SP.s - 244, bounce = on === 1 ? Math.abs(Math.sin((v - 12.75) * 7)) * 12 : 0;
   if (v < 2.45) { const d = tall(v); return { x: CX, y: p.y - d * 0.92, feet: [{ dy: d, rot: 0 }, { dy: d, rot: 0 }] }; }
@@ -111,7 +111,7 @@ const hero = (v: number) => {
       {[0, 1, 2].map((i) => <circle key={i} cx={(i - 1) * 64} cy={-15 + Math.sin(v * 7 - i) * 8} r={17 * pop(v, 3.5 + i * 0.12)} fill={LINE} />)}
       <circle cx={196} cy={92} r={19 * pop(v, 2.98)} fill="#fff" stroke={LINE} strokeWidth={8} /><circle cx={236} cy={122} r={11 * pop(v, 2.95)} fill="#fff" stroke={LINE} strokeWidth={7} />
       <Cross v={v} at={5.22} /></At>}
-    {show(6.05, 8.12) && <At x={706} y={1065}><Ruler v={v} /></At>}
+    {show(6.05, 8.12) && <At x={687} y={1065} s={0.94}><Ruler v={v} /></At>}
     {/* spine: discs, sponges, day (Wolli presses), night */}
     {show(8.1, 16.65) && (() => { const h = discH(v), s = pop(v, 8.15, 16) * (1 - ramp(v, 16.4, 16.62, inQ)), rim = (i: number) => 185 - VH * (1 + (i % 4 > 1 ? 1 : 0)) - h * (i % 4 > 1 ? 1.5 : 0.5); return <>
       <At x={912} y={735} s={0.95 * pop(v, 12.2) * (1 - ramp(v, 14.55, 14.75))}><Sun x={0} y={0} s={1} v={v} /></At><At x={912} y={735} s={1.05 * pop(v, 14.75)}><g opacity={1 - ramp(v, 16.35, 16.55)}><Moon x={0} y={0} s={1} v={v} /></g></At>
@@ -129,7 +129,7 @@ const hero = (v: number) => {
         <g clipPath="url(#earth)" fill={LIME} transform={`translate(${Math.sin(v * 0.8) * 14} 0)`}><path d="M-120 -70 Q-60 -130 0 -80 Q20 -40 -30 -20 Q-70 30 -110 0 Z" /><path d="M20 10 Q80 -30 120 20 Q100 90 50 100 Q10 70 20 10 Z" /><path d="M-60 60 Q-30 50 -20 90 L-60 120 Z" /></g></At>
       {v > 17.75 && <At x={575} y={1010 + Math.sin(v * 1.7) * 9} rot={Math.sin(v * 1.3) * 3} s={1.2 * pop(v, 17.9, 14)}><g transform={`translate(0 ${24 * grow})`}><Spine h={h} sponge={1} glow={0} wet={1} /></g></At>}
       {grow > 0 && <g opacity={ramp(v, 19.9, 20.1)}><path d={`M840 ${1035 - 215 * a} V${1035 + 215 * a} M810 ${1065 - 215 * a} L840 ${1035 - 215 * a} L870 ${1065 - 215 * a} M810 ${1005 + 215 * a} L840 ${1035 + 215 * a} L870 ${1005 + 215 * a}`} stroke={RED} strokeWidth={19} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-        <Chip x={918} y={1035} s={1.08 * pop(v, 20.84, 12)} text="+ 5 cm" bg={RED} color="#fff" /></g>}
+        <Chip x={890} y={1035} s={1.0 * pop(v, 20.84, 12)} text="+ 5 cm" bg={RED} color="#fff" /></g>}
     </g>; })()}
     {/* question mark -> keep changing -> tick */}
     {show(22.3, 29.2) && (() => { const a = ramp(v, 24.0, 24.45, io), b = ramp(v, 26.5, 26.95, io), turn = (v - 24.4) * 150 * (v > 24.4 ? 1 : 0) * (1 - b), col = b > 0.5 || a > 0.5 ? LIME : RED;

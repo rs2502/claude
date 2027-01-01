@@ -12,7 +12,7 @@ const gapAt = (v: number) => interpolate(v, [10.9, 12.4, 13.84, 13.94], [30, 76,
 /* the joint while Wolli pulls: the right bone is held by a vice, so only the left one moves */
 const JS = 0.9, JY = 1045, jointX = (v: number) => 690 - ((gapAt(v) - 30) / 2) * JS, boneEnd = (v: number) => jointX(v) - (327 + gapAt(v) / 2) * JS;
 const stage = (v: number): Spot => {
-  const p = hopTo(v, CX, [[1.85, 2.35, R], [5.72, 6.2, L], [14.4, 14.9, R], [23.55, 24.05, 195], [29.9, 30.35, CX + 48]]);
+  const p = hopTo(v, CX, [[1.85, 2.35, R], [5.72, 6.2, L], [14.4, 14.9, R], [23.55, 24.05, 195], [29.9, 30.35, CX]]);
   const pull = ramp(v, 10.75, 11.1, io) * (1 - ramp(v, 13.84, 13.95)), back = ramp(v, 13.84, 14.0) * (1 - ramp(v, 14.2, 14.4, io));
   return { ...p, x: p.x - (boneEnd(10) - boneEnd(v)) * (v < 14.4 ? 1 : 0) * (v > 10 ? 1 : 0), lean: -9 * pull - 9 * back };
 };

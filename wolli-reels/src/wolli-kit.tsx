@@ -35,10 +35,13 @@ const P = {
 export type Foot = { dy: number; rot: number };
 export type Spot = { x: number; y: number; lean?: number; feet?: [Foot, Foot] };
 export type Reach = { side: 1 | -1; x: number; y: number; k: number }; // hand target in video pixels, k = 0..1 blend
-/* Meta safe zone for Instagram and Facebook Reels (1080x1920): top 14 %, bottom 35 %, sides 6 %; right 162 px for the buttons */
-export const SAFE = { top: 269, bottom: 672, left: 65, right: 162 };
+/* Organic reels on Instagram and Facebook (1080x1920): top 14 %, bottom 25 % (name and caption), sides 6 %; the buttons only cover the lower right */
+export const SAFE = { top: 269, bottom: 480, left: 65, right: 65 };
+export const BUTTONS = { left: 940, top: 900 };
+/* compact layout: text and scene are centred on x = 540; world = X0 + K * X, Y0 + K * Y */
+const K = 0.84, X0 = 540 - K * CX, Y0 = 236, TEXT = { transform: "translate(48.5px, 24px) scale(1.06)", transformOrigin: "491.5px 282px" };
 export type Plan = {
-  compact?: boolean; // scene scaled and lifted so that everything, Wolli's feet included, stays inside SAFE
+  compact?: boolean; // scene and text centred, everything, Wolli's feet included, inside SAFE
   textDrop?: number; // extra space between the label and the words
   stage?: (v: number) => Spot; // where Wolli stands; default: centre, below the graphic
   reach?: (v: number) => Reach[];
@@ -246,17 +249,20 @@ export const Reel: React.FC<{ plan: Plan; guides?: boolean; behind?: (v: number)
       {plan.pops.map((s) => <Sfx key={s} at={s} src="sfx-pop.mp3" volume={0.35} frames={16} />)}
       {(plan.cracks ?? []).map(([s, vol]) => <Sfx key={s} at={s} src="sfx-crack.wav" volume={vol} frames={11} />)}
       <Sfx at={LOGO_AT} src="sfx-ding.mp3" volume={0.5} frames={16} />
-      <AbsoluteFill style={{ transform: `translate(${Math.sin(frame * 2.3) * shake}px, ${Math.cos(frame * 3.1) * shake}px) scale(${zoom})`, transformOrigin: `${CX}px ${HERO_Y}px` }}>
-        <Img src={staticFile("bg-v2.jpg")} style={{ position: "absolute", ...(plan.compact ? { width: 1427, height: 2538, top: -608 } : { width: 1220, height: 2169, top: -185 }), left: (plan.compact ? -95 : -10) + 48 * ramp(v, LOGO_AT - 0.3, LOGO_AT + 0.2, io) }} />
-        <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}><g transform={plan.compact ? `translate(${CX * 0.2} 122) scale(0.8)` : undefined}>{behind?.(v)}<g transform={`translate(${CX} ${HERO_Y})`}>{hero(v)}</g><Wolli plan={plan} v={v} frame={frame} gear={gear?.(v)} />{front?.(v)}</g></svg>
+      <AbsoluteFill style={{ transform: `translate(${Math.sin(frame * 2.3) * shake}px, ${Math.cos(frame * 3.1) * shake}px) scale(${zoom})`, transformOrigin: plan.compact ? `540px ${Y0 + K * HERO_Y}px` : `${CX}px ${HERO_Y}px` }}>
+        <Img src={staticFile("bg-v2.jpg")} style={{ position: "absolute", ...(plan.compact ? { width: 1427, height: 2538, top: -448 } : { width: 1220, height: 2169, top: -185 }), left: plan.compact ? -46 : -10 + 48 * ramp(v, LOGO_AT - 0.3, LOGO_AT + 0.2, io) }} />
+        <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}><g transform={plan.compact ? `translate(${X0} ${Y0}) scale(${K})` : undefined}>{behind?.(v)}<g transform={`translate(${CX} ${HERO_Y})`}>{hero(v)}</g><Wolli plan={plan} v={v} frame={frame} gear={gear?.(v)} />{front?.(v)}</g></svg>
       </AbsoluteFill>
+      <AbsoluteFill style={plan.compact ? TEXT : undefined}>
       <div style={{ position: "absolute", left: 65, width: 853, top: 282, display: "flex", justifyContent: "center", opacity: 1 - ramp(v, LOGO_AT - 0.3, LOGO_AT - 0.1) }}>
         <div style={{ background: RED, color: "#fff", fontFamily: FONT, fontWeight: 800, fontSize: 34, padding: "6px 24px", borderRadius: 30 }}>WOLLI ERKLÄRT</div>
       </div>
       <Words plan={plan} v={v} />
-      {plan.source?.map((q) => v > q.from && v < q.to && <div key={q.text} style={{ position: "absolute", left: 65 + (q.dx ?? 0), width: 853, top: plan.compact ? 1201 : 1412, textAlign: "center", fontFamily: FONT, fontWeight: 600, fontSize: 24, lineHeight: 1, color: plan.compact ? "#fff" : "rgba(255,255,255,.75)" }}>{q.text}</div>)}
-      <EndCard v={v} LOGO_AT={LOGO_AT} />
+      </AbsoluteFill>
+      {plan.source?.map((q) => v > q.from && v < q.to && <div key={q.text} style={{ position: "absolute", left: (plan.compact ? 113.5 : 65) + (q.dx ?? 0), width: 853, top: plan.compact ? 1371 : 1412, textAlign: "center", fontFamily: FONT, fontWeight: 600, fontSize: 24, lineHeight: 1, color: plan.compact ? "#fff" : "rgba(255,255,255,.75)" }}>{q.text}</div>)}
+      <AbsoluteFill style={plan.compact ? { transform: "translateY(70px)" } : undefined}><EndCard v={v} LOGO_AT={LOGO_AT} /></AbsoluteFill>
       {guides && <div style={{ position: "absolute", left: SAFE.left, top: SAFE.top, width: 1080 - SAFE.left - SAFE.right, height: 1920 - SAFE.top - SAFE.bottom, outline: "3px dashed yellow" }} />}
+      {guides && <div style={{ position: "absolute", left: BUTTONS.left, top: BUTTONS.top, right: 0, bottom: 200, outline: "3px dashed red" }} />}
     </AbsoluteFill>
   );
 };
