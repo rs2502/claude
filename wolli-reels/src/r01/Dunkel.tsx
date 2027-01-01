@@ -3,8 +3,8 @@ import React from "react";
 import { AbsoluteFill, Audio, Easing, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame } from "remotion";
 import mouth from "./mouth.json";
 import words from "./words.json";
+import { StartBlase, WOLLI_PLATZ } from "../start/Start";
 import { MAP_LEAD, MAP_SOUND, MapOutro } from "../MapOutro";
-import { ZoomThrough } from "../ZoomThrough";
 
 const FPS = 30, VO = 0.4, END = 34;
 /* master layout: Reels safe zone (top 269, bottom 480, right 162, left 65 px) and fixed slots */
@@ -207,7 +207,7 @@ const Info: React.FC<{ t: number; text: string; delay?: number }> = ({ t, text, 
 };
 const Big: React.FC<{ t: number; text: string; y: number; size: number; color?: string; delay?: number; circle?: boolean; strike?: number; dur?: number }> =
   ({ t, text, y, size: wanted, color = INK, delay = 0, circle, strike, dur = 0.3 }) => {
-    const size = Math.min(wanted, (SAFE.r - SAFE.l) / (text.length * 0.76)); // always fits the safe width
+    const size = Math.min(wanted, (SAFE.r - SAFE.l) / (text.length * 0.775)); // always fits the safe width
     const n = Math.round(interpolate(t, [delay, delay + dur], [0, text.length], clamp));
     const blur = interpolate(t, [delay, delay + dur + 0.1], [10, 0], clamp);
     const draw = interpolate(t, [delay + dur, delay + dur + 0.45], [1, 0], { ...clamp, easing: Easing.inOut(Easing.cubic) });
@@ -243,9 +243,9 @@ const rel = (sceneFromVoice: number, word: number) => word - sceneFromVoice;
 
 const H2 = (size: number) => SLOT.head + size + 10; // second headline line
 const SCENES: Scene[] = [
-  { ...S(1.3, 4.9), cam: ONE,
-    back: (t) => <><Big t={t} text="4 TIPPS" y={SLOT.head} size={150} delay={rel(1.3, 2.0)} /><Big t={t} text="IM ALLTAG" y={H2(150)} size={130} color={RED} circle delay={rel(1.3, 3.84)} /></>,
-    front: (t) => <Label t={t} text="für deine Füße" x={SAFE.l} y={SLOT.intro} delay={rel(1.3, 3.2)} /> },
+  { ...S(1.85, 4.9), cam: ONE,
+    back: (t) => <><Big t={t} text="4 TIPPS" y={SLOT.head} size={150} delay={rel(1.85, 2.0)} /><Big t={t} text="IM ALLTAG" y={H2(150)} size={130} color={RED} circle delay={rel(1.85, 3.84)} /></>,
+    front: (t) => <Label t={t} text="für deine Füße" x={SAFE.l} y={SLOT.intro} delay={rel(1.85, 3.2)} /> },
   { ...S(4.9, 10.28), cam: ONE,
     back: (t) => <><Big t={t} text="BEQUEME SCHUHE" y={SLOT.head} size={110} delay={rel(4.9, 6.3)} /><Big t={t} text="GUTE DÄMPFUNG" y={H2(80)} size={110} color={RED} circle delay={rel(4.9, 7.36)} /></>,
     front: (t) => <><Tag t={t} text="TIPP 1" /><Label t={t} text="Trag" x={SAFE.l} y={SLOT.intro} delay={rel(4.9, 5.95)} /><Info t={t} text="wenn du lange stehst" delay={rel(4.9, 8.85)} /></> },
@@ -262,41 +262,13 @@ const SCENES: Scene[] = [
     back: (t) => t > MAP + 0.55 - at(25.38) ? null : <><Big t={t} text="ANHALTENDE" y={SLOT.head} size={125} delay={rel(25.38, 25.64)} /><Big t={t} text="BESCHWERDEN?" y={H2(105)} size={110} color={RED} circle delay={rel(25.38, 26.16)} /></>,
     front: () => null },
 ];
-const COVER_END = at(1.3);
+const COVER_END = at(1.85); // bis hier laeuft das Startbild
 
-/* ================= first frame: the cover rebuilt on the full-bleed stage ================= */
-const CoverType: React.FC<{ children: React.ReactNode; style: React.CSSProperties }> = ({ children, style }) => (
-  <div style={{ position: "absolute", fontFamily: "OpenSansItalic, sans-serif", fontStyle: "italic", fontWeight: 800, lineHeight: 1, transform: "rotate(-4deg)", transformOrigin: "left center",
-    textShadow: "0 6px 22px rgba(0,8,24,.75)", ...style }}>{children}</div>
-);
-const ZOOM_FROM = COVER_END - 0.72; // the camera starts to fly through "FERSEN"
-// behind the letters waits the sore spot, close up; the camera settles while the first tip scene starts
-const spotZoom = (t: number) => interpolate(t, [ZOOM_FROM, COVER_END + 0.45], [2.6, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
-const spotStyle = (t: number): React.CSSProperties => ({ transformOrigin: "791px 1161px", // the red spot in the anatomy picture
-  transform: `translateX(${interpolate(t, [ZOOM_FROM, COVER_END], [-520, 0], { ...clamp, easing: Easing.inOut(Easing.cubic) })}px) scale(${spotZoom(t)})` });
+/* ================= Startbild (src/start/Start.tsx) ================= */
 const Cover: React.FC<{ t: number; frame: number }> = ({ t, frame }) => (
-  <AbsoluteFill>
-    <AbsoluteFill style={spotStyle(t)}><Stage t={t} frame={frame} withWolli={false} /></AbsoluteFill>
-    <ZoomThrough
-      p={interpolate(t, [ZOOM_FROM, COVER_END], [0, 1], clamp)}
-      word={{ text: "FERSEN-", x: 70, y: 433, size: 150, color: "#fff", family: "OpenSansItalic, sans-serif", weight: 800, italic: true, rotate: -4, focus: [537, 314] }}
-      wall={<Stage t={t} frame={frame} withWolli={false} />}
-      extras={<>
-        <CoverType style={{ left: 62, top: 455, fontSize: 128, color: RED }}>SCHMERZEN?</CoverType>
-        <svg width="640" height="60" viewBox="0 0 640 60" style={{ position: "absolute", left: 80, top: 615, transform: "rotate(-4deg)" }}>
-          <path d="M6 40 C150 22 380 12 630 10 L626 24 C390 28 170 40 12 54 Z" fill={RED} />
-        </svg>
-        <CoverType style={{ left: 88, top: 680, fontSize: 54, color: "#fff", lineHeight: 1.18, fontWeight: 700 }}>So entlastest du<br />deine Füße<br />im Alltag</CoverType>
-        <div style={{ position: "absolute", left: 60, top: 1300, transform: "rotate(-4deg)" }}>
-          <svg width="560" height="140" viewBox="0 0 560 140" style={{ position: "absolute", left: 0, top: 0 }}>
-            <path d="M18 30 L540 6 L528 36 L552 58 L534 82 L548 108 L30 132 L44 104 L8 86 L36 62 L4 44 Z" fill={RED} />
-          </svg>
-          <div style={{ position: "relative", width: 560, height: 140, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "OpenSansItalic, sans-serif", fontStyle: "italic", fontWeight: 800, fontSize: 96, color: "#fff" }}>4 TIPPS</div>
-        </div>
-      </>}
-    />
-    <WolliOnly t={t} frame={frame} />
-  </AbsoluteFill>
+  <StartBlase t={t} ende={COVER_END} gross="AUTSCH," rot="MEINE FERSE!" rotGroesse={101}
+    anatomie={() => <Stage t={t} frame={frame} withWolli={false} />}
+    wolli={(x, y) => <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}><g transform={`translate(${x - WOLLI_PLATZ[0]} ${y - WOLLI_PLATZ[1]})`}><Wolli t={t} frame={frame} /></g></svg>} />
 );
 
 /* ================= kinetic captions ================= */
@@ -315,17 +287,19 @@ const Captions: React.FC<{ t: number }> = ({ t }) => {
   const vt = t - VO;
   const chunk = CHUNKS.find((c, i) => vt >= c[0][1] - 0.05 && vt < (CHUNKS[i + 1]?.[0][1] ?? c[c.length - 1][2] + 0.6) - 0.05);
   if (!chunk || chunk === CHUNKS[0]) return null; // the hook already stands on the cover
+  // always one line: two lines would run into the Instagram buttons below y = 1440
+  const size = Math.min(56, (SAFE.r - SAFE.l - 30 - 38 * chunk.length) / (chunk.reduce((a, w) => a + w[0].length, 0) * 0.7));
   const cIn = pop(vt, chunk[0][1] - 0.05, 12);
   return (
     <div style={{ position: "absolute", left: SAFE.l, width: SAFE.r - SAFE.l, top: SLOT.caption, display: "flex", justifyContent: "center", flexWrap: "wrap", gap: "6px 18px",
-      transform: `translateY(${(1 - cIn) * 40}px) scale(${0.85 + 0.15 * cIn})`, opacity: Math.min(1, cIn * 1.4) }}>
+      transform: `translateY(${(1 - Math.min(1, cIn)) * -24}px) scale(${0.85 + 0.15 * Math.min(1, cIn)})`, opacity: Math.min(1, cIn * 1.4) }}>
       {chunk.map(([text, s0, s1], i) => {
         const on = vt >= s0 - 0.03 && vt < s1 + 0.05;
         const said = vt >= s0 - 0.03;
         const p = pop(vt, s0 - 0.03, 9);
         const key = KEY.test(text);
         return (
-          <span key={i} style={{ position: "relative", display: "inline-block", fontFamily: FONT, fontWeight: 900, fontSize: 56, lineHeight: 1.1, letterSpacing: -1,
+          <span key={i} style={{ position: "relative", display: "inline-block", fontFamily: FONT, fontWeight: 900, fontSize: size, lineHeight: 1.1, letterSpacing: -1,
             color: on ? "#0b1020" : key && said ? RED : "#fff", transform: `scale(${said ? 0.92 + 0.16 * Math.min(p, 1.15) : 0.92}) rotate(${on ? (i % 2 ? 2 : -2) : 0}deg)`,
             opacity: said ? 1 : 0.45, textShadow: on ? "none" : "0 4px 0 rgba(0,0,0,.55), 0 0 18px rgba(0,0,0,.6)", padding: "0 10px", zIndex: on ? 2 : 1 }}>
             {on && <span style={{ position: "absolute", inset: "4px -2px", background: LIME, borderRadius: 14, zIndex: -1, transform: `scaleX(${Math.min(1, p)})`, boxShadow: "0 8px 0 rgba(0,0,0,.35)" }} />}
@@ -341,7 +315,7 @@ const Captions: React.FC<{ t: number }> = ({ t }) => {
 const SceneStarts = SCENES.map((s) => s.from);
 const Soundtrack: React.FC = () => {
   const f = (s: number) => Math.round(s * FPS);
-  const pops = [at(4.9), at(6.0), at(8.85), at(10.28), at(14.42), at(15.0), at(18.6), at(20.06), at(24.04)];
+  const pops = [...[0.02], at(4.9), at(6.0), at(8.85), at(10.28), at(14.42), at(15.0), at(18.6), at(20.06), at(24.04)];
   return <>
     <Audio src={staticFile("full-music.mp3")} volume={(fr) => 0.16 * interpolate(fr, [Math.round((END - 1.2) * FPS), Math.round(END * FPS)], [1, 0], clamp)} />
     <Sequence from={f(VO)}><Audio src={staticFile("r01/vo.mp3")} /></Sequence>
@@ -361,13 +335,13 @@ export const Dunkel01: React.FC = () => {
   const sc = SCENES[idx];
   const st = t - sc.from;
   const zoom = 1 + 0.03 * interpolate(st, [0, sc.to - sc.from], [0, 1], clamp);
-  const blur = idx === 0 ? 0 : interpolate(st, [0, 0.2], [20, 0], { ...clamp, easing: ease }); // scene 1 comes out of the zoom
+  const blur = idx === 0 ? 0 : interpolate(st, [0, 0.2], [20, 0], { ...clamp, easing: ease }); // scene 1 takes over from the start screen
   const kick = idx === 0 ? 0 : interpolate(st, [0, 0.25], [0.04, 0], { ...clamp, easing: ease });
   const layer: React.CSSProperties = { transform: `translate(${sc.cam.tx}px, ${sc.cam.ty}px) scale(${sc.cam.s * zoom + kick})`, transformOrigin: "430px 1100px", filter: blur ? `blur(${blur}px)` : undefined };
   return (
     <AbsoluteFill style={{ background: "#00102a" }}>
       <Soundtrack />
-      <AbsoluteFill style={layer}><AbsoluteFill style={spotStyle(t)}><Stage t={t} frame={frame} withWolli={false} /></AbsoluteFill></AbsoluteFill>
+      <AbsoluteFill style={layer}><Stage t={t} frame={frame} withWolli={false} /></AbsoluteFill>
       <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,8,24,.55) 0%, rgba(0,8,24,0) 40%)" }} />
       <AbsoluteFill style={{ filter: blur ? `blur(${blur}px)` : undefined }}>{sc.back(st)}</AbsoluteFill>
       <MapOutro t={t - MAP} />

@@ -152,8 +152,8 @@ export const MapOutro: React.FC<{ t: number }> = ({ t }) => {
       </svg>
       {/* the town name, as big as the safe zone allows */}
       {t >= name - 0.1 && leave < 1 && (
-        <div style={{ position: "absolute", left: 65, width: 853, top: 285, textAlign: "center", fontFamily: "Anton, sans-serif", fontSize: 157, lineHeight: 1.16, color: "#EFECE3", opacity: Math.min(1, popIn(t, name) * 1.5) * (1 - leave),
-          transform: `translateY(${-40 * leave}px) scale(${1.25 - 0.25 * popIn(t, name, 14)})`, textShadow: "0 8px 30px rgba(0,8,24,.6)", whiteSpace: "nowrap" }}>BRUCHHAUSEN-<br />VILSEN</div>
+        <div style={{ position: "absolute", left: 65, width: 853, top: 285, textAlign: "center", fontFamily: "Anton, sans-serif", fontSize: 152, lineHeight: 1.16, color: "#EFECE3", opacity: Math.min(1, popIn(t, name) * 1.5) * (1 - leave),
+          transform: `translateY(${-40 * leave}px) scale(${0.8 + 0.2 * Math.min(1, popIn(t, name, 14))})`, textShadow: "0 8px 30px rgba(0,8,24,.6)", whiteSpace: "nowrap" }}>BRUCHHAUSEN-<br />VILSEN</div>
       )}
       <Img src={staticFile("logo-white.png")} style={{ position: "absolute", left: 260, top: 275, width: 520, opacity: lp, transform: `scale(${0.9 + 0.1 * lp})`, filter: "drop-shadow(0 6px 20px rgba(0,0,0,.6))" }} />
       <div style={{ position: "absolute", left: 0, right: 40, top: 700, display: "flex", justifyContent: "center", transform: `scale(${popIn(t, logo + 0.3, 10)})` }}>
@@ -162,8 +162,8 @@ export const MapOutro: React.FC<{ t: number }> = ({ t }) => {
           04252 9384343
         </div>
       </div>
-      <div style={{ position: "absolute", left: 0, right: 40, top: 1335, display: "flex", justifyContent: "center", transform: `scale(${popIn(t, logo + 0.5)})` }}>
-        <div style={{ background: "#fff", color: "#031124", fontFamily: "Montserrat, sans-serif", fontWeight: 800, fontSize: 38, padding: "14px 34px", borderRadius: 24, boxShadow: "0 12px 30px rgba(0,0,0,.45)" }}>Am Bürgerpark 6, Bruchhausen-Vilsen</div>
+      <div style={{ position: "absolute", left: 65, width: 853, top: 1335, display: "flex", justifyContent: "center", transform: `scale(${Math.min(1.03, popIn(t, logo + 0.5, 16))})` }}>
+        <div style={{ background: "#fff", color: "#031124", fontFamily: "Montserrat, sans-serif", fontWeight: 800, fontSize: 35, padding: "14px 30px", whiteSpace: "nowrap", borderRadius: 24, boxShadow: "0 12px 30px rgba(0,0,0,.45)" }}>Am Bürgerpark 6, Bruchhausen-Vilsen</div>
       </div>
       <div style={{ position: "absolute", left: 65, top: 1412, fontFamily: "Montserrat, sans-serif", fontWeight: 600, fontSize: 24, color: "rgba(255,255,255,.75)" }}>© OpenStreetMap</div>
     </AbsoluteFill>
