@@ -54,6 +54,10 @@ Der Hinweis macht falsche Aussagen nicht wett: Jede Folge vor dem Veröffentlich
 ## Profil @warumzwickts (Stand 01.01.2027)
 `profil/`: Profilbild (Code `src/ZwickbertProfil.tsx`), Profiltext, Zeitplan (Start 11.01.2027, Mo/Mi/Fr), Titelbilder und Vorschau. Die Reihenfolge ist so gewählt, dass im Raster keine gleichen Farben nebeneinander liegen.
 
+## Figur ab 02.01.2027: „ganz pur“ (vom Nutzer gewählt)
+
+Roter Knubbel mit dunkelblauer Brille, leuchtender Stirnlampe und dunkelblauen Turnschuhen, Zangen rot wie der Körper. Steht fest in `ZwickiA` (`src/Zwicki.tsx`) und gilt für Zwickbert und Twingebert. Verworfen: bunte Variante (goldene Zangen, Rucksack, „zu bunt“) und weißer Kittel (wirkt wie ein Arzt); Entwürfe in `src/ZwickbertForscher.tsx` und `proben/koerperforscher_*.png`. Kein „Doctor“, kein Stethoskop, kein Kreuz. Umgestellt: englische Folge 11 samt Titelbild, Profilbild. Alle deutschen Videos und das deutsche Titelbild zeigen noch die alte Figur und bekommen die neue beim Umbau.
+
 ## Lebendiger Stil (ab Folge 11, 01.01.2027)
 
 Erst erlebt ein Mensch etwas im Alltag, dann geht die Kamera in den Körper, und dort macht Zwickbert in jedem Bild mit. Vorlage: `src/Zwicki11scene.tsx`. Vor dem Versand die fertigen Übergänge Bild für Bild ansehen: Figur nie doppelt, keine Reste vom vorigen Bild, nichts über dem Text. Nach dem Notruf bleibt Zwickbert ruhig (`mood="calm"`), bevor er wieder fröhlich wird. Das Suchwort gehört in Bild, Ton und Beschreibung (englisch „brain freeze“; deutsch „Hirnfrost“, in Folge 11 nur im Bild und in der Beschreibung). Titelbilder: `Cover11` und `Cover11en`.

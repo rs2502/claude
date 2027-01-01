@@ -30,17 +30,24 @@ const Legs: React.FC<{ y: number; w: number; len: number; color: string; kick: n
 export const aim = (from: P2, to: P2) => (Math.atan2(to[1] - from[1], to[0] - from[0]) * 180) / Math.PI + 90;
 const Arms: React.FC<{ from: [P2, P2]; hands: [P2, P2]; pinch: number; color: string; only?: (i: number) => boolean }> = ({ from, hands, pinch, color, only }) => <>{hands.map((h, i) => { if (only && !only(i)) return null; const f = from[i], mx = (f[0] + h[0]) / 2 + (i ? 20 : -20), my = (f[1] + h[1]) / 2 + 14; return <g key={i}><Limb d={`M${f[0]} ${f[1]} Q${mx} ${my} ${h[0]} ${h[1]}`} color={color} /><Claw x={h[0]} y={h[1]} rot={aim([mx, my], h)} k={pinch} color={color} /></g>; })}</>;
 
-/* A: the coral lump */
+/* A: the coral lump as explorer of the body: glasses, head lamp and dark blue trainers; no coat, no doctor's title, no cross */
+const Shoe: React.FC<{ x: number; y: number; s: number }> = ({ x, y, s }) => <g transform={`translate(${x} ${y}) scale(${s} 1)`} stroke={LINE} strokeLinejoin="round" strokeLinecap="round">
+  <path d="M-26 8 V-20 Q-26 -32 -12 -30 L10 -28 Q16 -10 38 -6 Q54 -2 52 12 Z" fill="#34436B" strokeWidth={8} /><path d="M28 -9 Q52 -6 52 12 H24 Q20 0 28 -9 Z" fill="#fff" strokeWidth={6} />
+  <path d="M-30 8 H55 Q58 24 44 24 H-20 Q-32 24 -30 8 Z" fill="#fff" strokeWidth={8} /><path d="M2 -18 L16 -24 M9 -6 L23 -13" stroke="#fff" strokeWidth={6} /></g>;
 export const LUMP = "M-8 -138 C48 -152 96 -120 118 -74 C150 -40 148 26 126 66 C112 118 50 142 2 136 C-52 146 -112 116 -126 64 C-152 22 -144 -44 -114 -78 C-94 -124 -52 -146 -8 -138 Z";
-export const ZwickiA: React.FC<Body> = ({ env = 0, mood = "grin", look = [0, 0], blink = false, hands = [[-196, -64], [196, -64]], pinch = 0.25, kick = 0, v = 0, hang = false }) => <g>
-  <Legs y={110} w={46} len={78} color={CORAL} kick={kick} />
+export const ZwickiA: React.FC<Body> = ({ env = 0, mood = "grin", look = [0, 0], blink = false, hands = [[-196, -64], [196, -64]], pinch = 0.25, kick = 0, v = 0, hang = false }) => { const id = React.useId().replace(/:/g, ""); return <g><clipPath id={id}><path d={LUMP} /></clipPath>
+  {[-1, 1].map((s) => { const dx = s * kick * 22, dy = -Math.abs(kick) * (s > 0 ? 16 : 4); return <g key={s}><Limb d={`M${s * 46} 110 L${s * 46 + dx} ${176 + dy}`} color={CORAL} /><Shoe x={s * 50 + dx} y={178 + dy} s={s} /></g>; })}
+  <circle cy={-112} r={92} fill="#FFF7C2" opacity={0.3} /><circle cy={-112} r={64} fill="#FFF7C2" opacity={0.5} />
   {[-1, 0, 1].map((s) => <path key={s} d={`M${s * 15} -126 Q${s * 22 + Math.sin(v * 6) * 5} -160 ${s * 40 + Math.sin(v * 6) * 8} ${-186 + Math.abs(s) * 14}`} stroke={LINE} strokeWidth={13} fill="none" strokeLinecap="round" />)}
   {hang && <Arms from={[[-62, -96], [84, -84]]} hands={hands} pinch={pinch} color={CORAL} />}
   {/* an arm that reaches past the body to the other side runs behind it, never across the face */}{!hang && <Arms from={[[-122, 22], [122, 22]]} hands={hands} pinch={pinch} color={CORAL} only={(i) => (i ? hands[1][0] < -135 : hands[0][0] > 135)} />}
   <path d={LUMP} fill={CORAL} stroke={LINE} strokeWidth={10} strokeLinejoin="round" />
   {[[-92, 52, 15], [-70, 88, 9], [88, 72, 13], [104, 34, 8], [-100, -28, 8]].map(([x, y, r]) => <circle key={x} cx={x} cy={y} r={r} fill={CORAL_D} opacity={0.55} />)}
-  <Face y={-34} gap={45} r={39} env={env} mood={mood} look={look} blink={blink} lid={CORAL} my={42} />
-  {!hang && <Arms from={[[-122, 22], [122, 22]]} hands={hands} pinch={pinch} color={CORAL} only={(i) => !(i ? hands[1][0] < -135 : hands[0][0] > 135)} />}</g>;
+  <g clipPath={`url(#${id})`} fill="none">{[LINE, "#3B4358"].map((c, i) => <path key={c} d="M-160 -62 Q0 -140 160 -62" stroke={c} strokeWidth={i ? 21 : 37} />)}</g><path d={LUMP} fill="none" stroke={LINE} strokeWidth={10} strokeLinejoin="round" />
+  {[-1, 1].map((s) => <circle key={s} cx={s * 51} cy={-28} r={45} fill="#FFB3A6" />)}<Face y={-28} gap={51} r={31} env={env} mood={mood} look={look} blink={blink} lid={CORAL} my={46} />
+  {[-1, 1].map((s) => <circle key={s} cx={s * 51} cy={-28} r={46} fill="none" stroke={NAVY} strokeWidth={10} />)}<path d="M-8 -34 Q0 -41 8 -34" stroke={NAVY} strokeWidth={11} fill="none" />
+  <circle cy={-108} r={31} fill="#C9D1DC" stroke={LINE} strokeWidth={8} /><circle cy={-108} r={19} fill="#FFF0A0" stroke={LINE} strokeWidth={5} /><path d="M-9 -113 q3 -7 9 -8" stroke="#fff" strokeWidth={5} fill="none" strokeLinecap="round" />
+  {!hang && <Arms from={[[-122, 22], [122, 22]]} hands={hands} pinch={pinch} color={CORAL} only={(i) => !(i ? hands[1][0] < -135 : hands[0][0] > 135)} />}</g>; };
 /* B: the clothes peg, it pinches by nature */
 export const ZwickiB: React.FC<Body> = ({ env = 0, mood = "grin", look = [0, 0], blink = false, pinch = 0.2, kick = 0 }) => { const a = 9 * (1 - pinch); return <g>
   <Legs y={150} w={52} len={42} color={VIOLET} kick={kick} />
