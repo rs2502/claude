@@ -33,7 +33,8 @@ oder !Blut / im *Stuhl?
 Dann lass es / !abklären.
 Und wo / *zwickt’s / bei !dir?
 *Schreib’s / !mir!`, [[-9, "#DFA36B", "#D69659"], [A.q - 0.1, "#FFE08A", "#FFD56B"], [A.clean - 0.1, "#BFE3EA", "#ABD7E0"], [A.wave - 0.1, "#FFD1E0", "#FFC1D5"], [A.pipe - 0.1, "#A9C98A", "#9ABD79"], [A.loud - 0.1, "#C9BDFF", "#BAABFC"], [A.after - 0.1, "#FFC9A3", "#FFBA8C"], [A.help - 0.1, "#A6E8C6", "#8FDEB4"], [A.warn - 0.1, "#FFD2BF", "#FFC2AA"], [A.ask - 0.1, "#FFC933", "#FFB61A"]],
-  { pops: [0.1, 0.56, 1.1, A.q, T("ganz"), A.clean, 6.1, A.wave, T("läuft"), T("Reste"), T("Luft"), T("Saft"), T("Dudelsack"), A.loud, T("laut"), A.after, A.gut, 22.8, A.eat, A.drink, A.warn, A.fever, A.blood, 30.4, A.ask + 0.4, A.ask + 0.68, A.ask + 0.96], hits: [[0.56, 0.3, 9], [T("ganz"), 0.3, 11], [T("laut"), 0.45, 13]], source: [{ from: A.wave, to: A.pipe - 0.1, text: "Fachwort: Migrierender Motorkomplex", y: 1440 }] });
+  { fit: { 0: [72, 960], 1: [40, 900], 2: [48, 942], 3: [28, 932], 4: [28, 928], 5: [28, 986], 6: [28, 966], 7: [36, 956], 8: [36, 928] },
+    pops: [0.1, 0.56, 1.1, A.q, T("ganz"), A.clean, 6.1, A.wave, T("läuft"), T("Reste"), T("Luft"), T("Saft"), T("Dudelsack"), A.loud, T("laut"), A.after, A.gut, 22.8, A.eat, A.drink, A.warn, A.fever, A.blood, 30.4, A.ask + 0.4, A.ask + 0.68, A.ask + 0.96], hits: [[0.56, 0.3, 9], [T("ganz"), 0.3, 11], [T("laut"), 0.45, 13]], source: [{ from: A.wave, to: A.pipe - 0.1, text: "Fachwort: Migrierender Motorkomplex", y: 1440 }] });
 const scene = (v: number, env: number) => {
   const open = v < A.q, hop = Math.max(0, Math.sin(v * 7));
   return <>
@@ -63,3 +64,4 @@ const scene = (v: number, env: number) => {
 };
 export const Zwicki18: React.FC<{ guides?: boolean }> = ({ guides }) => <ZwickiReel plan={P} guides={guides} scene={lifted(P, scene)} />;
 Zwicki18.displayName = String(Math.round(P.seconds * 30));
+export const E18 = { P, scene };

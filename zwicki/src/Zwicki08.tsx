@@ -29,7 +29,8 @@ Hört es nach / *zwei *Tagen / nicht !auf?
 Dann lass es / !abklären.
 Und wo / *zwickt’s / bei !dir?
 *Schreib’s / !mir!`, [[-9, "#7FE0DA", "#69D6CF"], [A.love - 0.1, "#FFC0DA", "#FFAFCF"], [A.dia - 0.1, "#FFE08A", "#FFD56B"], [A.door - 0.1, "#C9BDFF", "#BAABFC"], [A.food - 0.1, "#FFC9A3", "#FFBA8C"], [A.rec - 0.1, "#FFC933", "#FFB61A"], [A.help - 0.1, "#A6E8C6", "#8FDEB4"], [A.warn - 0.1, "#FFD2BF", "#FFC2AA"], [A.ask - 0.1, "#FFC933", "#FFB61A"]],
-  { pops: [...HIC, 4, ...JERK, 14.52, 14.92, 16.9, 17.64, 20.56, 28, 28.3, 29.84, A.ask + 0.4, A.ask + 0.68, A.ask + 0.96], hits: [...HIC.map((t) => [t, 0.22, 8] as [number, number, number]), [4, 0.3, 11], ...JERK.map((t) => [t, 0.25, 8] as [number, number, number]), [14.52, 0.4, 16]], source: [{ from: 20.6, to: A.help - 0.1, text: "Charles Osborne, 1922 bis 1990 (Guinness-Buch der Rekorde)", y: 1440 }] });
+  { fit: { 0: [74, 898], 1: [32, 868], 2: [128, 940], 3: [24, 1002], 4: [14, 974], 5: [68, 1012], 6: [44, 928], 7: [44, 980] },
+    pops: [...HIC, 4, ...JERK, 14.52, 14.92, 16.9, 17.64, 20.56, 28, 28.3, 29.84, A.ask + 0.4, A.ask + 0.68, A.ask + 0.96], hits: [...HIC.map((t) => [t, 0.22, 8] as [number, number, number]), [4, 0.3, 11], ...JERK.map((t) => [t, 0.25, 8] as [number, number, number]), [14.52, 0.4, 16]], source: [{ from: 20.6, to: A.help - 0.1, text: "Charles Osborne, 1922 bis 1990 (Guinness-Buch der Rekorde)", y: 1440 }] });
 const bump = (v: number, l: number[], k = 5) => l.reduce((a, t) => a + (v >= t ? Math.exp(-(v - t) * k) : 0), 0);
 /* big bust with a window into the chest */
 const Bust: React.FC<{ v: number; hic: number; sag: number }> = ({ v, hic, sag }) => <g transform={`translate(640 ${1425 - hic * 26})`}><path d="M-250 30 V-330 Q-250 -440 -130 -452 H130 Q250 -440 250 -330 V30 Z" fill="#F26D9B" {...K} strokeWidth={13} /><path d="M-44 -520 V-440 Q0 -400 44 -440 V-520 Z" fill={SKIN} {...K} strokeWidth={11} />
@@ -64,3 +65,4 @@ const scene = (v: number, env: number) => {
 export const Zwicki08: React.FC<{ guides?: boolean }> = ({ guides }) => <ZwickiReel plan={P} guides={guides} scene={lifted(P, scene)} />;
 Zwicki08.displayName = String(Math.round(P.seconds * 30));
 
+export const E08 = { P, scene };

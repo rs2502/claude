@@ -28,7 +28,8 @@ Schmerzt oder drückt es / in der !Brust?
 Sofort / !112!=3
 Und wo / *zwickt’s / bei !dir?
 *Schreib’s / !mir!`, [[-9, "#B4E67A", "#A4DC66"], [A.q - 0.1, "#FFC933", "#FFB61A"], [A.ten - 0.1, "#9FD8FF", "#88CBF8"], [A.skin - 0.1, "#FFD3DE", "#FFC1D0"], [A.full - 0.1, "#FFC9A3", "#FFBA8C"], [A.help - 0.1, "#A6E8C6", "#8FDEB4"], [A.warn - 0.1, "#FFB3AB", "#FFA196"], [A.ask - 0.1, "#FFC933", "#FFB61A"]],
-  { pops: [...POKE, 4.84, 6.64, 9.84, 17.3, 24.9, 28.9, A.ask + 0.4, A.ask + 0.68, A.ask + 0.96], hits: POKE.map((t) => [t, 0.2, 5]), source: [{ from: 6.6, to: A.skin - 0.1, text: "In einem Jahr. Morton und Callister, 2015", y: 1440 }] });
+  { fit: { 0: [30, 885], 1: [16, 856], 2: [32, 972], 3: [34, 962], 4: [34, 962], 5: [44, 908], 6: [38, 960] },
+    pops: [...POKE, 4.84, 6.64, 9.84, 17.3, 24.9, 28.9, A.ask + 0.4, A.ask + 0.68, A.ask + 0.96], hits: POKE.map((t) => [t, 0.2, 5]), source: [{ from: 6.6, to: A.skin - 0.1, text: "In einem Jahr. Morton und Callister, 2015", y: 1440 }] });
 const Runner: React.FC<{ v: number; w?: number; mood?: "ok" | "oh" | "pain"; hands?: [Pt, Pt]; lean?: number; amp?: number }> = ({ v, w = 11, mood = "pain", hands, lean = 6, amp = 1 }) => { const c = Math.sin(v * w), d = Math.cos(v * w); return <Person v={v} c={OUT.tee} lean={lean} mood={mood} feet={[[c * 74 * amp, -Math.max(0, d) * 62 * amp], [-c * 74 * amp, -Math.max(0, -d) * 62 * amp]]} hands={hands ?? [[-70 - c * 60, -230 - c * 26], [70 - c * 60, -230 + c * 26]]} />; };
 const Torso: React.FC<{ v: number; film: number; wob: number; red: number; food: number }> = ({ v, film, wob, red, food }) => { const j = Math.sin(v * 22) * 14 * wob, k = Math.cos(v * 22) * 9 * wob; return <>{[-1, 1].map((s) => <g key={s} fill="none" strokeLinecap="round"><path d={`M${s * 176} -272 Q${s * 250} -130 ${s * 236} 70`} stroke={LINE} strokeWidth={98} /><path d={`M${s * 176} -272 Q${s * 250} -130 ${s * 236} 70`} stroke={SKIN} strokeWidth={74} /></g>)}<path d="M-52 -312 V-420 H52 V-312" fill={SKIN} {...K} strokeWidth={13} /><path d="M-165 -330 Q-210 -310 -205 -210 Q-180 -60 -198 90 Q-205 190 -190 250 H190 Q205 190 198 90 Q180 -60 205 -210 Q210 -310 165 -330 Z" fill={SKIN} {...K} strokeWidth={13} /><path d="M-46 -345 H46 V-322 H-46 Z" fill={SKIN} /><path d="M-98 -282 Q-50 -262 -22 -284 M98 -282 Q50 -262 22 -284" stroke="#D99C74" strokeWidth={8} fill="none" strokeLinecap="round" />
   <path d="M-205 205 Q0 240 205 205 L196 300 H-196 Z" fill="#2B3A67" {...K} strokeWidth={11} />
@@ -41,7 +42,7 @@ const scene = (v: number, env: number) => {
   const wob = show(v, A.run, A.full) ? 1 : 0, slow = 11 - 6 * ramp(v, A.help, A.help + 1);
   const hand = ramp(v, T("Hand") - 0.1, T("Hand") + 0.25, io);
   return <>
-    <G wide v={v} a={-1} b={A.q}><path d="M-20 1400 H1100 V1950 H-20 Z" fill="#E8734F" {...K} strokeWidth={11} />{[...Array(5)].map((_, i) => <path key={i} d={`M${((i * 300 - v * 520) % 1500 + 1500) % 1500 - 200} 1480 h150`} stroke="#fff" strokeWidth={16} strokeLinecap="round" />)}
+    <G wide v={v} a={-1} b={A.q}><path d="M-160 1400 H1260 V2200 H-160 Z" fill="#E8734F" {...K} strokeWidth={11} />{[...Array(5)].map((_, i) => <path key={i} d={`M${((i * 300 - v * 520) % 1500 + 1500) % 1500 - 200} 1480 h150`} stroke="#fff" strokeWidth={16} strokeLinecap="round" />)}
       <At x={650} y={1396 - bob} s={1.14}><Runner v={v} /></At><Rays x={566} y={1146} k={pk > 0.05 ? 1 - pk : 0} r={46} />
       {[LINE, "#D5DBE6"].map((c, i) => <g key={c} stroke={c} strokeWidth={i ? 11 : 26} fill="none" strokeLinecap="round" strokeLinejoin="round"><path d={`M${back[0]} ${back[1]} L${tip[0] - 56} ${tip[1] + 8} M${tip[0]} ${tip[1] - 34} L${tip[0] - 46} ${tip[1] - 26} L${tip[0] - 40} ${tip[1] + 36} L${tip[0] + 8} ${tip[1] + 30} M${tip[0] - 50} ${tip[1] + 6} L${tip[0] + 6} ${tip[1] - 2}`} /></g>)}
       {[0, 1, 2].map((i) => <path key={i} d={`M${900 + i * 8} ${930 + i * 110} h${90 - i * 14}`} transform={`translate(${-((v * 300 + i * 60) % 90)} 0)`} stroke="#fff" strokeWidth={13} strokeLinecap="round" opacity={0.8} />)}</G>
@@ -62,3 +63,4 @@ const scene = (v: number, env: number) => {
 export const Zwicki07: React.FC<{ guides?: boolean }> = ({ guides }) => <ZwickiReel plan={P} guides={guides} scene={lifted(P, scene)} />;
 Zwicki07.displayName = String(Math.round(P.seconds * 30));
 
+export const E07 = { P, scene };

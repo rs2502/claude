@@ -28,7 +28,8 @@ Plötzlich eine ganze / *Körperseite / !taub?
 Sofort / !112!=3
 Und wo / *zwickt’s / bei !dir?
 *Schreib’s / !mir!`, [[-9, "#FFB3D1", "#FFA3C6"], [A.blood - 0.1, "#FFE08A", "#FFD56B"], [A.legs - 0.1, "#A9E5DC", "#93DBD0"], [A.cable - 0.1, "#C9BDFF", "#BAABFC"], [A.wake - 0.1, "#FFC933", "#FFB61A"], [A.help - 0.1, "#A6E8C6", "#8FDEB4"], [A.warn - 0.1, "#FFD2BF", "#FFC2AA"], [A.sos - 0.1, "#FFB3AB", "#FFA196"], [A.ask - 0.1, "#FFC933", "#FFB61A"]],
-  { pops: [0.3, 1.1, 3.92, 5.5, 11.76, 14.64, 15.9, 19, 20.84, 28.56, 32.4, A.ask + 0.4, A.ask + 0.68, A.ask + 0.96], hits: [[3.92, 0.3, 10], [11.76, 0.25, 10], [18.9, 2.6, 5]] });
+  { fit: { 1: [24, 892], 2: [250, 1018], 3: [68, 998], 4: [64, 1004], 5: [40, 895], 6: [40, 992], 7: [38, 962] },
+    pops: [0.3, 1.1, 3.92, 5.5, 11.76, 14.64, 15.9, 19, 20.84, 28.56, 32.4, A.ask + 0.4, A.ask + 0.68, A.ask + 0.96], hits: [[3.92, 0.3, 10], [11.76, 0.25, 10], [18.9, 2.6, 5]] });
 const wire = (k: number): Pt => { const q = 1 - k; return [q * q * 250 + 2 * q * k * 540 + k * k * 800, q * q * 1180 + 2 * q * k * 1400 + k * k * 1215]; };
 const FootUp: React.FC<{ numb: number }> = ({ numb }) => <g transform="scale(-1 1) rotate(-90)"><BigLeg numb={numb} len={470} cloth="#4D7CF3" /></g>;
 const scene = (v: number, env: number) => {
@@ -65,3 +66,4 @@ const scene = (v: number, env: number) => {
 export const Zwicki04: React.FC<{ guides?: boolean }> = ({ guides }) => <ZwickiReel plan={P} guides={guides} scene={lifted(P, scene)} />;
 Zwicki04.displayName = String(Math.round(P.seconds * 30));
 
+export const E04 = { P, scene };

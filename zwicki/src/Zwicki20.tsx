@@ -33,7 +33,8 @@ oder / !übel?
 Dann lass es / !abklären.
 Und wo / *zwickt’s / bei !dir?
 *Schreib’s / !mir!`, [[-9, "#5CC4BB", "#4BB7AE"], [A.q - 0.1, "#FFE08A", "#FFD56B"], [A.eyes - 0.1, "#BFE3EA", "#ABD7E0"], [A.ear - 0.1, "#C9BDFF", "#BAABFC"], [A.clash - 0.1, "#FFC9A3", "#FFBA8C"], [A.sick - 0.1, "#CFE08A", "#C2D575"], [A.drive - 0.1, "#9FD8FF", "#88CBF8"], [A.help - 0.1, "#A6E8C6", "#8FDEB4"], [A.warn - 0.1, "#FFD2BF", "#FFC2AA"], [A.ask - 0.1, "#FFC933", "#FFB61A"]],
-  { pops: [0.1, 1.12, 1.92, A.q, T("wegen"), A.eyes, A.still, A.ear, T("Bewegungsmelder"), T("Kurven"), A.clash, 14.9, A.brain, A.sick, A.drive, 20.9, 22.4, A.off, 24, A.look, A.air, A.warn, 31.1, A.ask + 0.4, A.ask + 0.68, A.ask + 0.96], hits: [[T("wegen"), 0.3, 11], [T("nicht"), 0.3, 9]], source: [{ from: A.clash, to: A.sick - 0.1, text: "Fachwort: Kinetose (Reisekrankheit)", y: 1440 }] });
+  { fit: { 0: [115, 970], 1: [40, 896], 2: [38, 882], 3: [44, 1052], 4: [40, 952], 5: [40, 912], 6: [38, 906], 7: [34, 974], 8: [40, 928] },
+    pops: [0.1, 1.12, 1.92, A.q, T("wegen"), A.eyes, A.still, A.ear, T("Bewegungsmelder"), T("Kurven"), A.clash, 14.9, A.brain, A.sick, A.drive, 20.9, 22.4, A.off, 24, A.look, A.air, A.warn, 31.1, A.ask + 0.4, A.ask + 0.68, A.ask + 0.96], hits: [[T("wegen"), 0.3, 11], [T("nicht"), 0.3, 9]], source: [{ from: A.clash, to: A.sick - 0.1, text: "Fachwort: Kinetose (Reisekrankheit)", y: 1440 }] });
 const scene = (v: number, env: number) => {
   const open = v < A.q, jo = Math.abs(Math.sin(v * 9)) * 9, green = Y.blend(SKIN, "#A9CF6B", ramp(v, A.sick, T("übel")));
   return <>
@@ -61,3 +62,4 @@ const scene = (v: number, env: number) => {
 };
 export const Zwicki20: React.FC<{ guides?: boolean }> = ({ guides }) => <ZwickiReel plan={P} guides={guides} scene={lifted(P, scene)} />;
 Zwicki20.displayName = String(Math.round(P.seconds * 30));
+export const E20 = { P, scene };

@@ -28,7 +28,8 @@ Ist das Bein / !geschwollen,
 Dann lass es / *sofort / !abklären.
 Und wo / *zwickt’s / bei !dir?
 *Schreib’s / !mir!`, [[-9, "#2F3590", "#383FA0"], [A.mg - 0.14, "#FFC9A3", "#FFBA8C", true], [A.why - 0.1, "#FFC933", "#FFB61A"], [A.fire - 0.1, "#9FD8FF", "#88CBF8"], [A.bed - 0.16, "#3B2F7F", "#46398F", true], [A.help - 0.16, "#A6E8C6", "#8FDEB4", true], [A.warn - 0.1, "#FFD2BF", "#FFC2AA"], [A.ask - 0.1, "#FFC933", "#FFB61A"]],
-  { pops: [0.05, 0.75, 1.45, 2.1, 4.4, 7.12, 10.4, 13.12, 15.76, 20.72, 28.3, A.ask + 0.4, A.ask + 0.68, A.ask + 0.96], hits: [[0.05, 0.3, 6], [0.75, 0.3, 6], [1.45, 0.3, 6], [4.4, 0.3, 10], [13.12, 0.35, 12]], source: [{ from: 5.3, to: A.why - 0.1, text: "Cochrane-Übersicht, 2020 (nächtliche Krämpfe, ältere Menschen)", y: 1440 }, { from: 23, to: A.warn - 0.1, text: "Hallegraeff u. a., 2012", y: 1440 }] });
+  { fit: { 1: [28, 1052], 2: [32, 856], 3: [34, 1008], 4: [16, 871], 6: [40, 930] },
+    pops: [0.05, 0.75, 1.45, 2.1, 4.4, 7.12, 10.4, 13.12, 15.76, 20.72, 28.3, A.ask + 0.4, A.ask + 0.68, A.ask + 0.96], hits: [[0.05, 0.3, 6], [0.75, 0.3, 6], [1.45, 0.3, 6], [4.4, 0.3, 10], [13.12, 0.35, 12]], source: [{ from: 5.3, to: A.why - 0.1, text: "Cochrane-Übersicht, 2020 (nächtliche Krämpfe, ältere Menschen)", y: 1440 }, { from: 23, to: A.warn - 0.1, text: "Hallegraeff u. a., 2012", y: 1440 }] });
 const Moon: React.FC = () => <><path d="M22 -62 A64 64 0 1 0 62 22 A52 52 0 0 1 22 -62 Z" fill="#FFE9A8" {...K} strokeWidth={8} /><circle cx={-22} cy={8} r={8} fill="#E0C36C" /></>;
 const Stars: React.FC<{ v: number }> = ({ v }) => <>{[...Array(26)].map((_, i) => <circle key={i} cx={30 + rnd(i) * 1020} cy={60 + rnd(i, 2) * 1000} r={(3 + rnd(i, 3) * 4) * (0.7 + 0.3 * Math.sin(v * 5 + i))} fill="#fff" />)}</>;
 const scene = (v: number, env: number) => {
@@ -38,7 +39,7 @@ const scene = (v: number, env: number) => {
   const calf: Pt = [608, 938];
   return <>
     {show(v, -1, A.mg) && <Stars v={v} />}{show(v, A.bed, A.help) && <Stars v={v} />}
-    <G wide v={v} a={-1} b={A.mg}><At x={165} y={770} s={1.05}><Moon /></At><path d="M-20 1400 H1100 V1950 H-20 Z" fill="#232868" {...K} strokeWidth={11} />
+    <G wide v={v} a={-1} b={A.mg}><At x={165} y={770} s={1.05}><Moon /></At><path d="M-160 1400 H1260 V2200 H-160 Z" fill="#232868" {...K} strokeWidth={11} />
       <g transform={`translate(${720 + tw * 4} 1322) scale(-1 1) rotate(-90) scale(1.08)`}><BigLeg f={-8} bulge={26 + cramp * 26} sore={0.45 + cramp * 0.35} len={560} cloth="#86A7FA" /></g>
       {[0, 1, 2].map((i) => { const k = (v * 1.3 + i / 3 + 1) % 1; return <Bolt key={i} x={800 + k * 90} y={900 + i * 90 - k * 30} s={(1 - k) * 1.3 + 0.2} r={60} />; })}</G>
     <G v={v} a={A.mg} b={T("In")} x={690} y={1425}><At x={690} y={1410} s={1.35}><Glass v={v} level={0.7} c="#FFB44D" fizz w={110} /><g transform={`translate(${Math.sin(v * 5) * 20} ${-190 + Math.sin(v * 3) * 16}) rotate(${Math.sin(v * 4) * 14})`}><ellipse rx={56} ry={40} fill="#fff" {...K} /><Txt s={46}>Mg</Txt></g></At><At x={690} y={1210}><Cross v={v} at={T("nicht")} r={165} /></At></G>
@@ -67,3 +68,4 @@ const scene = (v: number, env: number) => {
 export const Zwicki06: React.FC<{ guides?: boolean }> = ({ guides }) => <ZwickiReel plan={P} guides={guides} scene={lifted(P, scene)} />;
 Zwicki06.displayName = String(Math.round(P.seconds * 30));
 
+export const E06 = { P, scene };

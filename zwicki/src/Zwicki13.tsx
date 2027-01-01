@@ -29,7 +29,8 @@ oder passiert es / !oft?
 Dann lass es / !abklären.
 Und wo / *zwickt’s / bei !dir?
 *Schreib’s / !mir!`, [[-9, "#23252F", "#2C2F3B"], [A.grav - 0.14, "#9FD8FF", "#88CBF8", true], [A.sink - 0.1, "#FFD1E0", "#FFC1D5"], [A.norm - 0.1, "#FFE08A", "#FFD56B"], [A.slow - 0.1, "#C9BDFF", "#BAABFC"], [A.off - 0.14, "#23252F", "#2C2F3B", true], [A.help - 0.14, "#A6E8C6", "#8FDEB4", true], [A.faint - 0.1, "#FFD2BF", "#FFC2AA"], [A.ask - 0.1, "#FFC933", "#FFB61A"]],
-  { pops: [0.1, 3.9, 7, 9.9, 14.2, 15.9, 17.7, 19.4, 21.6, 24.3, 25.5, 28.6, 29.9, A.ask + 0.4, A.ask + 0.68, A.ask + 0.96], hits: [[3.9, 0.3, 9], [19.6, 0.4, 14], [T("ohnmächtig"), 0.4, 13]] });
+  { fit: { 0: [40, 1006], 1: [34, 898], 2: [38, 974], 3: [38, 1038], 4: [40, 928], 5: [44, 940], 6: [40, 972], 7: [40, 976] },
+    pops: [0.1, 3.9, 7, 9.9, 14.2, 15.9, 17.7, 19.4, 21.6, 24.3, 25.5, 28.6, 29.9, A.ask + 0.4, A.ask + 0.68, A.ask + 0.96], hits: [[3.9, 0.3, 9], [19.6, 0.4, 14], [T("ohnmächtig"), 0.4, 13]] });
 const Spin: React.FC<{ v: number; x: number; y: number; r?: number }> = ({ v, x, y, r = 130 }) => <>{[0, 1, 2, 3, 4].map((i) => { const a = v * 3.4 + i * 1.257; return <path key={i} transform={`translate(${x + Math.cos(a) * r} ${y + Math.sin(a) * r * 0.3}) scale(${1 + Math.sin(a) * 0.25})`} d="M0 -30 L9 -10 L30 -8 L14 6 L19 27 L0 16 L-19 27 L-14 6 L-30 -8 L-9 -10 Z" fill={YEL} {...K} strokeWidth={6} />; })}</>;
 const scene = (v: number, env: number) => {
   const sway = Math.sin(v * 4) * 7, beat = (r: number) => 1 + 0.16 * Math.max(0, Math.sin(v * r)), fast = v > T("schneller") - 0.15, dark = ramp(v, T("aus") - 0.1, T("aus")), sit = show(v, A.help, A.up) ? ramp(v, T("hinsetzen") - 0.3, T("hinsetzen") + 0.2, io) : 1 - ramp(v, T("langsam", 2), T("aufstehen", 2) + 0.3, io), nar = ramp(v, T("Adern"), T("enger"), io);
@@ -57,3 +58,4 @@ const scene = (v: number, env: number) => {
 };
 export const Zwicki13: React.FC<{ guides?: boolean }> = ({ guides }) => <ZwickiReel plan={P} guides={guides} scene={lifted(P, scene)} />;
 Zwicki13.displayName = String(Math.round(P.seconds * 30));
+export const E13 = { P, scene };

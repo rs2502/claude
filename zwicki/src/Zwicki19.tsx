@@ -31,7 +31,8 @@ oder *kribbelt / sie !ständig?
 Dann lass es / !abklären.
 Und wo / *zwickt’s / bei !dir?
 *Schreib’s / !mir!`, [[-9, "#7FE0BC", "#6CD6AE"], [A.q - 0.1, "#FFE08A", "#FFD56B"], [A.plan - 0.1, "#BFE3EA", "#ABD7E0"], [A.bef - 0.1, "#FFC9A3", "#FFBA8C"], [A.quiet - 0.1, "#C9BDFF", "#BAABFC"], [A.other - 0.1, "#FFD1E0", "#FFC1D5"], [A.robo - 0.1, "#9FD8FF", "#88CBF8"], [A.again - 0.1, "#FFE08A", "#FFD56B"], [A.numb - 0.1, "#FFD2BF", "#FFC2AA"], [A.ask - 0.1, "#FFC933", "#FFB61A"]],
-  { pops: [0.1, 1.28, 1.64, A.q, T("wegen"), A.plan, 6.96, A.bef, T("Kleinhirn"), T("ich"), T("leiser"), A.other, T("Vorwarnung"), A.wow, A.robo, T("Kitzelroboter"), A.steer, T("später"), T("wieder"), A.numb, A.tingle, 29.4, A.ask + 0.4, A.ask + 0.68, A.ask + 0.96], hits: [[T("wegen"), 0.3, 11], [A.wow, 0.35, 11]], source: [{ from: A.robo, to: A.again - 0.1, text: "Blakemore u. a., 2000", y: 1440 }] });
+  { fit: { 0: [42, 888], 1: [40, 918], 2: [40, 930], 3: [38, 956], 4: [40, 938], 5: [38, 1032], 6: [40, 908], 7: [48, 888], 8: [36, 948] },
+    pops: [0.1, 1.28, 1.64, A.q, T("wegen"), A.plan, 6.96, A.bef, T("Kleinhirn"), T("ich"), T("leiser"), A.other, T("Vorwarnung"), A.wow, A.robo, T("Kitzelroboter"), A.steer, T("später"), T("wieder"), A.numb, A.tingle, 29.4, A.ask + 0.4, A.ask + 0.68, A.ask + 0.96], hits: [[T("wegen"), 0.3, 11], [A.wow, 0.35, 11]], source: [{ from: A.robo, to: A.again - 0.1, text: "Blakemore u. a., 2000", y: 1440 }] });
 const scene = (v: number, env: number) => {
   const open = v < A.q, wig = Math.sin(v * 11), hx = 470 + wig * 14, laugh = ramp(v, A.wow - 0.1, A.wow + 0.15), st = Math.sin(v * 5), lag = Math.sin((v - 0.28) * 5);
   const hand = (x: number, y: number, r: number, s = 1) => <At x={x} y={y} rot={r} s={s}><path d="M0 0 H190" stroke={LINE} strokeWidth={74} strokeLinecap="round" /><path d="M0 0 H190" stroke={SKIN} strokeWidth={54} strokeLinecap="round" /><rect x={120} y={-96} width={260} height={196} rx={70} fill={SKIN} {...K} strokeWidth={12} /><path d="M170 20 H230 M170 62 H230" stroke={Y.TAN} strokeWidth={9} strokeLinecap="round" /></At>;
@@ -59,3 +60,4 @@ const scene = (v: number, env: number) => {
 };
 export const Zwicki19: React.FC<{ guides?: boolean }> = ({ guides }) => <ZwickiReel plan={P} guides={guides} scene={lifted(P, scene)} />;
 Zwicki19.displayName = String(Math.round(P.seconds * 30));
+export const E19 = { P, scene };

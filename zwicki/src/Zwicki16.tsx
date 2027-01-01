@@ -28,7 +28,8 @@ und bist trotz *Schlaf / immer !müde?
 Dann lass es / !abklären.
 Und wo / *zwickt’s / bei !dir?
 *Schreib’s / !mir!`, [[-9, "#C4E85A", "#B7DE47"], [A.q - 0.1, "#9FD8FF", "#88CBF8"], [A.see - 0.1, "#FFD1E0", "#FFC1D5"], [A.why - 0.1, "#FFC933", "#FFB61A"], [A.group - 0.1, "#C9BDFF", "#BAABFC"], [A.cool - 0.1, "#BFE3EA", "#ABD7E0"], [A.dog - 0.1, "#FFC9A3", "#FFBA8C"], [A.you - 0.1, "#FFE08A", "#FFD56B"], [A.often - 0.1, "#FFD2BF", "#FFC2AA"], [A.ask - 0.1, "#FFC933", "#FFB61A"]],
-  { pops: [0.1, 3.7, 5.5, 8.4, 10.5, 11.8, 15.7, 17, 19, 20.1, 21.4, 23.4, 25.2, 27.1, A.ask + 0.4, A.ask + 0.68, A.ask + 0.96], hits: [[3.7, 0.3, 11]], source: [{ from: A.test, to: A.see - 0.1, text: "Provine u. a., 1987", y: 1440 }] });
+  { fit: { 1: [38, 974], 2: [36, 972], 3: [36, 856], 4: [36, 976], 5: [36, 970], 6: [36, 968], 7: [36, 872], 8: [36, 1006] },
+    pops: [0.1, 3.7, 5.5, 8.4, 10.5, 11.8, 15.7, 17, 19, 20.1, 21.4, 23.4, 25.2, 27.1, A.ask + 0.4, A.ask + 0.68, A.ask + 0.96], hits: [[3.7, 0.3, 11]], source: [{ from: A.test, to: A.see - 0.1, text: "Provine u. a., 1987", y: 1440 }] });
 const yawn = (v: number, a: number, d = 1.5) => v < a || v > a + d ? 0 : Math.sin(((v - a) / d) * Math.PI) ** 0.6;
 const scene = (v: number, env: number) => {
   const open = v < A.q, w = 0.5 + 0.5 * Math.sin(v * 3.2), mh = 250 + w * 26, mw = 292 + w * 8;
@@ -58,3 +59,4 @@ const scene = (v: number, env: number) => {
 };
 export const Zwicki16: React.FC<{ guides?: boolean }> = ({ guides }) => <ZwickiReel plan={P} guides={guides} scene={lifted(P, scene)} />;
 Zwicki16.displayName = String(Math.round(P.seconds * 30));
+export const E16 = { P, scene };

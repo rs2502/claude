@@ -26,7 +26,8 @@ Frierst du *heftig, / und hast hohes / !Fieber?
 Dann lass dich / !untersuchen.
 Und wo / *zwickt’s / bei !dir?
 *Schreib’s / !mir!`, [[-9, "#BFE9FF", "#ABDFFB"], [A.cut - 0.1, "#FFE08A", "#FFD56B"], [A.cat - 0.1, "#C9BDFF", "#BAABFC"], [A.you - 0.1, "#FFC9A3", "#FFBA8C"], [A.song - 0.1, "#FFC0DA", "#FFAFCF"], [A.warn - 0.1, "#FFD2BF", "#FFC2AA"], [A.ask - 0.1, "#FFC933", "#FFB61A"]],
-  { pops: [0.05, 0.75, 1.5, 4.52, 7.28, 10.24, 12, 15.36, 18.08, 21.48, 24.32, 28.16, A.ask + 0.4, A.ask + 0.68, A.ask + 0.96], hits: [[7.28, 0.35, 12]] });
+  { fit: { 1: [15, 870], 2: [18, 1022], 4: [44, 1008], 5: [34, 992] },
+    pops: [0.05, 0.75, 1.5, 4.52, 7.28, 10.24, 12, 15.36, 18.08, 21.48, 24.32, 28.16, A.ask + 0.4, A.ask + 0.68, A.ask + 0.96], hits: [[7.28, 0.35, 12]] });
 /* forearm lying across the frame, skin line at y = 0, hand on the left; n hairs, up 0..1, bump 0..1 */
 const Fore: React.FC<{ v: number; hairs: number; up: number; bump: number; shake?: number }> = ({ v, hairs, up, bump, shake = 0 }) => { const xs = [...Array(hairs)].map((_, i) => 330 + (i + 0.5) * (760 / hairs)); let d = "M1150 0"; if (bump > 0) for (let i = hairs - 1; i >= 0; i--) { const x = xs[i], w = Math.min(44, 300 / hairs); d += ` H${x + w} Q${x + w * 0.5} ${-3} ${x + w * 0.35} ${-20 * bump} Q${x} ${-36 * bump} ${x - w * 0.35} ${-20 * bump} Q${x - w * 0.5} -3 ${x - w} 0`; }
   return <>{xs.map((x, i) => { const r = -62 + up * 62 + Math.sin(v * 30 + i * 2) * 4 * shake; return <path key={i} transform={`translate(${x} ${-16 * bump}) rotate(${r})`} d="M0 6 Q-7 -50 3 -104" stroke="#5B3A22" strokeWidth={10} fill="none" strokeLinecap="round" />; })}
@@ -46,7 +47,7 @@ const scene = (v: number, env: number) => {
   return <>
     {open && <Flakes v={v} />}
     <G wide v={v} a={-1} b={A.cut}><g transform={`translate(${shiver * 0.6} 1200)`}><Fore v={v} hairs={11} up={up0} bump={0.7 + tug * 0.3} shake={1} /></g></G>
-    <G wide v={v} a={A.cut} b={A.cat}><path d={`M-20 1180 H${hx - 120} Q${hx - 60} 1180 ${hx - 40} ${1180 - 46 * hill} Q${hx} ${1180 - 84 * hill} ${hx + 40} ${1180 - 46 * hill} Q${hx + 60} 1180 ${hx + 120} 1180 H1100 V1440 H-20 Z`} fill={SKIN} {...K} strokeWidth={12} /><path d="M-20 1440 H1100 V1950 H-20 Z" fill="#F2A08A" {...K} strokeWidth={12} /><path d="M-20 1228 H1100" stroke="#E8B48C" strokeWidth={8} strokeDasharray="30 26" />
+    <G wide v={v} a={A.cut} b={A.cat}><path d={`M-160 1180 H${hx - 120} Q${hx - 60} 1180 ${hx - 40} ${1180 - 46 * hill} Q${hx} ${1180 - 84 * hill} ${hx + 40} ${1180 - 46 * hill} Q${hx + 60} 1180 ${hx + 120} 1180 H1260 V1440 H-160 Z`} fill={SKIN} {...K} strokeWidth={12} /><path d="M-160 1440 H1260 V2200 H-160 Z" fill="#F2A08A" {...K} strokeWidth={12} /><path d="M-170 1228 H1260" stroke="#E8B48C" strokeWidth={8} strokeDasharray="30 26" />
       {(() => { const s: Pt = [base[0] + dir[0] * 34, base[1] + dir[1] * 34], mid: Pt = [(s[0] + mus[0]) / 2, (s[1] + mus[1]) / 2 + 10], w = 26 + pull * 40, k = pop(v, T("Muskel"), 11); return k > 0 && <g><path d={`M${s[0]} ${s[1]} Q${mid[0]} ${mid[1] - w} ${mus[0]} ${mus[1]} Q${mid[0]} ${mid[1] + w} ${s[0]} ${s[1]} Z`} fill={MUS} {...K} strokeWidth={10} opacity={Math.min(1, k)} /></g>; })()}
       <path d={`M${base[0]} ${base[1]} L${hx} ${1180 - 40 * hill}`} stroke={LINE} strokeWidth={76} strokeLinecap="round" /><path d={`M${base[0]} ${base[1]} L${hx} ${1180 - 40 * hill}`} stroke="#FFF0E0" strokeWidth={56} strokeLinecap="round" /><circle cx={base[0]} cy={base[1]} r={30} fill="#C98B4E" {...K} /><path d={`M${base[0]} ${base[1]} L${tipH[0]} ${tipH[1]}`} stroke="#5B3A22" strokeWidth={24} strokeLinecap="round" />
       <Rays x={hx} y={1120} k={ramp(v, T("Zack"), T("Zack") + 0.5)} r={110} />{show(v, T("Wird"), T("Zack") + 0.3) && <g opacity={0.95}>{[0, 1, 2, 3].map((i) => <g key={i} transform={`translate(${470 + i * 130} ${800 + Math.sin(v * 3 + i) * 18 + (i % 2) * 60}) rotate(${v * 50}) scale(1.3)`} stroke="#fff" strokeWidth={9} strokeLinecap="round">{[0, 60, 120].map((a) => <path key={a} transform={`rotate(${a})`} d="M0 -24 V24" />)}</g>)}</g>}</G>
@@ -66,3 +67,4 @@ const scene = (v: number, env: number) => {
 export const Zwicki09: React.FC<{ guides?: boolean }> = ({ guides }) => <ZwickiReel plan={P} guides={guides} scene={lifted(P, scene)} />;
 Zwicki09.displayName = String(Math.round(P.seconds * 30));
 
+export const E09 = { P, scene };

@@ -31,7 +31,8 @@ Dann lass es / !abklären.
 Nach einem *Sturz / auf den *Kopf / !sofort!
 Und wo / *zwickt’s / bei !dir?
 *Schreib’s / !mir!`, [[-9, "#AEBFD6", "#9DB1CC"], [A.q - 0.1, "#FFE08A", "#FFD56B"], [A.ac - 0.1, "#FFD1E0", "#FFC1D5"], [A.nerv - 0.1, "#BFE3EA", "#ABD7E0"], [A.gland - 0.1, "#FFC9A3", "#FFBA8C"], [A.breath - 0.1, "#C9BDFF", "#BAABFC"], [A.help - 0.1, "#A6E8C6", "#8FDEB4"], [A.one - 0.1, "#FFD2BF", "#FFC2AA"], [A.ask - 0.1, "#FFC933", "#FFB61A"]],
-  { pops: [0.1, 1.1, 2.1, T("wegen"), A.ac, A.warm, A.nerv, 12.1, A.gland, 14, 15.3, A.breath, A.tip, 20.9, 22.1, A.scarf, A.inside, A.one, 31.2, A.fall, A.ask + 0.4, A.ask + 0.68, A.ask + 0.96], hits: [[T("wegen"), 0.3, 11], [33.5, 0.3, 9]], source: [{ from: A.nerv, to: A.gland - 0.1, text: "Silvers, 1991 („Skifahrer-Nase“)", y: 1440 }] });
+  { fit: { 1: [40, 944], 2: [34, 962], 3: [40, 932], 4: [38, 938], 5: [38, 930], 6: [38, 972], 7: [38, 928] },
+    pops: [0.1, 1.1, 2.1, T("wegen"), A.ac, A.warm, A.nerv, 12.1, A.gland, 14, 15.3, A.breath, A.tip, 20.9, 22.1, A.scarf, A.inside, A.one, 31.2, A.fall, A.ask + 0.4, A.ask + 0.68, A.ask + 0.96], hits: [[T("wegen"), 0.3, 11], [33.5, 0.3, 9]], source: [{ from: A.nerv, to: A.gland - 0.1, text: "Silvers, 1991 („Skifahrer-Nase“)", y: 1440 }] });
 const scene = (v: number, env: number) => {
   const open = v < A.q, fall = (i: number, t = 1.1) => ((v + 0.3) * t + i * 0.5) % 1;
   return <>
@@ -57,3 +58,4 @@ const scene = (v: number, env: number) => {
 };
 export const Zwicki17: React.FC<{ guides?: boolean }> = ({ guides }) => <ZwickiReel plan={P} guides={guides} scene={lifted(P, scene)} />;
 Zwicki17.displayName = String(Math.round(P.seconds * 30));
+export const E17 = { P, scene };

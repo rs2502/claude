@@ -23,8 +23,14 @@ const phrases = (raw: Raw, script: string, end: number): Ph[] => {
   return out.map((p, k) => ({ ...p, to: out[k + 1]?.from ?? end }));
 };
 export const plan = (n: number, raw: Raw, mouth: number[], end: number, script: string, bg: Chapter[], more: Partial<ZPlan> = {}): ZPlan => ({ vo: `zwicki-${String(n).padStart(2, "0")}-vo.mp3`, mouth, end, seconds: Math.round((end + 5.95) * FPS) / FPS, phrases: phrases(raw, script, end), bg, pops: [], hits: [], ...more, whoosh: [...bg.slice(1).map((b) => b[0]), end - 0.1] });
+const WIDE: [number, number] = [80, 935];
+/* puts every chapter into the free width, see ZPlan.fit; feet stay on the floor */
+export const fitted = (p: ZPlan, scene: (v: number, env: number) => React.ReactNode) => {
+  const t = p.bg.map((_, i) => { const e = p.fit?.[i]; if (!e) return [1, 0]; const k = Math.min(1, (WIDE[1] - WIDE[0]) / (e[1] - e[0])); return [k, (WIDE[0] + WIDE[1]) / 2 - (k * (e[0] + e[1])) / 2]; });
+  return (v: number, env: number) => { const i = p.bg.reduce((m, b, j) => (v >= b[0] ? j : m), 0), q = ramp(v, p.bg[i][0], p.bg[i][0] + 0.35, io), a = t[Math.max(0, i - 1)], k = a[0] + (t[i][0] - a[0]) * q, x = a[1] + (t[i][1] - a[1]) * q; return <g transform={`translate(${x} ${1425 * (1 - k)}) scale(${k})`}>{scene(v, env)}</g>; };
+};
 /* chapters with a source line are lifted, so that the line stays free under the feet */
-export const lifted = (p: ZPlan, scene: (v: number, env: number) => React.ReactNode) => (v: number, env: number) => { const l = (p.source ?? []).reduce((m, q) => { const i = p.bg.filter((b) => b[0] <= q.from + 0.01).length, a = p.bg[i - 1][0] + 0.1, b = (p.bg[i]?.[0] ?? 99) + 0.1; return Math.max(m, ramp(v, a, a + 0.3, io) * (1 - ramp(v, b, b + 0.3, io))); }, 0); return <g transform={`translate(0 ${-46 * l})`}>{scene(v, env)}</g>; };
+export const lifted = (p: ZPlan, inner: (v: number, env: number) => React.ReactNode) => { const scene = fitted(p, inner); return (v: number, env: number) => { const l = (p.source ?? []).reduce((m, q) => { const i = p.bg.filter((b) => b[0] <= q.from + 0.01).length, a = p.bg[i - 1][0] + 0.1, b = (p.bg[i]?.[0] ?? 99) + 0.1; return Math.max(m, ramp(v, a, a + 0.3, io) * (1 - ramp(v, b, b + 0.3, io))); }, 0); return <g transform={`translate(0 ${-46 * l})`}>{scene(v, env)}</g>; }; };
 export const Tag: React.FC<{ x: number; y: number; s: number; text: string; bg: string; color: string; f?: number }> = ({ x, y, s, text, bg, color, f = 46 }) => { const w = text.length * f * 0.64 + 56; return <At x={x} y={y} s={s}><rect x={-w / 2} y={-f * 0.85} width={w} height={f * 1.7} rx={f * 0.85} fill={bg} {...K} /><Txt s={f} c={color}>{text}</Txt></At>; };
 export const show = (v: number, a: number, b: number) => v >= a && v < b;
 /* a scene that pops in and shrinks out; wide ones (ground across the whole frame) slide in and out from below instead */

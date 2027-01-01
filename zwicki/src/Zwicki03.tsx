@@ -29,7 +29,8 @@ oder *schwillt / der Muskel stark an?
 Dann geh / !sofort zum *Arzt.
 Und wo / *zwickt’s / bei !dir?
 *Schreib’s / !mir!`, [[-9, "#FFBE7D", "#FFB068"], [A.milk - 0.1, "#9FD8FF", "#88CBF8"], [A.fib - 0.1, "#FFD3DE", "#FFC1D0"], [A.day - 0.1, "#C9BDFF", "#BAABFC"], [A.down - 0.1, "#9FD8FF", "#88CBF8"], [A.help - 0.1, "#A6E8C6", "#8FDEB4"], [A.warn - 0.1, "#FFD2BF", "#FFC2AA"], [A.ask - 0.1, "#FFC933", "#FFB61A"]],
-  { pops: [...PL, 4.88, 7.68, ...W0, 12.1, 17.28, 17.52, 17.7, 28.5, A.doc, A.ask + 0.4, A.ask + 0.68, A.ask + 0.96], hits: [...PL.map((t) => [t, 0.2, 5] as [number, number, number]), [4.88, 0.3, 12]], source: [{ from: 5.8, to: A.fib - 0.1, text: "Cheung u. a., Sports Medicine, 2003", y: 1440 }, { from: 17.4, to: A.down - 0.1, text: "Höhepunkt meist nach 24 bis 72 Stunden", y: 1440 }] });
+  { fit: { 1: [36, 848], 2: [45, 900], 3: [108, 966], 5: [50, 976], 6: [36, 982] },
+    pops: [...PL, 4.88, 7.68, ...W0, 12.1, 17.28, 17.52, 17.7, 28.5, A.doc, A.ask + 0.4, A.ask + 0.68, A.ask + 0.96], hits: [...PL.map((t) => [t, 0.2, 5] as [number, number, number]), [4.88, 0.3, 12]], source: [{ from: 5.8, to: A.fib - 0.1, text: "Cheung u. a., Sports Medicine, 2003", y: 1440 }, { from: 17.4, to: A.down - 0.1, text: "Höhepunkt meist nach 24 bis 72 Stunden", y: 1440 }] });
 const yank = (v: number) => { const p = [...PL].reverse().find((t) => t <= v) ?? -9; return Math.exp(-(v - p) * 5) * (v < 2.9 ? 1 : 0); };
 const slope = (x: number) => 1150 + x * 0.24;
 const BAR = [[270, 250], [540, 330], [810, 280]];
@@ -65,3 +66,4 @@ const scene = (v: number, env: number) => {
 };
 export const Zwicki03: React.FC<{ guides?: boolean }> = ({ guides }) => <ZwickiReel plan={P} guides={guides} scene={lifted(P, scene)} />;
 Zwicki03.displayName = String(Math.round(P.seconds * 30));
+export const E03 = { P, scene };

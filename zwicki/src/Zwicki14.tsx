@@ -31,7 +31,8 @@ oder raubt es dir / den !Schlaf?
 Dann lass es / !abklären.
 Und wo / *zwickt’s / bei !dir?
 *Schreib’s / !mir!`, [[-9, "#7A55D6", "#8763E0"], [A.cosy - 0.1, "#4A3A9C", "#5646AC"], [A.fall - 0.1, "#7A55D6", "#8763E0"], [A.ten - 0.14, "#FFD1E0", "#FFC1D5", true], [A.why - 0.1, "#FFC933", "#FFB61A"], [A.mus - 0.1, "#9FD8FF", "#88CBF8"], [A.brake - 0.1, "#FFC9A3", "#FFBA8C"], [A.worse - 0.1, "#D9DEE8", "#CBD2E0"], [A.help - 0.1, "#A6E8C6", "#8FDEB4"], [A.day - 0.1, "#FFD2BF", "#FFC2AA"], [A.ask - 0.1, "#FFC933", "#FFB61A"]],
-  { pops: [0.1, 4.45, 6.6, 7.2, 11.2, 14.75, 16.9, ...W3, 22.9, 24.3, 26, 27.5, 29.3, 30.5, A.ask + 0.4, A.ask + 0.68, A.ask + 0.96], hits: [[0.1, 0.4, 7], [4.45, 0.45, 12], [14.75, 0.35, 11], [T("Notbremse"), 0.5, 15]] });
+  { fit: { 0: [75, 1000], 1: [35, 995], 2: [75, 1000], 3: [38, 960], 4: [40, 884], 5: [38, 976], 6: [46, 1040], 7: [38, 1078], 8: [40, 1004], 9: [40, 1036] },
+    pops: [0.1, 4.45, 6.6, 7.2, 11.2, 14.75, 16.9, ...W3, 22.9, 24.3, 26, 27.5, 29.3, 30.5, A.ask + 0.4, A.ask + 0.68, A.ask + 0.96], hits: [[0.1, 0.4, 7], [4.45, 0.45, 12], [14.75, 0.35, 11], [T("Notbremse"), 0.5, 15]] });
 const Fall: React.FC<{ v: number }> = ({ v }) => <>{[...Array(7)].map((_, i) => { const y = 1750 - ((v * 900 + i * 270) % 1900); return <At key={i} x={[90, 1000, 200, 930, 520, 60, 1020][i]} y={y} s={0.55 + rnd(i) * 0.5}><g opacity={0.9 * Math.min(1, Math.max(0, Math.max(y - 700, 170 - y) / 90))}><X.Cloud /></g></At>; })}{[...Array(9)].map((_, i) => { const y = 1700 - ((v * 1700 + i * 211) % 1500); return <path key={i} d={`M${90 + i * 112} ${y} v110`} stroke="#fff" strokeWidth={9} strokeLinecap="round" opacity={0.4} />; })}
   <g transform={`translate(${690 + Math.sin(v * 5) * 12} ${1130 + Math.sin(v * 7) * 12}) rotate(${-38 + Math.sin(v * 6) * 6})`}><g transform="translate(0 260) scale(1.16)"><Person v={v} mood="oh" look={[-0.4, 0.8]} hands={[[-160, -330 + Math.sin(v * 15) * 26], [160, -330 - Math.sin(v * 15) * 26]]} feet={[[-96, -12 + Math.sin(v * 13) * 18], [84, -30 - Math.sin(v * 13) * 18]]} /></g></g>
   <g transform={`translate(${900 + Math.sin(v * 4) * 10} ${1370}) rotate(${24 + Math.sin(v * 5) * 9})`}><path d="M-90 -50 Q0 -70 90 -50 Q106 0 90 50 Q0 70 -90 50 Q-106 0 -90 -50 Z" fill="#fff" {...K} strokeWidth={11} /></g></>;
@@ -39,7 +40,7 @@ const scene = (v: number, env: number) => {
   const falling = v < A.cosy || show(v, A.fall, A.ten), jerk = show(v, A.brain, A.brake) ? 0 : show(v, A.day, A.night) ? Math.exp(-((v - A.day) % 0.75) * 7) : 0, pull = ramp(v, T("Notbremse") - 0.15, T("Notbremse") + 0.1, io), slack = ramp(v, T("locker") - 0.5, T("locker") + 0.1, io);
   return <>
     {falling && <Fall v={v} />}
-    <G wide v={v} a={A.cosy} b={A.fall}><X.Stars v={v} n={18} /><At x={860} y={830} s={0.9}><X.Moon /></At><path d="M-20 1400 H1100 V1950 H-20 Z" fill="#2F2670" {...K} strokeWidth={11} /><At x={735} y={1412} s={0.8}><X.Bed v={v} /></At><Zzz v={v} x={650} y={1080} c="#fff" /></G>
+    <G wide v={v} a={A.cosy} b={A.fall}><X.Stars v={v} n={18} /><At x={860} y={830} s={0.9}><X.Moon /></At><path d="M-160 1400 H1260 V2200 H-160 Z" fill="#2F2670" {...K} strokeWidth={11} /><At x={735} y={1412} s={0.8}><X.Bed v={v} /></At><Zzz v={v} x={650} y={1080} c="#fff" /></G>
     <G v={v} a={A.ten} b={A.why} x={700}>{[...Array(10)].map((_, i) => { const on1 = i < 7 && v > T("sieben") + i * 0.07; return <At key={i} x={455 + (i % 5) * 108} y={i < 5 ? 1120 : 1400} s={0.53}><Person v={v} mood={on1 ? "oh" : "ok"} hands={on1 ? [[-110, -330], [110, -330]] : undefined} c={on1 ? { top: HOT, pants: HOT, hair: "#3B2418" } : { top: "#fff", pants: "#D5DBE6", hair: "#8893A8" }} /></At>; })}</G>
     <G v={v} a={A.why} b={A.idea} x={700}><At x={700} y={1110}><Quest v={v} /></At></G>
     <G v={v} a={A.idea} b={A.mus} x={700}><At x={700} y={1130} s={1.35}><X.Bulb on={v > T("Idee") - 0.1 ? 1 : 0} /></At></G>
@@ -62,3 +63,4 @@ const scene = (v: number, env: number) => {
 };
 export const Zwicki14: React.FC<{ guides?: boolean }> = ({ guides }) => <ZwickiReel plan={P} guides={guides} scene={lifted(P, scene)} />;
 Zwicki14.displayName = String(Math.round(P.seconds * 30));
+export const E14 = { P, scene };

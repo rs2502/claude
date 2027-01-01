@@ -35,7 +35,8 @@ oder ein / *geschwollenes / !Gesicht?
 Sofort / !112!=1
 Und wo / *zwickt’s / bei !dir?
 *Schreib’s / !mir!`, [[-9, "#5C7F45", "#51733B"], [A.q - 0.14, "#C9BDFF", "#BAABFC", true], [A.spit - 0.1, "#BFE3EA", "#ABD7E0"], [A.fem - 0.1, "#FFD1E0", "#FFC1D5"], [A.saliva - 0.1, "#FFE08A", "#FFD56B"], [A.body - 0.1, "#9FD8FF", "#88CBF8"], [A.hist - 0.1, "#FFC9A3", "#FFBA8C"], [A.help - 0.1, "#A6E8C6", "#8FDEB4"], [A.grow - 0.1, "#FFD2BF", "#FFC2AA"], [A.ask - 0.1, "#FFC933", "#FFB61A"]],
-  { pops: [0.1, 1, A.q, T("wegen"), T("Spucke"), A.fem, A.blood, T("Eier"), A.saliva, 11.1, A.body, T("nicht"), A.hist, A.swell, T("juckt", 2), 18.6, A.cool, A.scratch, T("Bakterien"), A.grow, A.pus, 26.8, A.breath, A.face, A.emer, A.ask + 0.4, A.ask + 0.68, A.ask + 0.96], hits: [[T("wegen"), 0.3, 11], [A.emer, 0.45, 13]], source: [{ from: A.hist, to: A.help - 0.1, text: "Quelle: ECARF, Charité Berlin", y: 1440 }] });
+  { fit: { 1: [40, 886], 2: [42, 874], 3: [34, 978], 4: [32, 992], 5: [40, 886], 6: [34, 932], 7: [34, 978], 8: [38, 962] },
+    pops: [0.1, 1, A.q, T("wegen"), T("Spucke"), A.fem, A.blood, T("Eier"), A.saliva, 11.1, A.body, T("nicht"), A.hist, A.swell, T("juckt", 2), 18.6, A.cool, A.scratch, T("Bakterien"), A.grow, A.pus, 26.8, A.breath, A.face, A.emer, A.ask + 0.4, A.ask + 0.68, A.ask + 0.96], hits: [[T("wegen"), 0.3, 11], [A.emer, 0.45, 13]], source: [{ from: A.hist, to: A.help - 0.1, text: "Quelle: ECARF, Charité Berlin", y: 1440 }] });
 const scene = (v: number, env: number) => {
   const open = v < A.q, fl = Math.sin(v * 5) * 16, germ = (x: number, y: number, s: number, c: string, i: number) => <At key={i} x={x} y={y + Math.sin(v * 7 + i) * 8} s={s} rot={Math.sin(v * 5 + i) * 12}>{[0, 45, 90, 135].map((a) => <path key={a} transform={`rotate(${a})`} d="M0 -62 V62" stroke={LINE} strokeWidth={13} strokeLinecap="round" />)}<circle r={45} fill={c} {...K} /><circle cx={-15} cy={-6} r={8} fill={LINE} /><circle cx={15} cy={-6} r={8} fill={LINE} /><path d="M-16 18 Q0 8 16 18" stroke={LINE} strokeWidth={7} fill="none" strokeLinecap="round" /></At>;
   return <>
@@ -62,3 +63,4 @@ const scene = (v: number, env: number) => {
 };
 export const Zwicki22: React.FC<{ guides?: boolean }> = ({ guides }) => <ZwickiReel plan={P} guides={guides} scene={lifted(P, scene)} />;
 Zwicki22.displayName = String(Math.round(P.seconds * 30));
+export const E22 = { P, scene };

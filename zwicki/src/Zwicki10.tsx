@@ -33,7 +33,8 @@ oder streikt / die !Blase?
 Sofort / !112!=3
 Und wo / *zwickt’s / bei !dir?
 *Schreib’s / !mir!`, [[-9, "#DCC7A1", "#D2BA8F"], [A.q - 0.1, "#9FD8FF", "#88CBF8"], [A.back - 0.1, "#FFD2BF", "#FFC2AA"], [A.why - 0.1, "#FFC933", "#FFB61A"], [A.small - 0.1, "#C9BDFF", "#BAABFC"], [A.bed - 0.1, "#BFE3EA", "#ABD7E0"], [A.help - 0.1, "#A6E8C6", "#8FDEB4"], [A.warm - 0.1, "#FFC9A3", "#FFBA8C"], [A.better - 0.1, "#D5F0A0", "#C7E78A"], [A.warn - 0.1, "#FFD2BF", "#FFC2AA"], [A.ask - 0.1, "#FFC933", "#FFB61A"]],
-  { pops: [...SHOT, 4.3, 5.7, 7.3, ZACK, 16.5, 21.3, 23.4, 23.64, 23.88, A.warn + 0.5, 26, 27.7, A.ask + 0.4, A.ask + 0.68, A.ask + 0.96], hits: [[SHOT[0], 0.25, 9], [SHOT[1], 0.4, 14], [ZACK, 0.45, 17], [16.5, 0.3, 9]], source: [{ from: A.help, to: A.better - 0.1, text: "gesundheitsinformation.de (IQWiG), 2025", y: 1440 }] });
+  { fit: { 0: [22, 998], 1: [8, 918], 2: [40, 962], 3: [40, 856], 4: [38, 1014], 5: [40, 1006], 6: [40, 980], 7: [42, 922], 8: [40, 1024], 9: [38, 876] },
+    pops: [...SHOT, 4.3, 5.7, 7.3, ZACK, 16.5, 21.3, 23.4, 23.64, 23.88, A.warn + 0.5, 26, 27.7, A.ask + 0.4, A.ask + 0.68, A.ask + 0.96], hits: [[SHOT[0], 0.25, 9], [SHOT[1], 0.4, 14], [ZACK, 0.45, 17], [16.5, 0.3, 9]], source: [{ from: A.help, to: A.better - 0.1, text: "gesundheitsinformation.de (IQWiG), 2025", y: 1440 }] });
 const Arrow: React.FC<{ x: number; y: number; r?: number }> = ({ x, y, r = 4 }) => <g transform={`translate(${x} ${y}) rotate(${r})`}><path d="M-130 0 H-20" stroke={LINE} strokeWidth={24} strokeLinecap="round" /><path d="M-130 0 H-20" stroke="#C98B4E" strokeWidth={10} strokeLinecap="round" /><path d="M6 0 L-44 -26 V26 Z" fill={HOT} {...K} strokeWidth={8} /><path d="M-136 0 L-166 -24 H-126 L-100 0 L-126 24 H-166 Z" fill={YEL} {...K} strokeWidth={7} /></g>;
 const scene = (v: number, env: number) => {
   const open = v < A.q, i = v < SHOT[1] - 0.35 ? 0 : 1, fly = ramp(v, SHOT[i] - 0.35, SHOT[i], (q) => q), ouch = v >= SHOT[0], shake = open && ouch ? Math.sin(v * 40) * 4 * Math.exp(-((v - SHOT[v >= SHOT[1] ? 1 : 0]) * 4)) : 0;
@@ -64,3 +65,4 @@ const scene = (v: number, env: number) => {
 };
 export const Zwicki10: React.FC<{ guides?: boolean }> = ({ guides }) => <ZwickiReel plan={P} guides={guides} scene={lifted(P, scene)} />;
 Zwicki10.displayName = String(Math.round(P.seconds * 30));
+export const E10 = { P, scene };

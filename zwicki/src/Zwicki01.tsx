@@ -158,7 +158,7 @@ const Scenes: React.FC<{ v: number }> = ({ v }) => {
 
 const S: React.FC<{ at: number; src: string; vol: number; n?: number }> = ({ at, src, vol, n = 20 }) => <Sequence from={Math.max(0, Math.round((toVoice(at) + VO) * FPS))} durationInFrames={n}><Audio src={staticFile(src)} volume={vol} /></Sequence>;
 export const Zwicki01: React.FC<{ guides?: boolean }> = ({ guides }) => {
-  const frame = useCurrentFrame(), v = toScene(frame / FPS - VO), env = (mouth as number[])[frame - Math.round(VO * FPS)] ?? 0, e = ramp(v, END, END + 0.35);
+  const frame = useCurrentFrame(), v = toScene(frame / FPS - VO), env = (mouth as number[])[frame - Math.round(VO * FPS)] ?? 0, e = ramp(v, END, END + 0.35), fk = 1 - ramp(v, 30, 30.35, io); // fk: drawings a little smaller, free of the Instagram buttons
   const hit = ([[6.08, 0.3, 10], [15.76, 0.4, 20]] as Pt3[]).reduce((a, [t, d, s]) => a + (v >= t && v < t + d ? (1 - (v - t) / d) * s : 0), 0);
   return <AbsoluteFill style={{ background: "#FFC933", fontFamily: FONT, overflow: "hidden" }}>
     <Audio loop src={staticFile("full-music.mp3")} volume={(f) => 0.15 * interpolate(f, [(SECONDS - 1.2) * FPS, SECONDS * FPS], [1, 0], clamp)} />
@@ -166,7 +166,7 @@ export const Zwicki01: React.FC<{ guides?: boolean }> = ({ guides }) => {
     {CRACKS.map((t, i) => <S key={t} at={t - 0.1} src="sfx-crack.wav" vol={i ? 0.24 : 0.36} n={11} />)}<S at={15.76} src="sfx-crack.wav" vol={0.75} n={11} />{[21, 21.55, 22.1, 22.65, 23.1].map((t) => <S key={t} at={Math.ceil(t * 2.6) / 2.6} src="sfx-crack.wav" vol={0.18} n={11} />)}
     {[2.25, 6.85, 9.65, 16.45, 19.8, 26.1, 30.0, END - 0.1].map((t) => <S key={t} at={t} src="sfx-whoosh.mp3" vol={0.13} />)}
     {[6.08, 8.96, 14.3, 18.0, 24.64, 25.14, 28.8, 30.55, 30.8, 31.05].map((t) => <S key={t} at={t} src="sfx-pop.mp3" vol={0.32} n={16} />)}<S at={END + 0.1} src="sfx-ding.mp3" vol={0.4} n={16} />
-    <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}><Back v={v} /><g transform={`translate(${Math.sin(frame * 2.3) * hit} ${Math.cos(frame * 3.1) * hit})`}><Scenes v={v} /><Zwicki v={v} env={env} /></g></svg>
+    <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}><Back v={v} /><g transform={`translate(${Math.sin(frame * 2.3) * hit} ${Math.cos(frame * 3.1) * hit})`}><g transform={`translate(${31 * fk} ${86 * fk}) scale(${1 - 0.06 * fk})`}><Scenes v={v} /><Zwicki v={v} env={env} /></g></g></svg>
     <div style={{ position: "absolute", left: 65, right: 65, top: 300, textAlign: "center", opacity: 1 - ramp(v, END - 0.3, END - 0.1) }}><span style={{ display: "inline-block", background: HOT, color: "#fff", fontWeight: 800, fontSize: 36, padding: "6px 26px", borderRadius: 30 }}>{TITLE}</span></div>
     <Words v={v} />
     <div style={{ position: "absolute", left: 65, right: 65, top: 296, textAlign: "center", color: NAVY, opacity: e, fontSize: 118, fontWeight: 900, letterSpacing: -5, lineHeight: 1, whiteSpace: "nowrap" }}>Warum<br />zwickt’s?</div>

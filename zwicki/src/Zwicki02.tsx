@@ -1,6 +1,7 @@
 import React from "react";
 import mouth from "./zwicki-02-mouth.json";
 import { At, BONE, Chip, FLUID, FONT, FPS, LINE, Pt, io, pop, ramp, rnd, win } from "./wolli-kit";
+import { fitted } from "./zwicki-parts";
 import { Actor, Asks, Clipboard, GREEN, HOT, NAVY, Person, Spot, ZPlan, ZwickiReel, inQ, where } from "./zwicki-kit";
 
 /* Zwicki erklärt 02: Warum bist du morgens größer als abends? */
@@ -10,6 +11,7 @@ const STOMP = [0.02, 0.62, 1.44, 2.16];
 const plan: ZPlan = {
   vo: "zwicki-02-vo.mp3", mouth: mouth as number[], end: END, seconds: ZWICKI02_FRAMES / FPS,
   bg: [[-9, "#CBB9FF", "#BEA9FC"], [2.84, "#FFC933", "#FFB61A"], [7.8, "#9FE8C8", "#87DCB7"], [11.96, "#FFC933", "#FFB61A"], [14.34, "#2F3590", "#383FA0", true], [16.5, "#12143C", "#191C4E"], [22.25, "#9BE3F2", "#84D8EA", true], [27.13, "#FFD2BF", "#FFC2AA"], [31.5, "#FFC933", "#FFB61A"]],
+  fit: { 0: [242, 970], 1: [48, 996], 2: [332, 786], 3: [158, 916], 4: [68, 952], 5: [56, 948], 6: [58, 972], 7: [42, 974] },
   pops: [...STOMP, 4.72, 6.3, 9.4, 11.2, 20.96, 24.4, 28.16, 30.35, 32.1, 32.4, 32.7], whoosh: [2.84, 5.6, 7.75, 14.5, 16.5, 22.4, 27.1, 31.5, END - 0.1], hits: [...STOMP.map((t) => [t, 0.18, 7] as [number, number, number]), [4.72, 0.3, 12]],
   source: [{ from: 6.3, to: 7.8, text: "Im Schnitt 19 mm: Tyrrell u. a., 1985" }, { from: 19.3, to: 22.4, text: "Quelle: NASA", dark: true }],
   phrases: [
@@ -123,4 +125,4 @@ const scene = (v: number, env: number) => {
       {helmet > 0.01 && <g transform={`scale(${helmet})`}><circle r={188} cy={-22} fill="#CFEBFF" fillOpacity={0.16} stroke={LINE} strokeWidth={20} /><circle r={188} cy={-22} fill="none" stroke="#EEF5FB" strokeWidth={11} /><path d="M-144 -82 Q-116 -146 -60 -168" stroke="#fff" strokeWidth={13} opacity={0.8} fill="none" strokeLinecap="round" /></g>}</Actor>
   </>;
 };
-export const Zwicki02: React.FC<{ guides?: boolean }> = ({ guides }) => <ZwickiReel plan={plan} guides={guides} scene={scene} />;
+export const Zwicki02: React.FC<{ guides?: boolean }> = ({ guides }) => <ZwickiReel plan={plan} guides={guides} scene={fitted(plan, scene)} />;

@@ -31,7 +31,8 @@ Dann hol dir / !Hilfe,
 zum Beispiel / in deiner / !Arztpraxis.
 Und wo / *zwickt’s / bei !dir?
 *Schreib’s / !mir!`, [[-9, "#9C1F2E", "#8B1826"], [A.q - 0.14, "#FFE08A", "#FFD56B", true], [A.alarm - 0.1, "#BFE3EA", "#ABD7E0"], [A.wide - 0.1, "#FFD1E0", "#FFC1D5"], [A.tom - 0.1, "#A6E8C6", "#8FDEB4"], [A.fight - 0.1, "#FFC9A3", "#FFBA8C"], [A.good - 0.1, "#9FD8FF", "#88CBF8"], [A.glow - 0.1, "#C9BDFF", "#BAABFC"], [A.avoid - 0.1, "#FFD2BF", "#FFC2AA"], [A.ask - 0.1, "#FFC933", "#FFB61A"]],
-  { pops: [0.1, 1, 1.84, A.q, T("Chance"), A.alarm, 6.8, A.wide, T("weit"), A.flow, T("Tomate"), A.fight, T("schlimmer"), A.good, A.study, T("Patzer"), T("netter"), 22.9, A.glow, T("leuchten"), A.avoid, A.fear, 29.8, A.ask + 0.4, A.ask + 0.68, A.ask + 0.96], hits: [[T("Chance"), 0.3, 11], [T("Alarm"), 0.5, 11]], source: [{ from: A.study, to: A.glow - 0.1, text: "Dijk u. a., 2009", y: 1440 }] });
+  { fit: { 0: [28, 938], 1: [40, 884], 2: [40, 976], 3: [40, 948], 4: [40, 1016], 5: [40, 902], 6: [28, 960], 7: [40, 1032], 8: [40, 958] },
+    pops: [0.1, 1, 1.84, A.q, T("Chance"), A.alarm, 6.8, A.wide, T("weit"), A.flow, T("Tomate"), A.fight, T("schlimmer"), A.good, A.study, T("Patzer"), T("netter"), 22.9, A.glow, T("leuchten"), A.avoid, A.fear, 29.8, A.ask + 0.4, A.ask + 0.68, A.ask + 0.96], hits: [[T("Chance"), 0.3, 11], [T("Alarm"), 0.5, 11]], source: [{ from: A.study, to: A.glow - 0.1, text: "Dijk u. a., 2009", y: 1440 }] });
 const RED = "#FF5A48";
 const scene = (v: number, env: number) => {
   const open = v < A.q, pk = 0.38 + 0.3 * ramp(v, 0, A.q, (q) => q), stroke = Math.sin(v * 7), py = 1270 - pk * 210;
@@ -60,3 +61,4 @@ const scene = (v: number, env: number) => {
 };
 export const Zwicki21: React.FC<{ guides?: boolean }> = ({ guides }) => <ZwickiReel plan={P} guides={guides} scene={lifted(P, scene)} />;
 Zwicki21.displayName = String(Math.round(P.seconds * 30));
+export const E21 = { P, scene };
