@@ -2,7 +2,11 @@
 
 Eigenes Instagram-Format, falls die Praxis die Wolli-Reels nicht übernimmt. **Nichts von der Praxis verwenden:** kein Wolli, kein Logo, keine Telefonnummer.
 
-- Entwürfe: A Knubbel (koralle), B Klammer (violett), C Blitz (gelb). Auswahl steht noch aus, im Probefilm spielt A.
+- **Zwicki ist Entwurf A, der Knubbel (koralle)**, vom Nutzer gewählt am 01.01.2027. B und C sind verworfen.
+- Folge 01: `output/zwicki-01_gelenke-knacken.mp4`, Text für die Beschreibung daneben. Code `src/Zwicki01.tsx` (Vorlage für neue Folgen: `PH` Wörter, `BG` Farben je Kapitel, `SPOTS` Standorte, `Scenes` Grafiken).
+- Stimme: ElevenLabs „Fips“, voice_id `BVtH2XgLhGXTPkayqX7r`, Modell `eleven_v4`, `[mischievous, playful]` davor, ein Take. Wortzeiten stehen im Ergebnis, Mund mit `wolli-reels/src/mouth.py`.
+- Zwicki steht auf oder neben der Grafik und verursacht selbst, was erklärt wird. Schluss: Frage an die Zuschauer, dann Hinweis.
+- Schnell rendern: drei Abschnitte mit `--frames=… --muted` parallel, Ton getrennt als wav, mit ffmpeg zusammenfügen.
 - Look: knallige Hintergrundfarbe mit Strahlen, dunkelblaue Schrift, Zwicki ist selbst der Übeltäter.
 - Von den Wolli-Reels gelten weiter: eigenes Startbild je Folge, offene Augen im ersten Bild, mittige Aufteilung, Platz für Knöpfe und Beschreibung, Du-Form, keine Heilversprechen oder Diagnosen.
 - Code: `src/Zwicki.tsx`, `src/zwicki-entry.tsx`; braucht `wolli-kit.tsx`, `frage-mouth.json` und die Töne aus `wolli-reels/`. Rendern mit `--timeout=600000`.
