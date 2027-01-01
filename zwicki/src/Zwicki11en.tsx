@@ -6,7 +6,7 @@ import { EN, HOT, NAVY, Person, ZwickiReel } from "./zwicki-kit";
 import { Bolt, Brain, Close, Cross, G, Hero, K, OUT, Phone, Rays, Raw, Say, Tag, Clock, lifted, on, plan, show, timer } from "./zwicki-parts";
 import * as X from "./zwicki-props";
 
-/* English trial of episode 11: brain freeze. "WHY DOES IT HURT?" is only a working title. */
+/* English trial of episode 11: brain freeze. The character is called Twingebert here, the format "Why the Twinge?". */
 const END = 41.75, T = timer(words as Raw);
 const A = { q: T("Is"), ice: T("Ice", 2), ves: T("Most"), nerv: T("A", 2), help: T("What"), warm: T("or"), slow: T("And", 3), over: T("It's"), warn: T("But"), call: T("Call"), ask: T("So") };
 const POKE = [0.1, 0.95, 1.8];

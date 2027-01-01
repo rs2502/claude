@@ -60,7 +60,7 @@ const S: React.FC<{ at: number; src: string; vol: number; n?: number }> = ({ at,
 /* wording outside the script; German unless a plan brings its own */
 export type Lang = { title: string; close: [string, string]; know: string; note: string };
 const DE: Lang = { title: TITLE, close: ["Warum", "zwickt’s?"], know: "Gut zu wissen: ", note: `${NOTE[0]} ${NOTE[1]}` };
-export const EN: Lang = { title: "WHY DOES IT HURT?", close: ["Why does", "it hurt?"], know: "Good to know: ", note: "General information only, not a substitute for a medical examination or treatment. If symptoms are severe, new or persistent, please see a doctor." };
+export const EN: Lang = { title: "TWINGEBERT EXPLAINS", close: ["Why the", "twinge?"], know: "Good to know: ", note: "General information only, not a substitute for a medical examination or treatment. If symptoms are severe, new or persistent, please see a doctor." };
 export type ZPlan = { lang?: Lang; vo: string; mouth: number[]; end: number; seconds: number; phrases: Ph[]; bg: Chapter[]; pops: number[]; whoosh: number[]; hits: [at: number, dur: number, shake: number][]; source?: { from: number; to: number; text: string; dark?: boolean; y?: number }[] };
 export const ZwickiReel: React.FC<{ plan: ZPlan; guides?: boolean; scene: (v: number, env: number) => React.ReactNode }> = ({ plan, guides, scene }) => {
   const frame = useCurrentFrame(), v = frame / FPS - VO, env = plan.mouth[frame - Math.round(VO * FPS)] ?? 0, E = plan.end, e = ramp(v, E, E + 0.35), L = plan.lang ?? DE;
