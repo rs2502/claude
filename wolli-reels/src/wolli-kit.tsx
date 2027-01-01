@@ -43,6 +43,7 @@ export type Plan = {
   stage?: (v: number) => Spot; // where Wolli stands; default: centre, below the graphic
   reach?: (v: number) => Reach[];
   strain?: [number, number][]; // squeezed eyes and trembling
+  mood?: [from: number, to: number, kind: "shock" | "pain"][]; // shock: big eyes, round mouth; pain: drooping lids, mouth pulled down (also while talking)
   seconds: number; logoAt: number; vo: string; mouth: number[];
   poses: [number, keyof typeof P][]; blinks: number[]; worry: [number, number][]; jumps: [at: number, dur: number, height: number][];
   phrases: Phrase[]; source?: { from: number; to: number; text: string; dx?: number }[]; // dx moves the line away from Wolli's feet
@@ -83,6 +84,7 @@ export const Wolli: React.FC<{ plan: Plan; v: number; frame: number; gear?: Reac
   const p = poseAt(plan, v), { x, y } = wolliXY(plan, v);
   const env = plan.mouth[frame - Math.round(VO * FPS)] ?? 0, talking = env > 0.09;
   const strain = !!plan.strain?.some(([a, b]) => v > a && v < b);
+  const mood = plan.mood?.find(([a, b]) => v > a && v < b)?.[2];
   const lean = p.lean + (plan.stage?.(v).lean ?? 0) + (p.l2 < -100 ? Math.sin(v * 34) * 7 : 0) + (strain ? Math.sin(v * 46) * 1.1 : 0);
   const blink = plan.blinks.some((b) => v > b && v < b + 0.12), worried = plan.worry.some(([a, b]) => v > a && v < b);
   const arms = [hand(p, -1), hand(p, 1, v > plan.logoAt ? Math.sin(v * 13) * 14 : 0)];
@@ -113,8 +115,13 @@ export const Wolli: React.FC<{ plan: Plan; v: number; frame: number; gear?: Reac
       {[-42, 42].map((ex, i) => (
         strain ? <path key={i} d={i ? "M56 -32 L32 -20 L56 -8" : "M-56 -32 L-32 -20 L-56 -8"} stroke={LINE} strokeWidth={7} fill="none" strokeLinecap="round" strokeLinejoin="round" />
           : blink ? <path key={i} d={`M${ex - 13} -20 Q${ex} -12 ${ex + 13} -20`} stroke={LINE} strokeWidth={7} fill="none" strokeLinecap="round" />
-          : <circle key={i} cx={ex} cy={-20} r={worried ? 10 : 12} fill={LINE} />))}
-      {worried && !talking
+          : <g key={i}><circle cx={ex} cy={-20} r={mood === "shock" ? 19 : mood === "pain" ? 15 : worried ? 10 : 12} fill={LINE} />
+            {mood === "pain" && <path transform={`translate(${ex} -20) scale(${i ? 1 : -1} 1)`} d="M-18 -18 L18 -18 L18 3 Z" fill={LIME} />}</g>))}
+      {mood === "shock" ? <g><ellipse cx={0} cy={54} rx={15 + env * 7} ry={17 + env * 15} fill={LINE} /><ellipse cx={0} cy={63 + env * 10} rx={8 + env * 4} ry={5 + env * 3} fill={TONGUE} /></g>
+        : mood === "pain" ? (talking
+          ? <g transform="translate(0 32)"><path d={`M-32 ${16 + env * 28} Q-30 0 0 0 Q30 0 32 ${16 + env * 28} Q0 ${8 + env * 24} -32 ${16 + env * 28} Z`} fill={LINE} stroke={LINE} strokeWidth={8} strokeLinejoin="round" /></g>
+          : <path d="M-30 56 Q-20 38 -8 46 Q2 53 12 43 Q22 36 30 54" stroke={LINE} strokeWidth={8} fill="none" strokeLinecap="round" strokeLinejoin="round" />)
+        : worried && !talking
         ? <path d="M-20 48 Q0 36 20 48" stroke={LINE} strokeWidth={8} fill="none" strokeLinecap="round" />
         : (() => {
           const o = talking ? 14 + env * 30 : 22, h = talking ? 30 + env * 6 : 32;
