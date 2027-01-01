@@ -70,7 +70,7 @@ export const ZwickiReel: React.FC<{ plan: ZPlan; guides?: boolean; scene: (v: nu
     <Sequence from={Math.round(VO * FPS)}><Audio src={staticFile(plan.vo)} /></Sequence>
     {plan.whoosh.map((t) => <S key={t} at={t} src="sfx-whoosh.mp3" vol={0.13} />)}{plan.pops.map((t) => <S key={t} at={t} src="sfx-pop.mp3" vol={0.32} n={16} />)}<S at={E + 0.1} src="sfx-ding.mp3" vol={0.4} n={16} />
     <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}><Back bg={plan.bg} v={v} /><g transform={`translate(${Math.sin(frame * 2.3) * hit} ${Math.cos(frame * 3.1) * hit})`}>{scene(v, env)}</g>
-      {plan.source?.map((q) => <text key={q.text} x={540} y={q.y ?? 1400} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={30} fill={q.dark ? "#fff" : NAVY} opacity={ramp(v, q.from, q.from + 0.2) * (1 - ramp(v, q.to - 0.2, q.to))}>{q.text}</text>)}</svg>
+      {plan.source?.map((q) => <text key={q.text} x={540} y={q.y ?? 1400} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={Math.min(30, 790 / (q.text.length * 0.56))} fill={q.dark ? "#fff" : NAVY} opacity={ramp(v, q.from, q.from + 0.2) * (1 - ramp(v, q.to - 0.2, q.to))}>{q.text}</text>)}</svg>
     <div style={{ position: "absolute", left: 65, right: 65, top: 300, textAlign: "center", opacity: 1 - ramp(v, E - 0.3, E - 0.1) }}><span style={{ display: "inline-block", background: HOT, color: "#fff", fontWeight: 800, fontSize: 36, padding: "6px 26px", borderRadius: 30 }}>{L.title}</span></div>
     <Words ph={plan.phrases} v={v} />
     <div style={{ position: "absolute", left: 65, right: 65, top: 296, textAlign: "center", color: NAVY, opacity: e, fontSize: 118, fontWeight: 900, letterSpacing: -5, lineHeight: 1, whiteSpace: "nowrap" }}>{L.close[0]}<br />{L.close[1]}</div>

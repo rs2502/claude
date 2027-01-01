@@ -35,6 +35,13 @@ Geprüft: Websuche, WIPO-Markendatenbank (US, GB, EU, DE, international), .com u
 - **Crampbert**: nichts gefunden, aber nah an der Marke „Rambert“ (Klasse 41, Unterhaltung/Bildung).
 - Verworfen: Ouchbert (Instagram und YouTube belegt), Pinchworth (Comicfigur, .com belegt), Mr. Twinge (Romanfigur), Achebert (Kürzel einer echten Person), „Why Does It Hurt“ (.com belegt, sehr allgemein, naher Songtitel von Whitney Houston).
 
+## Ränder (gemessen am 01.01.2027)
+Regel: Figur und Zeichnungen stehen als Gruppe mittig zwischen x = 80 und x = 935 (Instagram-Knöpfe ab x = 940, y ab 900). Nur durchgehende Flächen (Boden, Tisch, Himmel, Arm oder Bein, das aus dem Bild läuft) dürfen bis an den Rand. Helfer `fit()` in `src/zwicki-parts.tsx`, Figur bei Größe 0.84 auf x = 288. Messen am fertigen Video: `python3 src/rand-messen.py <video>`, keine Ausgabe hinter dem Namen heißt sauber.
+- Folge 11 (deutsch und englisch): umgebaut, sauber.
+- Folgen 02 bis 10 und 12 bis 23: Figur meist nur 30 bis 45 px vom linken Rand, Zeichnungen oft bis x = 950 bis 1050. Noch nicht geändert.
+- Lesbarer Text im Knopfbereich: 02 (Schild „morgens“ am Startbild), 08 (Quellenzeile, im Code schon behoben, Video noch nicht neu gerendert).
+- Folge 01: nur kleine Abweichungen (links 52, rechts 962).
+
 ## Hinweis, Pflicht am Ende jeder Folge (mindestens 5 Sekunden lesbar)
 > Gut zu wissen: Allgemeine Information, kein Ersatz für eine Untersuchung oder Behandlung. Starke, neue oder anhaltende Beschwerden bitte ärztlich abklären lassen.
 

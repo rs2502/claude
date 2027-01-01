@@ -29,6 +29,8 @@ export const Tag: React.FC<{ x: number; y: number; s: number; text: string; bg: 
 export const show = (v: number, a: number, b: number) => v >= a && v < b;
 /* a scene that pops in and shrinks out; wide ones (ground across the whole frame) slide in and out from below instead */
 export const G: React.FC<{ v: number; a: number; b: number; x?: number; y?: number; wide?: boolean; children: React.ReactNode }> = ({ v, a, b, x = 540, y = 1180, wide, children }) => !show(v, a, b) ? null : wide ? <g transform={`translate(0 ${1300 * ((a < 0 ? 0 : 1 - ramp(v, a - 0.05, a + 0.3, io)) + ramp(v, b - 0.2, b, inQ))})`}>{children}</g> : <At x={x} y={y} s={(a < 0 ? 1 : pop(v, a, 15)) * (1 - ramp(v, b - 0.2, b, inQ))}><g transform={`translate(${-x} ${-y})`}>{children}</g></At>;
+/* free width for everything drawn: 80 px on the left, the Instagram buttons from x = 940 on the right. fit() shrinks a drawing by k, feet stay on the floor, and moves its point x = from to x = to */
+export const fit = (k: number, from: number, to: number) => ({ p: ([x, y]: Pt): Pt => [to + k * (x - from), FLOOR - k * (FLOOR - y)], t: `translate(${to - k * from} ${FLOOR * (1 - k)}) scale(${k})` });
 export const on = (s: number, floor = FLOOR) => floor - 205 * s;
 type Reach = [Pt, number][];
 type Span<T> = [number, number, T];
