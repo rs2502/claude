@@ -2,9 +2,17 @@ import { Composition, registerRoot } from "remotion";
 import { ZWICKI_FRAMES, ZwickiOpening, ZwickiSheet } from "./Zwicki";
 import { ZWICKI01_FRAMES, Zwicki01 } from "./Zwicki01";
 import { ZWICKI02_FRAMES, Zwicki02 } from "./Zwicki02";
+import { Zwicki03 } from "./Zwicki03";
+import { Zwicki04 } from "./Zwicki04";
+import { Zwicki05 } from "./Zwicki05";
+import { Zwicki06 } from "./Zwicki06";
+import { Zwicki07 } from "./Zwicki07";
+import { Zwicki08 } from "./Zwicki08";
+import { Zwicki09 } from "./Zwicki09";
 registerRoot(() => <>
   <Composition id="ZwickiSheet" component={ZwickiSheet} durationInFrames={1} fps={30} width={1920} height={1000} />
   <Composition id="ZwickiOpening" component={ZwickiOpening} durationInFrames={ZWICKI_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ guides: false }} />
   <Composition id="Zwicki01" component={Zwicki01} durationInFrames={ZWICKI01_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ guides: false }} />
   <Composition id="Zwicki02" component={Zwicki02} durationInFrames={ZWICKI02_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ guides: false }} />
+  {[Zwicki03, Zwicki04, Zwicki05, Zwicki06, Zwicki07, Zwicki08, Zwicki09].map((C, i) => <Composition key={i} id={`Zwicki0${i + 3}`} component={C} durationInFrames={Number(C.displayName)} fps={30} width={1080} height={1920} defaultProps={{ guides: false }} />)}
 </>);

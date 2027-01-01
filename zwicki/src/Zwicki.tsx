@@ -27,7 +27,7 @@ const Claw: React.FC<{ x: number; y: number; rot: number; k: number; color: stri
 const Limb: React.FC<{ d: string; color: string }> = ({ d, color }) => <g fill="none" strokeLinecap="round" strokeLinejoin="round"><path d={d} stroke={LINE} strokeWidth={34} /><path d={d} stroke={color} strokeWidth={18} /></g>;
 const Legs: React.FC<{ y: number; w: number; len: number; color: string; kick: number }> = ({ y, w, len, color, kick }) => <>{[-1, 1].map((s) => { const dx = s * kick * 22, dy = -Math.abs(kick) * (s > 0 ? 16 : 4); return <g key={s}><Limb d={`M${s * w} ${y} L${s * w + dx} ${y + len + dy}`} color={color} /><ellipse cx={s * (w + 12) + dx} cy={y + len + 6 + dy} rx={34} ry={17} fill={color} stroke={LINE} strokeWidth={8} /></g>; })}</>;
 const aim = (from: P2, to: P2) => (Math.atan2(to[1] - from[1], to[0] - from[0]) * 180) / Math.PI + 90;
-const Arms: React.FC<{ from: [P2, P2]; hands: [P2, P2]; pinch: number; color: string }> = ({ from, hands, pinch, color }) => <>{hands.map((h, i) => { const f = from[i], mx = (f[0] + h[0]) / 2 + (i ? 20 : -20), my = (f[1] + h[1]) / 2 + 14; return <g key={i}><Limb d={`M${f[0]} ${f[1]} Q${mx} ${my} ${h[0]} ${h[1]}`} color={color} /><Claw x={h[0]} y={h[1]} rot={aim([mx, my], h)} k={pinch} color={color} /></g>; })}</>;
+const Arms: React.FC<{ from: [P2, P2]; hands: [P2, P2]; pinch: number; color: string; only?: (i: number) => boolean }> = ({ from, hands, pinch, color, only }) => <>{hands.map((h, i) => { if (only && !only(i)) return null; const f = from[i], mx = (f[0] + h[0]) / 2 + (i ? 20 : -20), my = (f[1] + h[1]) / 2 + 14; return <g key={i}><Limb d={`M${f[0]} ${f[1]} Q${mx} ${my} ${h[0]} ${h[1]}`} color={color} /><Claw x={h[0]} y={h[1]} rot={aim([mx, my], h)} k={pinch} color={color} /></g>; })}</>;
 
 /* A: the coral lump */
 const LUMP = "M-8 -138 C48 -152 96 -120 118 -74 C150 -40 148 26 126 66 C112 118 50 142 2 136 C-52 146 -112 116 -126 64 C-152 22 -144 -44 -114 -78 C-94 -124 -52 -146 -8 -138 Z";
@@ -35,10 +35,11 @@ export const ZwickiA: React.FC<Body> = ({ env = 0, mood = "grin", look = [0, 0],
   <Legs y={110} w={46} len={78} color={CORAL} kick={kick} />
   {[-1, 0, 1].map((s) => <path key={s} d={`M${s * 15} -126 Q${s * 22 + Math.sin(v * 6) * 5} -160 ${s * 40 + Math.sin(v * 6) * 8} ${-186 + Math.abs(s) * 14}`} stroke={LINE} strokeWidth={13} fill="none" strokeLinecap="round" />)}
   {hang && <Arms from={[[-62, -96], [84, -84]]} hands={hands} pinch={pinch} color={CORAL} />}
+  {/* an arm that reaches past the body to the other side runs behind it, never across the face */}{!hang && <Arms from={[[-122, 22], [122, 22]]} hands={hands} pinch={pinch} color={CORAL} only={(i) => (i ? hands[1][0] < -135 : hands[0][0] > 135)} />}
   <path d={LUMP} fill={CORAL} stroke={LINE} strokeWidth={10} strokeLinejoin="round" />
   {[[-92, 52, 15], [-70, 88, 9], [88, 72, 13], [104, 34, 8], [-100, -28, 8]].map(([x, y, r]) => <circle key={x} cx={x} cy={y} r={r} fill={CORAL_D} opacity={0.55} />)}
   <Face y={-34} gap={45} r={39} env={env} mood={mood} look={look} blink={blink} lid={CORAL} my={42} />
-  {!hang && <Arms from={[[-122, 22], [122, 22]]} hands={hands} pinch={pinch} color={CORAL} />}</g>;
+  {!hang && <Arms from={[[-122, 22], [122, 22]]} hands={hands} pinch={pinch} color={CORAL} only={(i) => !(i ? hands[1][0] < -135 : hands[0][0] > 135)} />}</g>;
 /* B: the clothes peg, it pinches by nature */
 export const ZwickiB: React.FC<Body> = ({ env = 0, mood = "grin", look = [0, 0], blink = false, pinch = 0.2, kick = 0 }) => { const a = 9 * (1 - pinch); return <g>
   <Legs y={150} w={52} len={42} color={VIOLET} kick={kick} />
