@@ -25,7 +25,15 @@ Eigenes Instagram-Format, falls die Praxis die Wolli-Reels nicht übernimmt. **N
 - Code: `src/Zwicki.tsx`, `src/zwicki-entry.tsx`; braucht `wolli-kit.tsx`, `frage-mouth.json` und die Töne aus `wolli-reels/`. Rendern mit `--timeout=600000`.
 
 ## Englische Probe (01.01.2027)
-Folge 11 auf Englisch: `englisch/`, Code `src/Zwicki11en.tsx`, gleiche Stimme (Rumble Rufus, `eleven_v4`, 591 Credits). Die festen Texte (Kopfzeile, Schlusstitel, Hinweis) kommen aus `lang: EN` in `src/zwicki-kit.tsx`; ohne Angabe bleibt alles deutsch. „WHY DOES IT HURT?“ ist nur ein Arbeitstitel, der Name ist weder vom Nutzer gewählt noch geprüft. Statt 112 steht „SOS“ auf dem Telefon, weil die Nummer je Land anders ist. Ein englisches Konto soll getrennt vom deutschen laufen.
+Folge 11 auf Englisch: `englisch/`, Code `src/Zwicki11en.tsx`, gleiche Stimme (Rumble Rufus, `eleven_v4`, 591 Credits). Die festen Texte (Kopfzeile, Schlusstitel, Hinweis) kommen aus `lang: EN` in `src/zwicki-kit.tsx`; ohne Angabe bleibt alles deutsch. „WHY DOES IT HURT?“ ist nur ein Arbeitstitel, ein Name ist noch nicht gewählt (Vorschläge unten). Statt 112 steht „SOS“ auf dem Telefon, weil die Nummer je Land anders ist. Ein englisches Konto soll getrennt vom deutschen laufen.
+
+### Englische Namen, geprüft am 01.01.2027 (noch nicht gewählt)
+Geprüft: Websuche, WIPO-Markendatenbank (US, GB, EU, DE, international), .com und .de, Instagram, TikTok, YouTube. Keine Rechtsberatung.
+- **Twingebert** (Empfehlung, mit Titel „Why the Twinge?“, Konto `whythetwinge`): überall nichts gefunden. „twinge“ allein ist in GB für Klasse 10 (Medizingeräte) eingetragen.
+- **Pinchbert**: Adressen frei; nur eine Kletterroute und ein Hummer-Namensgenerator nutzen den Namen.
+- **Twingsby**, **Tinglebert**: nichts gefunden.
+- **Crampbert**: nichts gefunden, aber nah an der Marke „Rambert“ (Klasse 41, Unterhaltung/Bildung).
+- Verworfen: Ouchbert (Instagram und YouTube belegt), Pinchworth (Comicfigur, .com belegt), Mr. Twinge (Romanfigur), Achebert (Kürzel einer echten Person), „Why Does It Hurt“ (.com belegt, sehr allgemein, naher Songtitel von Whitney Houston).
 
 ## Hinweis, Pflicht am Ende jeder Folge (mindestens 5 Sekunden lesbar)
 > Gut zu wissen: Allgemeine Information, kein Ersatz für eine Untersuchung oder Behandlung. Starke, neue oder anhaltende Beschwerden bitte ärztlich abklären lassen.
