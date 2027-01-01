@@ -29,20 +29,23 @@ const P = {
   open: { l1: 115, l2: 0, r1: 115, r2: 0, lean: 0 },
   side: { l1: 6, l2: 4, r1: 6, r2: 4, lean: 0 }, // arms down, fits next to the frame edge
   cheer: { l1: 168, l2: 4, r1: 168, r2: 4, lean: 0 },
+  fling: { l1: 6, l2: 4, r1: 168, r2: 4, lean: 0 },
   wave: { l1: 25, l2: 10, r1: 145, r2: 25, lean: 0 },
 } satisfies Record<string, Pose>;
 export type Foot = { dy: number; rot: number };
+export type Spot = { x: number; y: number; lean?: number; feet?: [Foot, Foot] };
 export type Reach = { side: 1 | -1; x: number; y: number; k: number }; // hand target in video pixels, k = 0..1 blend
 /* Meta safe zone for Instagram and Facebook Reels (1080x1920): top 14 %, bottom 35 %, sides 6 %; right 162 px for the buttons */
 export const SAFE = { top: 269, bottom: 672, left: 65, right: 162 };
 export type Plan = {
   compact?: boolean; // scene scaled and lifted so that everything, Wolli's feet included, stays inside SAFE
   textDrop?: number; // extra space between the label and the words
-  stage?: (v: number) => { x: number; y: number; feet?: [Foot, Foot] }; // where Wolli stands; default: centre, below the graphic
+  stage?: (v: number) => Spot; // where Wolli stands; default: centre, below the graphic
   reach?: (v: number) => Reach[];
+  strain?: [number, number][]; // squeezed eyes and trembling
   seconds: number; logoAt: number; vo: string; mouth: number[];
   poses: [number, keyof typeof P][]; blinks: number[]; worry: [number, number][]; jumps: [at: number, dur: number, height: number][];
-  phrases: Phrase[]; source?: { from: number; to: number; text: string }[];
+  phrases: Phrase[]; source?: { from: number; to: number; text: string; dx?: number }[]; // dx moves the line away from Wolli's feet
   whoosh: number[]; pops: number[]; cracks?: [number, number][]; hits: [at: number, dur: number, shake: number, zoom: number][];
 };
 const poseAt = (plan: Plan, v: number): Pose => {
@@ -53,7 +56,8 @@ const poseAt = (plan: Plan, v: number): Pose => {
   if (!n) return a;
   const k = interpolate(v, [n[0] - 0.2, n[0]], [0, 1], { ...clamp, easing: Easing.inOut(Easing.sin) }), b = P[n[1]];
   const m = (x: keyof Pose) => a[x] + (b[x] - a[x]) * k;
-  return { l1: m("l1"), l2: m("l2"), r1: m("r1"), r2: m("r2"), lean: m("lean") };
+  const fold = (x: "l1" | "r1") => (Math.abs(a[x] - b[x]) > 150 ? Math.sin(k * Math.PI) * 120 : 0); // arms fold on the way up instead of sweeping out of the frame
+  return { l1: m("l1"), l2: m("l2") + fold("l1"), r1: m("r1"), r2: m("r2") + fold("r1"), lean: m("lean") };
 };
 export const wolliXY = (plan: Plan, v: number) => ({
   x: plan.stage ? plan.stage(v).x : CX + 48 * ramp(v, plan.logoAt - 0.3, plan.logoAt + 0.2, io),
@@ -78,7 +82,8 @@ const reachArm = (a: ReturnType<typeof hand>, q: Reach, x: number, y: number, le
 export const Wolli: React.FC<{ plan: Plan; v: number; frame: number; gear?: React.ReactNode }> = ({ plan, v, frame, gear }) => {
   const p = poseAt(plan, v), { x, y } = wolliXY(plan, v);
   const env = plan.mouth[frame - Math.round(VO * FPS)] ?? 0, talking = env > 0.09;
-  const lean = p.lean + (p.l2 < -100 ? Math.sin(v * 34) * 7 : 0);
+  const strain = !!plan.strain?.some(([a, b]) => v > a && v < b);
+  const lean = p.lean + (plan.stage?.(v).lean ?? 0) + (p.l2 < -100 ? Math.sin(v * 34) * 7 : 0) + (strain ? Math.sin(v * 46) * 1.1 : 0);
   const blink = plan.blinks.some((b) => v > b && v < b + 0.12), worried = plan.worry.some(([a, b]) => v > a && v < b);
   const arms = [hand(p, -1), hand(p, 1, v > plan.logoAt ? Math.sin(v * 13) * 14 : 0)];
   for (const q of plan.reach?.(v) ?? []) if (q.k > 0) { const i = q.side < 0 ? 0 : 1; arms[i] = reachArm(arms[i], q, x, y, lean); }
@@ -106,7 +111,8 @@ export const Wolli: React.FC<{ plan: Plan; v: number; frame: number; gear?: Reac
         );
       })}
       {[-42, 42].map((ex, i) => (
-        blink ? <path key={i} d={`M${ex - 13} -20 Q${ex} -12 ${ex + 13} -20`} stroke={LINE} strokeWidth={7} fill="none" strokeLinecap="round" />
+        strain ? <path key={i} d={i ? "M56 -32 L32 -20 L56 -8" : "M-56 -32 L-32 -20 L-56 -8"} stroke={LINE} strokeWidth={7} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          : blink ? <path key={i} d={`M${ex - 13} -20 Q${ex} -12 ${ex + 13} -20`} stroke={LINE} strokeWidth={7} fill="none" strokeLinecap="round" />
           : <circle key={i} cx={ex} cy={-20} r={worried ? 10 : 12} fill={LINE} />))}
       {worried && !talking
         ? <path d="M-20 48 Q0 36 20 48" stroke={LINE} strokeWidth={8} fill="none" strokeLinecap="round" />
@@ -120,6 +126,18 @@ export const Wolli: React.FC<{ plan: Plan; v: number; frame: number; gear?: Reac
     </g>
   );
 };
+
+/* Wolli changes his place with little hops: start x, then [from, to, x]. Ground = WOLLI_Y. */
+export const hopTo = (v: number, start: number, moves: [from: number, to: number, x: number][]): { x: number; y: number; feet: [Foot, Foot] } => {
+  let x = start, hop = 0, tr = 0;
+  for (const [a, b, to] of moves) { if (v < a) break; const k = ramp(v, a, b, io), from = x; x = from + (to - from) * k; if (v < b && Math.abs(to - from) > 100) { tr = Math.sin(k * Math.PI * 3); hop = Math.abs(tr) * 34; } }
+  return { x, y: WOLLI_Y - hop, feet: [{ dy: -Math.max(0, tr) * 26, rot: 0 }, { dy: Math.min(0, tr) * 26, rot: 0 }] };
+};
+/* 0 -> 1 at a, back to 0 at b */
+export const win = (v: number, a: number, b: number, e = 0.2) => ramp(v, a, a + e, io) * (1 - ramp(v, b, b + e, io));
+/* draws in scene pixels instead of relative to the old hero centre */
+export const Scene: React.FC<{ children: React.ReactNode }> = ({ children }) => <g transform={`translate(${-CX} ${-HERO_Y})`}>{children}</g>;
+export const At: React.FC<{ x: number; y: number; s?: number; rot?: number; children: React.ReactNode }> = ({ x, y, s = 1, rot = 0, children }) => <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>{children}</g>;
 
 /* ================= the question mark: one tube that morphs ================= */
 export type Pt = [number, number];
@@ -229,7 +247,7 @@ export const Reel: React.FC<{ plan: Plan; guides?: boolean; behind?: (v: number)
         <div style={{ background: RED, color: "#fff", fontFamily: FONT, fontWeight: 800, fontSize: 34, padding: "6px 24px", borderRadius: 30 }}>WOLLI ERKLÄRT</div>
       </div>
       <Words plan={plan} v={v} />
-      {plan.source?.map((q) => v > q.from && v < q.to && <div key={q.text} style={{ position: "absolute", left: 65, width: 853, top: plan.compact ? 1201 : 1412, textAlign: "center", fontFamily: FONT, fontWeight: 600, fontSize: 24, lineHeight: 1, color: plan.compact ? "#fff" : "rgba(255,255,255,.75)" }}>{q.text}</div>)}
+      {plan.source?.map((q) => v > q.from && v < q.to && <div key={q.text} style={{ position: "absolute", left: 65 + (q.dx ?? 0), width: 853, top: plan.compact ? 1201 : 1412, textAlign: "center", fontFamily: FONT, fontWeight: 600, fontSize: 24, lineHeight: 1, color: plan.compact ? "#fff" : "rgba(255,255,255,.75)" }}>{q.text}</div>)}
       <EndCard v={v} LOGO_AT={LOGO_AT} />
       {guides && <div style={{ position: "absolute", left: SAFE.left, top: SAFE.top, width: 1080 - SAFE.left - SAFE.right, height: 1920 - SAFE.top - SAFE.bottom, outline: "3px dashed yellow" }} />}
     </AbsoluteFill>
