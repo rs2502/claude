@@ -6,7 +6,7 @@ import { FONT, FPS, LINE, SKIN, TONGUE, VO, pop, ramp } from "./wolli-kit";
 
 /* "Warum zwickt's?" with Zwicki: an own character, independent of the practice and of Wolli. Drafts A, B, C. */
 const CORAL = "#FF6652", CORAL_D = "#E2412F", NAVY = "#14213D", SUN = "#FFC933", SUN_D = "#FFB61A", VIOLET = "#8B5CF6", VIOLET_D = "#6D3FE0", BOLT = "#FFD93B", BOLT_D = "#F2B705", CREAM = "#FFF6E3";
-type Mood = "grin" | "sly" | "oops";
+type Mood = "grin" | "sly" | "oops" | "calm";
 type P2 = [number, number];
 type Body = { env?: number; mood?: Mood; look?: P2; blink?: boolean; hands?: [P2, P2]; pinch?: number; kick?: number; v?: number; hang?: boolean };
 
@@ -18,6 +18,7 @@ const Face: React.FC<{ y: number; gap: number; r: number; env: number; mood: Moo
       {mood === "sly" && <path transform={`scale(${s} 1)`} d={`M${-r - 3} ${-r * 0.02} L${r + 3} ${-r * 0.62}`} stroke={LINE} strokeWidth={10} />}</>}
   </g>)}
   {mood === "oops" ? <ellipse cx={0} cy={my + 8} rx={15 + env * 8} ry={14 + env * 18} fill={LINE} />
+    : mood === "calm" ? <path d={`M-24 ${my + 4} Q0 ${my + 15 + env * 6} 24 ${my + 4} Q0 ${my + 15 + env * 34} -24 ${my + 4} Z`} fill={LINE} stroke={LINE} strokeWidth={9} />
     : <g transform={`translate(0 ${my})`}>{(() => { const o = 24 + env * 34; return <><path d={`M-46 -6 Q0 ${10} 46 -10 Q40 ${o} 0 ${o} Q-36 ${o} -46 -6 Z`} fill={LINE} stroke={LINE} strokeWidth={6} /><path d="M12 5 L22 20 L32 0 Z" fill="#fff" stroke="#fff" strokeWidth={2} /><ellipse cx={-4} cy={o * 0.82} rx={20} ry={5 + env * 5} fill={TONGUE} /></>; })()}</g>}
 </g>;
 /* a hand that can pinch: two thick fingers, k = 0 open .. 1 closed */

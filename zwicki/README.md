@@ -53,3 +53,7 @@ Der Hinweis macht falsche Aussagen nicht wett: Jede Folge vor dem Veröffentlich
 
 ## Profil @warumzwickts (Stand 01.01.2027)
 `profil/`: Profilbild (Code `src/ZwickbertProfil.tsx`), Profiltext, Zeitplan (Start 11.01.2027, Mo/Mi/Fr), Titelbilder und Vorschau. Die Reihenfolge ist so gewählt, dass im Raster keine gleichen Farben nebeneinander liegen.
+
+## Lebendiger Stil (ab Folge 11, 01.01.2027)
+
+Erst erlebt ein Mensch etwas im Alltag, dann geht die Kamera in den Körper, und dort macht Zwickbert in jedem Bild mit. Vorlage: `src/Zwicki11scene.tsx`. Vor dem Versand die fertigen Übergänge Bild für Bild ansehen: Figur nie doppelt, keine Reste vom vorigen Bild, nichts über dem Text. Nach dem Notruf bleibt Zwickbert ruhig (`mood="calm"`), bevor er wieder fröhlich wird. Das Suchwort gehört in Bild, Ton und Beschreibung (englisch „brain freeze“; deutsch „Hirnfrost“, in Folge 11 nur im Bild und in der Beschreibung). Titelbilder: `Cover11` und `Cover11en`.

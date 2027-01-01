@@ -27,4 +27,4 @@ Sofort / !112!=3
 Und wo / *zwickt’s / bei !dir?
 *Schreib’s / !mir!`, [[-9, "#FFF3DC", "#FFE9C4"], [A.q - 0.1, "#9FD8FF", "#88CBF8"], [A.ice - 0.1, "#FFD1E0", "#FFC1D5"], [A.ves - 0.1, "#FFE08A", "#FFD56B"], [A.nerv - 0.1, "#C9BDFF", "#BAABFC"], [A.help - 0.1, "#A6E8C6", "#8FDEB4"], [A.over - 0.1, "#FFC933", "#FFB61A"], [A.warn - 0.1, "#FFD2BF", "#FFC2AA"], [A.ask - 0.1, "#FFC933", "#FFB61A"]],
   { source: [{ from: A.ves, to: A.nerv - 0.1, text: "Wahrscheinlichste Erklärung (Johns Hopkins Medicine)", y: 1440 }] });
-export const Zwicki11 = reel(P, { palate: "Gaumen", forehead: "Stirn", huh: "Hä?", n: ["1", "11", "112"], asks: ["Zahn?", "Nacken?", "Rücken?"] }, 1.4);
+export const Zwicki11 = reel(P, { palate: "Gaumen", forehead: "Stirn", huh: "Hä?", nerve: ["Trigeminus-", "nerv"], sign: "Hirnfrost", n: ["1", "11", "112"], asks: ["Zahn?", "Nacken?", "Rücken?"] }, 1.4);
