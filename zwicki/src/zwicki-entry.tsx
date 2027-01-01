@@ -25,8 +25,10 @@ import { Zwicki20 } from "./Zwicki20";
 import { Zwicki21 } from "./Zwicki21";
 import { Zwicki22 } from "./Zwicki22";
 import { Zwicki23 } from "./Zwicki23";
+import { ForscherBlatt } from "./ZwickbertForscher";
 import { ZwickbertProfil } from "./ZwickbertProfil";
 registerRoot(() => <>
+  <Composition id="ForscherBlatt" component={ForscherBlatt} durationInFrames={1} fps={30} width={1080} height={1350} />
   <Composition id="ZwickbertProfil" component={ZwickbertProfil} durationInFrames={1} fps={30} width={1080} height={1080} />
   <Composition id="ZwickiSheet" component={ZwickiSheet} durationInFrames={1} fps={30} width={1920} height={1000} />
   <Composition id="ZwickiOpening" component={ZwickiOpening} durationInFrames={ZWICKI_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ guides: false }} />

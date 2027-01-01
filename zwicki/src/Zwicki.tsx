@@ -8,9 +8,9 @@ import { FONT, FPS, LINE, SKIN, TONGUE, VO, pop, ramp } from "./wolli-kit";
 const CORAL = "#FF6652", CORAL_D = "#E2412F", NAVY = "#14213D", SUN = "#FFC933", SUN_D = "#FFB61A", VIOLET = "#8B5CF6", VIOLET_D = "#6D3FE0", BOLT = "#FFD93B", BOLT_D = "#F2B705", CREAM = "#FFF6E3";
 type Mood = "grin" | "sly" | "oops" | "calm";
 type P2 = [number, number];
-type Body = { env?: number; mood?: Mood; look?: P2; blink?: boolean; hands?: [P2, P2]; pinch?: number; kick?: number; v?: number; hang?: boolean };
+export type Body = { env?: number; mood?: Mood; look?: P2; blink?: boolean; hands?: [P2, P2]; pinch?: number; kick?: number; v?: number; hang?: boolean };
 
-const Face: React.FC<{ y: number; gap: number; r: number; env: number; mood: Mood; look: P2; blink: boolean; lid: string; my: number }> = ({ y, gap, r, env, mood, look, blink, lid, my }) => <g strokeLinecap="round" strokeLinejoin="round">
+export const Face: React.FC<{ y: number; gap: number; r: number; env: number; mood: Mood; look: P2; blink: boolean; lid: string; my: number }> = ({ y, gap, r, env, mood, look, blink, lid, my }) => <g strokeLinecap="round" strokeLinejoin="round">
   {[-1, 1].map((s) => <g key={s} transform={`translate(${s * gap} ${y})`}>
     {blink ? <path d={`M${-r * 0.8} 0 Q0 ${r * 0.6} ${r * 0.8} 0`} stroke={LINE} strokeWidth={9} fill="none" /> : <>
       <circle r={r} fill="#fff" stroke={LINE} strokeWidth={8} /><circle cx={look[0] * r * 0.38} cy={look[1] * r * 0.38} r={r * 0.46} fill={LINE} /><circle cx={look[0] * r * 0.38 + r * 0.16} cy={look[1] * r * 0.38 - r * 0.16} r={r * 0.14} fill="#fff" />
@@ -22,16 +22,16 @@ const Face: React.FC<{ y: number; gap: number; r: number; env: number; mood: Moo
     : <g transform={`translate(0 ${my})`}>{(() => { const o = 24 + env * 34; return <><path d={`M-46 -6 Q0 ${10} 46 -10 Q40 ${o} 0 ${o} Q-36 ${o} -46 -6 Z`} fill={LINE} stroke={LINE} strokeWidth={6} /><path d="M12 5 L22 20 L32 0 Z" fill="#fff" stroke="#fff" strokeWidth={2} /><ellipse cx={-4} cy={o * 0.82} rx={20} ry={5 + env * 5} fill={TONGUE} /></>; })()}</g>}
 </g>;
 /* a hand that can pinch: two thick fingers, k = 0 open .. 1 closed */
-const Claw: React.FC<{ x: number; y: number; rot: number; k: number; color: string }> = ({ x, y, rot, k, color }) => { const a = 26 * (1 - k); return <g transform={`translate(${x} ${y}) rotate(${rot})`} strokeLinecap="round" fill="none">
+export const Claw: React.FC<{ x: number; y: number; rot: number; k: number; color: string }> = ({ x, y, rot, k, color }) => { const a = 26 * (1 - k); return <g transform={`translate(${x} ${y}) rotate(${rot})`} strokeLinecap="round" fill="none">
   {[LINE, color].map((c, i) => <g key={c} stroke={c} strokeWidth={i ? 22 : 38}>{[-1, 1].map((s) => <path key={s} transform={`rotate(${s * a})`} d={`M0 0 Q${s * 34} -22 ${s * 5} -54`} />)}</g>)}
   <circle r={16} fill={color} /></g>; };
-const Limb: React.FC<{ d: string; color: string }> = ({ d, color }) => <g fill="none" strokeLinecap="round" strokeLinejoin="round"><path d={d} stroke={LINE} strokeWidth={34} /><path d={d} stroke={color} strokeWidth={18} /></g>;
+export const Limb: React.FC<{ d: string; color: string }> = ({ d, color }) => <g fill="none" strokeLinecap="round" strokeLinejoin="round"><path d={d} stroke={LINE} strokeWidth={34} /><path d={d} stroke={color} strokeWidth={18} /></g>;
 const Legs: React.FC<{ y: number; w: number; len: number; color: string; kick: number }> = ({ y, w, len, color, kick }) => <>{[-1, 1].map((s) => { const dx = s * kick * 22, dy = -Math.abs(kick) * (s > 0 ? 16 : 4); return <g key={s}><Limb d={`M${s * w} ${y} L${s * w + dx} ${y + len + dy}`} color={color} /><ellipse cx={s * (w + 12) + dx} cy={y + len + 6 + dy} rx={34} ry={17} fill={color} stroke={LINE} strokeWidth={8} /></g>; })}</>;
-const aim = (from: P2, to: P2) => (Math.atan2(to[1] - from[1], to[0] - from[0]) * 180) / Math.PI + 90;
+export const aim = (from: P2, to: P2) => (Math.atan2(to[1] - from[1], to[0] - from[0]) * 180) / Math.PI + 90;
 const Arms: React.FC<{ from: [P2, P2]; hands: [P2, P2]; pinch: number; color: string; only?: (i: number) => boolean }> = ({ from, hands, pinch, color, only }) => <>{hands.map((h, i) => { if (only && !only(i)) return null; const f = from[i], mx = (f[0] + h[0]) / 2 + (i ? 20 : -20), my = (f[1] + h[1]) / 2 + 14; return <g key={i}><Limb d={`M${f[0]} ${f[1]} Q${mx} ${my} ${h[0]} ${h[1]}`} color={color} /><Claw x={h[0]} y={h[1]} rot={aim([mx, my], h)} k={pinch} color={color} /></g>; })}</>;
 
 /* A: the coral lump */
-const LUMP = "M-8 -138 C48 -152 96 -120 118 -74 C150 -40 148 26 126 66 C112 118 50 142 2 136 C-52 146 -112 116 -126 64 C-152 22 -144 -44 -114 -78 C-94 -124 -52 -146 -8 -138 Z";
+export const LUMP = "M-8 -138 C48 -152 96 -120 118 -74 C150 -40 148 26 126 66 C112 118 50 142 2 136 C-52 146 -112 116 -126 64 C-152 22 -144 -44 -114 -78 C-94 -124 -52 -146 -8 -138 Z";
 export const ZwickiA: React.FC<Body> = ({ env = 0, mood = "grin", look = [0, 0], blink = false, hands = [[-196, -64], [196, -64]], pinch = 0.25, kick = 0, v = 0, hang = false }) => <g>
   <Legs y={110} w={46} len={78} color={CORAL} kick={kick} />
   {[-1, 0, 1].map((s) => <path key={s} d={`M${s * 15} -126 Q${s * 22 + Math.sin(v * 6) * 5} -160 ${s * 40 + Math.sin(v * 6) * 8} ${-186 + Math.abs(s) * 14}`} stroke={LINE} strokeWidth={13} fill="none" strokeLinecap="round" />)}
