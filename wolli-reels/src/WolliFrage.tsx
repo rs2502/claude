@@ -3,7 +3,7 @@ import React from "react";
 import { AbsoluteFill, Audio, Easing, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame } from "remotion";
 import mouth from "./frage-mouth.json";
 
-/* "Wolli fragt": one question per reel. The question mark on Wolli's head turns into whatever the answer needs.
+/* "Wolli erklärt": one question per reel. The question mark on Wolli's head turns into whatever the answer needs.
    All times below are voice seconds (v); video time = v + VO. */
 const FPS = 30, VO = 0.1;
 export const FRAGE_FRAMES = 1020;
@@ -344,7 +344,7 @@ export const WolliFrage: React.FC<{ guides?: boolean }> = ({ guides }) => {
         <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}><Hero v={v} /><Wolli v={v} frame={frame} /><Ropes v={v} /></svg>
       </AbsoluteFill>
       <div style={{ position: "absolute", left: 65, width: 853, top: 282, display: "flex", justifyContent: "center", opacity: 1 - tagOut }}>
-        <div style={{ background: RED, color: "#fff", fontFamily: FONT, fontWeight: 800, fontSize: 34, padding: "6px 24px", borderRadius: 30 }}>WOLLI FRAGT</div>
+        <div style={{ background: RED, color: "#fff", fontFamily: FONT, fontWeight: 800, fontSize: 34, padding: "6px 24px", borderRadius: 30 }}>WOLLI ERKLÄRT</div>
       </div>
       <Words v={v} />
       {v > 18.3 && v < 23.7 && <div style={{ position: "absolute", left: 65, width: 853, top: 1412, textAlign: "center", fontFamily: FONT, fontWeight: 600, fontSize: 24, lineHeight: 1, color: "rgba(255,255,255,.75)" }}>Selbstversuch: D. Unger, 1998</div>}

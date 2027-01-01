@@ -29,7 +29,7 @@ Referenz: `output/12_ruecken-lws_dunkel.mp4` und `output/12_ruecken-lws_hell.mp4
 - Du-Form überall. Keine erfundenen Angebote; Telefonnummer `04252 9384343`.
 - Gesundheitstexte sind allgemeine Tipps – Nutzer auf fachliche Prüfung vor Veröffentlichung hinweisen.
 
-## Zweites Format: „Wolli fragt“ (Test, 01.01.2027)
+## Zweites Format: „Wolli erklärt“ (Test, 01.01.2027)
 Eine Frage pro Reel, nicht Teil der „next“-Reihe (`state.json` bleibt unverändert). Testreel: `output/frage-01_gelenke-knacken.mp4`.
 - Aufbau: Frage (Kontext) → verbreiteter Irrtum → „Falsch!“ + echte Antwort → überraschender Beleg mit Quelle im Bild → wann abklären → Schluss wörtlich wie oben.
 - Das Fragezeichen auf Wollis Kopf verwandelt sich in das, was die Antwort braucht (Knochen, Gasblasen, Uhr, Lupe, Haken).
