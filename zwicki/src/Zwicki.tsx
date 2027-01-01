@@ -65,6 +65,8 @@ export const ZwickiSheet: React.FC = () => <AbsoluteFill style={{ background: CR
 const END = 2.3, TOTAL = 8.4;
 export const ZWICKI_FRAMES = Math.round(TOTAL * FPS);
 const cyc = (v: number) => { const hits = [0.0, 0.62, 1.24, 1.8]; let last = -9; for (const h of hits) if (v >= h - 0.1) last = h - 0.1; return v - last; };
+/* the name the viewers see; the code keeps the working name Zwicki */
+export const TITLE = "ZWICKBERT ERKLÄRT";
 export const NOTE = ["Allgemeine Information, kein Ersatz für eine Untersuchung oder Behandlung.", "Starke, neue oder anhaltende Beschwerden bitte ärztlich abklären lassen."];
 export const ZwickiOpening: React.FC<{ guides?: boolean }> = ({ guides }) => {
   const frame = useCurrentFrame(), v = frame / FPS - VO, env = mouth[frame - Math.round(VO * FPS)] ?? 0;
@@ -92,7 +94,7 @@ export const ZwickiOpening: React.FC<{ guides?: boolean }> = ({ guides }) => {
       {e > 0 && <g transform={`translate(540 ${828 + (1 - e) * 900})`}><g transform={`scale(1.22) rotate(${Math.sin(v * 3) * 3})`}><ZwickiA v={v} mood="grin" look={[0, 0.1]} blink={v > 4.4 && v < 4.52} hands={[[-196, -64], [190 + Math.sin(v * 9) * 10, -96]]} pinch={0.5 + 0.5 * Math.sin(v * 9)} /></g></g>}
     </svg>
     <div style={{ position: "absolute", left: 65, right: 65, top: 300, textAlign: "center", color: NAVY, opacity: 1 - out }}>
-      <span style={{ display: "inline-block", background: CORAL_D, color: "#fff", fontWeight: 800, fontSize: 36, padding: "6px 26px", borderRadius: 30 }}>ZWICKI ERKLÄRT</span>
+      <span style={{ display: "inline-block", background: CORAL_D, color: "#fff", fontWeight: 800, fontSize: 36, padding: "6px 26px", borderRadius: 30 }}>{TITLE}</span>
       <div style={{ fontSize: 58, fontWeight: 700, marginTop: 14, lineHeight: 1.15 }}>Warum <b style={{ fontSize: 78, fontWeight: 900, letterSpacing: -2 }}>knacken</b> deine</div>
       <div style={{ fontSize: 150, fontWeight: 900, letterSpacing: -6, lineHeight: 1 }}>GELENKE?</div></div>
     <div style={{ position: "absolute", left: 65, right: 65, top: 296, textAlign: "center", color: NAVY, opacity: e }}><div style={{ fontSize: 118, fontWeight: 900, letterSpacing: -5, lineHeight: 1, whiteSpace: "nowrap" }}>Warum<br />zwickt’s?</div></div>

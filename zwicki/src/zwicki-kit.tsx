@@ -1,7 +1,7 @@
 import "./fonts";
 import React from "react";
 import { AbsoluteFill, Audio, Easing, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
-import { NOTE, ZwickiA } from "./Zwicki";
+import { NOTE, TITLE, ZwickiA } from "./Zwicki";
 import { At, FONT, FPS, LINE, Pt, SKIN, VO, clamp, io, pop, ramp } from "./wolli-kit";
 
 /* Shared kit of the "Zwicki erklärt" reels: words, chapter colours, Zwicki with hands that reach for things, a person, end card with the note.
@@ -67,7 +67,7 @@ export const ZwickiReel: React.FC<{ plan: ZPlan; guides?: boolean; scene: (v: nu
     {plan.whoosh.map((t) => <S key={t} at={t} src="sfx-whoosh.mp3" vol={0.13} />)}{plan.pops.map((t) => <S key={t} at={t} src="sfx-pop.mp3" vol={0.32} n={16} />)}<S at={E + 0.1} src="sfx-ding.mp3" vol={0.4} n={16} />
     <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}><Back bg={plan.bg} v={v} /><g transform={`translate(${Math.sin(frame * 2.3) * hit} ${Math.cos(frame * 3.1) * hit})`}>{scene(v, env)}</g>
       {plan.source?.map((q) => <text key={q.text} x={540} y={q.y ?? 1400} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={30} fill={q.dark ? "#fff" : NAVY} opacity={ramp(v, q.from, q.from + 0.2) * (1 - ramp(v, q.to - 0.2, q.to))}>{q.text}</text>)}</svg>
-    <div style={{ position: "absolute", left: 65, right: 65, top: 300, textAlign: "center", opacity: 1 - ramp(v, E - 0.3, E - 0.1) }}><span style={{ display: "inline-block", background: HOT, color: "#fff", fontWeight: 800, fontSize: 36, padding: "6px 26px", borderRadius: 30 }}>ZWICKI ERKLÄRT</span></div>
+    <div style={{ position: "absolute", left: 65, right: 65, top: 300, textAlign: "center", opacity: 1 - ramp(v, E - 0.3, E - 0.1) }}><span style={{ display: "inline-block", background: HOT, color: "#fff", fontWeight: 800, fontSize: 36, padding: "6px 26px", borderRadius: 30 }}>{TITLE}</span></div>
     <Words ph={plan.phrases} v={v} />
     <div style={{ position: "absolute", left: 65, right: 65, top: 296, textAlign: "center", color: NAVY, opacity: e, fontSize: 118, fontWeight: 900, letterSpacing: -5, lineHeight: 1, whiteSpace: "nowrap" }}>Warum<br />zwickt’s?</div>
     <div style={{ position: "absolute", left: 145, width: 790, top: 1140, background: "#fff", border: `7px solid ${LINE}`, borderRadius: 34, padding: "22px 30px", color: NAVY, boxSizing: "border-box", transform: `scale(${pop(v, E + 0.3, 14)})`, fontSize: 34, lineHeight: 1.26, fontWeight: 600 }}><b style={{ fontWeight: 900, color: HOT }}>Gut zu wissen: </b>{NOTE[0]} {NOTE[1]}</div>

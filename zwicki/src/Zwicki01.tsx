@@ -2,7 +2,7 @@ import "./fonts";
 import React from "react";
 import { AbsoluteFill, Audio, Easing, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
 import mouth from "./zwicki-01-mouth.json";
-import { NOTE, ZwickiA } from "./Zwicki";
+import { NOTE, TITLE, ZwickiA } from "./Zwicki";
 import { At, BONE, Bubble, Chip, Cross, FLUID, FONT, FPS, LINE, Pt, SKIN, VO, clamp, io, pop, ramp, rnd, win } from "./wolli-kit";
 
 /* Zwicki erklärt 01: Warum knacken deine Gelenke? All times are voice seconds (v); everything is drawn in video pixels, centred on x = 540. */
@@ -167,7 +167,7 @@ export const Zwicki01: React.FC<{ guides?: boolean }> = ({ guides }) => {
     {[2.25, 6.85, 9.65, 16.45, 19.8, 26.1, 30.0, END - 0.1].map((t) => <S key={t} at={t} src="sfx-whoosh.mp3" vol={0.13} />)}
     {[6.08, 8.96, 14.3, 18.0, 24.64, 25.14, 28.8, 30.55, 30.8, 31.05].map((t) => <S key={t} at={t} src="sfx-pop.mp3" vol={0.32} n={16} />)}<S at={END + 0.1} src="sfx-ding.mp3" vol={0.4} n={16} />
     <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}><Back v={v} /><g transform={`translate(${Math.sin(frame * 2.3) * hit} ${Math.cos(frame * 3.1) * hit})`}><Scenes v={v} /><Zwicki v={v} env={env} /></g></svg>
-    <div style={{ position: "absolute", left: 65, right: 65, top: 300, textAlign: "center", opacity: 1 - ramp(v, END - 0.3, END - 0.1) }}><span style={{ display: "inline-block", background: HOT, color: "#fff", fontWeight: 800, fontSize: 36, padding: "6px 26px", borderRadius: 30 }}>ZWICKI ERKLÄRT</span></div>
+    <div style={{ position: "absolute", left: 65, right: 65, top: 300, textAlign: "center", opacity: 1 - ramp(v, END - 0.3, END - 0.1) }}><span style={{ display: "inline-block", background: HOT, color: "#fff", fontWeight: 800, fontSize: 36, padding: "6px 26px", borderRadius: 30 }}>{TITLE}</span></div>
     <Words v={v} />
     <div style={{ position: "absolute", left: 65, right: 65, top: 296, textAlign: "center", color: NAVY, opacity: e, fontSize: 118, fontWeight: 900, letterSpacing: -5, lineHeight: 1, whiteSpace: "nowrap" }}>Warum<br />zwickt’s?</div>
     <div style={{ position: "absolute", left: 145, width: 790, top: 1140, background: "#fff", border: `7px solid ${LINE}`, borderRadius: 34, padding: "22px 30px", color: NAVY, boxSizing: "border-box", transform: `scale(${pop(v, END + 0.3, 14)})`, fontSize: 34, lineHeight: 1.26, fontWeight: 600 }}><b style={{ fontWeight: 900, color: HOT }}>Gut zu wissen: </b>{NOTE[0]} {NOTE[1]}</div>

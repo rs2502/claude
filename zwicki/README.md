@@ -1,10 +1,15 @@
-# „Warum zwickt's?“ mit Zwicki (Entwurf, Stand 01.01.2027)
+# „Warum zwickt's?“ mit Zwickbert (Entwurf, Stand 01.01.2027)
+
+**Die Figur heißt seit 01.01.2027 „Zwickbert“** (Vorschlag des Nutzers, endgültige Bestätigung steht noch aus; die Videos in `output/` zeigen noch „ZWICKI ERKLÄRT“; im Code „ZWICKBERT ERKLÄRT“, steht einmal in `src/Zwicki.tsx` als `TITLE`). „Zwicki“ ist nur noch der Arbeitsname in Code, Tönen und Ordner und darf nirgends sichtbar oder zu hören sein.
+- Grund: Zwicki ist schon die Hauptfigur von ZwergeZauber.de und das Maskottchen von Kartenzwicker.com. Verworfen: Zwicko (zwei Kinderbücher), Zwicker (Nachname, Marken), Zwixxdi, Zwicksdie, Zwickolin.
+- Eigene Recherche vom 01.01.2027, keine Rechtsberatung: „Zwickbert“ ohne Treffer bei Marken (DE, EU, CH, international), zwickbert.de nicht registriert, kein Instagram-Profil gefunden; nur Spitznamen und ein kleiner YouTube-Kanal @ZWICKBERT. „Warum zwickt's?“: keine Marke, warumzwickts.de nicht registriert, @warumzwickts bei Instagram, TikTok und YouTube nicht gefunden. Der Nutzer will keinen Anwalt beauftragen.
+
 
 Eigenes Instagram-Format, falls die Praxis die Wolli-Reels nicht übernimmt. **Nichts von der Praxis verwenden:** kein Wolli, kein Logo, keine Telefonnummer.
 
 - **Zwicki ist Entwurf A, der Knubbel (koralle)**, vom Nutzer gewählt am 01.01.2027. B und C sind verworfen.
-- Folge 01: `output/zwicki-01_gelenke-knacken.mp4`, Text für die Beschreibung daneben. Code `src/Zwicki01.tsx` (Vorlage für neue Folgen: `PH` Wörter, `BG` Farben je Kapitel, `SPOTS` Standorte, `Scenes` Grafiken).
-- Folge 02: `output/zwicki-02_morgens-groesser.mp4`, Code `src/Zwicki02.tsx`. **Neue Vorlage:** Die gemeinsamen Teile (Wörter, Farben, Zwicki mit Greifarmen, Person im Schlafanzug, Klemmbrett, Sprechblasen, Schluss mit Hinweis) liegen in `src/zwicki-kit.tsx`; eine neue Folge braucht nur `plan` und `scene`.
+- Folge 01: `output/zwickbert-01_gelenke-knacken.mp4`, Text für die Beschreibung daneben. Code `src/Zwicki01.tsx` (Vorlage für neue Folgen: `PH` Wörter, `BG` Farben je Kapitel, `SPOTS` Standorte, `Scenes` Grafiken).
+- Folge 02: `output/zwickbert-02_morgens-groesser.mp4`, Code `src/Zwicki02.tsx`. **Neue Vorlage:** Die gemeinsamen Teile (Wörter, Farben, Zwicki mit Greifarmen, Person im Schlafanzug, Klemmbrett, Sprechblasen, Schluss mit Hinweis) liegen in `src/zwicki-kit.tsx`; eine neue Folge braucht nur `plan` und `scene`.
 - Folgen 03 bis 09 (01.01.2027), Code `src/Zwicki03.tsx` bis `src/Zwicki09.tsx`: 03 Muskelkater, 04 eingeschlafener Fuß, 05 Musikantenknochen, 06 Wadenkrämpfe, 07 Seitenstechen, 08 Schluckauf, 09 Gänsehaut.
 - **Aktuelle Vorlage für neue Folgen: `src/Zwicki07.tsx` mit `src/zwicki-parts.tsx`.** Der Text steht als Skript im Code (eine Zeile je Einblendung, `/` neue Textzeile, `*Wort` groß, `!Wort` groß und rot, `~` helle Schrift) und holt sich die Zeiten aus `zwicki-0N-words.json`. Passt ein Wort nicht zur Aufnahme, bricht das Rendern ab. `T("Wort", n)` gibt die Zeit des n-ten Vorkommens: bei kleinen Wörtern (der, dann, und) die Nummer genau prüfen.
 - Quellenzeile im Bild: `source`, die Szene rückt dann von selbst hoch (`lifted`). Breite Böden mit `<G wide>`. Arme, die auf die andere Seite greifen, laufen hinter dem Körper, nie vor dem Gesicht.
