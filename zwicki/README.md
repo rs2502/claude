@@ -4,7 +4,8 @@ Eigenes Instagram-Format, falls die Praxis die Wolli-Reels nicht übernimmt. **N
 
 - **Zwicki ist Entwurf A, der Knubbel (koralle)**, vom Nutzer gewählt am 01.01.2027. B und C sind verworfen.
 - Folge 01: `output/zwicki-01_gelenke-knacken.mp4`, Text für die Beschreibung daneben. Code `src/Zwicki01.tsx` (Vorlage für neue Folgen: `PH` Wörter, `BG` Farben je Kapitel, `SPOTS` Standorte, `Scenes` Grafiken).
-- Stimme: ElevenLabs „Fips“, voice_id `BVtH2XgLhGXTPkayqX7r`, Modell `eleven_v4`, `[mischievous, playful]` davor, ein Take. Wortzeiten stehen im Ergebnis, Mund mit `wolli-reels/src/mouth.py`.
+- **Stimme „Fips“ abgelehnt (01.01.2027: „spricht durch die Nase“), keine Quietsch- oder Comicstimmen mehr.** Auswahl in `assets/stimmen-auswahl/`: 1 Rufus `6H3bSMYtaOIq4PGDaXum`, 2 Andy `hiRIE2rUsBxDiYaYgOk2`, 3 Kimi `oZ93adalcGPeqhpETMt5`; Entscheidung steht aus.
+- Bisher in Folge 01: ElevenLabs „Fips“, voice_id `BVtH2XgLhGXTPkayqX7r`, Modell `eleven_v4`, `[mischievous, playful]` davor, ein Take. Wortzeiten stehen im Ergebnis, Mund mit `wolli-reels/src/mouth.py`.
 - Zwicki steht auf oder neben der Grafik und verursacht selbst, was erklärt wird. Schluss: Frage an die Zuschauer, dann Hinweis.
 - Schnell rendern: drei Abschnitte mit `--frames=… --muted` parallel, Ton getrennt als wav, mit ffmpeg zusammenfügen.
 - Look: knallige Hintergrundfarbe mit Strahlen, dunkelblaue Schrift, Zwicki ist selbst der Übeltäter.
