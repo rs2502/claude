@@ -34,3 +34,19 @@ Abgleich durch Claude vor dem Einsprechen, wieder überwiegend anhand von Suchau
 | 16 | Sauerstoff widerlegt, Gruppe und Kühlung als Vermutung, Hunde | Provine 1987; Gallup; New York Times |
 
 Einschränkungen: 11 (Adern), 14 (Sturz), 15 (Grip) und 16 (Gruppe, Kühlung) sind Vermutungen und im Video so benannt. 12: MedlinePlus rät schon nach einer Woche zum Arzt, Mayo nach einigen Wochen. 13: Wie viel Trinken richtig ist, hängt bei Herz- und Nierenkranken vom Arzt ab, steht in der Beschreibung.
+
+# Folgen 17 bis 23 (01.01.2027)
+
+Abgleich durch Claude vor dem Einsprechen, wieder überwiegend anhand von Suchauszügen, ohne Fachperson. Ergebnis: Keine gesprochene Aussage widerspricht den gefundenen Quellen.
+
+| Folge | Abgeglichen | Quelle |
+|---|---|---|
+| 17 | Kalte, trockene Luft reizt Nerven, Drüsen machen Wasser, Atem wird zu Tröpfchen, Schal, hört im Warmen auf; klar und einseitig (Sturz auf den Kopf): Arzt | Silvers 1991 über fysiobasen; Northwestern Medicine über rivenews; nosecaretips |
+| 18 | Welle alle 90 bis 120 Minuten, leer ist lauter, Darm knurrt mit, Dudelsack; Schmerz, Fieber, Blut im Stuhl | MSD Manual, Uniklinik Erlangen und gesundheitsinformation.de über gesundheitscenter.net; medlexi |
+| 19 | Kleinhirn sagt eigene Berührung voraus, Roboter mit bis zu 200 Millisekunden Verzögerung kitzelt mehr | Blakemore, Wolpert, Frith 1998 und 2000; PMC6860990 |
+| 20 | Augen gegen Gleichgewichtssinn, Fahrer selten betroffen, nach vorn schauen, frische Luft, nicht lesen | NDR 10.07.2024; spo-saar; Deximed |
+| 21 | Adern werden weit, nicht steuerbar, Dagegenkämpfen verstärkt, Erröten wirkt nach einem Patzer sympathischer | SWR; Dijk 2009 (über Zusammenfassung) |
+| 22 | Nur Weibchen, Speichel, Histamin, kühlen, nicht kratzen; größer oder Eiter: Arzt; Atemnot, Gesicht: 112 | ECARF/Charité; hautfrage.com |
+| 23 | Druck, Trommelfell wölbt sich, Ohrtrompete, Landung, schlucken, gähnen, kauen, Schnupfen | ADAC; fliegen.org |
+
+Einschränkungen: 19: Der Roboter kitzelt mit Verzögerung mehr, nicht zwingend so stark wie ein anderer Mensch. 20: Der Widerspruch der Sinne ist die gängigste Erklärung, nicht die einzige. 21: Eine Studie, kein Gesetz; im Video so benannt. 22: Breitet sich die Rötung schon am ersten Tag schnell aus, nicht zwei Tage warten.

@@ -16,6 +16,13 @@ import { Zwicki13 } from "./Zwicki13";
 import { Zwicki14 } from "./Zwicki14";
 import { Zwicki15 } from "./Zwicki15";
 import { Zwicki16 } from "./Zwicki16";
+import { Zwicki17 } from "./Zwicki17";
+import { Zwicki18 } from "./Zwicki18";
+import { Zwicki19 } from "./Zwicki19";
+import { Zwicki20 } from "./Zwicki20";
+import { Zwicki21 } from "./Zwicki21";
+import { Zwicki22 } from "./Zwicki22";
+import { Zwicki23 } from "./Zwicki23";
 import { ZwickbertProfil } from "./ZwickbertProfil";
 registerRoot(() => <>
   <Composition id="ZwickbertProfil" component={ZwickbertProfil} durationInFrames={1} fps={30} width={1080} height={1080} />
@@ -23,5 +30,5 @@ registerRoot(() => <>
   <Composition id="ZwickiOpening" component={ZwickiOpening} durationInFrames={ZWICKI_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ guides: false }} />
   <Composition id="Zwicki01" component={Zwicki01} durationInFrames={ZWICKI01_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ guides: false }} />
   <Composition id="Zwicki02" component={Zwicki02} durationInFrames={ZWICKI02_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ guides: false }} />
-  {[Zwicki03, Zwicki04, Zwicki05, Zwicki06, Zwicki07, Zwicki08, Zwicki09, Zwicki10, Zwicki11, Zwicki12, Zwicki13, Zwicki14, Zwicki15, Zwicki16].map((C, i) => <Composition key={i} id={`Zwicki${String(i + 3).padStart(2, "0")}`} component={C} durationInFrames={Number(C.displayName)} fps={30} width={1080} height={1920} defaultProps={{ guides: false }} />)}
+  {[Zwicki03, Zwicki04, Zwicki05, Zwicki06, Zwicki07, Zwicki08, Zwicki09, Zwicki10, Zwicki11, Zwicki12, Zwicki13, Zwicki14, Zwicki15, Zwicki16, Zwicki17, Zwicki18, Zwicki19, Zwicki20, Zwicki21, Zwicki22, Zwicki23].map((C, i) => <Composition key={i} id={`Zwicki${String(i + 3).padStart(2, "0")}`} component={C} durationInFrames={Number(C.displayName)} fps={30} width={1080} height={1920} defaultProps={{ guides: false }} />)}
 </>);

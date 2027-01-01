@@ -17,6 +17,13 @@ Mo, 08.02.2027  Folge 15  Warum werden deine Finger im Wasser schrumpelig?  (Zum
 Mi, 10.02.2027  Folge 12  Warum zuckt dein Augenlid?  (Kennt jeder.)
 Fr, 12.02.2027  Folge 14  Warum zuckst du beim Einschlafen?  (Gut zum Weiterschicken.)
 Mo, 15.02.2027  Folge 11  Warum sticht Eis im Kopf?  (Geht auch später, wenn es warm wird.)
+Mi, 17.02.2027  Folge 17  Warum läuft deine Nase, sobald es kalt ist?  (Solange es noch kalt ist.)
+Fr, 19.02.2027  Folge 18  Warum knurrt dein Magen?  (Kennt jeder.)
+Mo, 22.02.2027  Folge 19  Warum kannst du dich nicht selbst kitzeln?  (Zum sofort Ausprobieren.)
+Mi, 24.02.2027  Folge 21  Warum wirst du rot, wenn dir etwas peinlich ist?  (Mit guter Nachricht, gut zum Weiterschicken.)
+Fr, 26.02.2027  Folge 20  Warum wird dir beim Lesen im Auto schlecht?  (Für alle, die viel mitfahren.)
+Mo, 01.03.2027  Folge 23  Warum drückt es im Flugzeug auf den Ohren?  (Vor der Reisezeit.)
+Mi, 03.03.2027  Folge 22  Warum juckt ein Mückenstich so?  (Geht auch später, wenn die Mücken da sind.)
 
 Je Folge: Video und Beschreibung aus ../output/ nehmen (zwickbert-NN_...), Titelbild aus titelbilder/ wählen.
 Danach die ersten Kommentare beantworten. Häufig genannte Stellen werden die nächsten Folgen.
