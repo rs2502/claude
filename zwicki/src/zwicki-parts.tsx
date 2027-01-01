@@ -22,7 +22,7 @@ const phrases = (raw: Raw, script: string, end: number): Ph[] => {
   if (i !== raw.length) throw new Error(`${raw.length - i} spoken words without text`);
   return out.map((p, k) => ({ ...p, to: out[k + 1]?.from ?? end }));
 };
-export const plan = (n: number, raw: Raw, mouth: number[], end: number, script: string, bg: Chapter[], more: Partial<ZPlan> = {}): ZPlan => ({ vo: `zwicki-${String(n).padStart(2, "0")}-vo.mp3`, mouth, end, seconds: Math.round((end + 5.95) * FPS) / FPS, phrases: phrases(raw, script, end), bg, pops: [], hits: [], ...more, whoosh: [...bg.slice(1).map((b) => b[0]), end - 0.1] });
+export const plan = (n: number, raw: Raw, mouth: number[], end: number, script: string, bg: Chapter[], more: Partial<ZPlan> = {}): ZPlan => ({ vo: `zwicki-${String(n).padStart(2, "0")}-vo.mp3`, mouth, end, seconds: Math.round((end + 2.45) * FPS) / FPS, phrases: phrases(raw, script, end), bg, pops: [], hits: [], ...more, whoosh: [...bg.slice(1).map((b) => b[0]), end - 0.1] });
 const WIDE: [number, number] = [80, 935];
 /* puts every chapter into the free width, see ZPlan.fit; feet stay on the floor */
 export const fitted = (p: ZPlan, scene: (v: number, env: number) => React.ReactNode) => {
@@ -43,7 +43,7 @@ type Span<T> = [number, number, T];
 const pick = <T,>(l: Span<T>[], v: number, d: T) => l.find(([a, b]) => v >= a && v < b)?.[2] ?? d;
 /* Zwicki for a whole episode: places, moods and looks as lists; the last two places (question and end card) are added here */
 export const Hero: React.FC<{ v: number; env: number; end: number; ask: number; spots: Spot[]; hands?: (p: { x: number; y: number; s: number }) => { left?: Reach; right?: Reach }; moods?: Span<"grin" | "sly" | "oops">[]; looks?: Span<Pt>[]; rot?: number; dy?: number; dx?: number; pinch?: number; kick?: number; children?: React.ReactNode }> = ({ v, env, end, ask, spots, hands, moods = [], looks = [], rot = 0, dy = 0, dx = 0, pinch = 0.3, kick = 0, children }) => {
-  const w = where([...spots, [ask, 540, 1150, 1.15], [end - 0.1, 540, 828, 1.22]], v), p = { x: w.x + dx, y: w.y + dy, s: w.s }, h = hands?.(p) ?? {};
+  const w = where([...spots, [ask, 540, 968, 0.74], [end - 0.1, 540, 828, 1.22]], v), p = { x: w.x + dx, y: w.y + dy, s: w.s }, h = hands?.(p) ?? {};
   return <Actor v={v} env={env} {...p} rot={rot + Math.sin(v * 3) * 2} left={h.left} right={[...(h.right ?? []), [[p.x + 190, p.y - 150 + Math.sin(v * 13) * 16], ramp(v, end + 0.5, end + 0.8)]]} mood={pick(moods, v, "grin")} look={pick(looks, v, [0, 0.1])} blink={v > 2.6 && (v % 2.35) < 0.11} pinch={pinch} kick={kick + w.move * Math.sin(v * 24)}>{children}</Actor>;
 };
 export const Close: React.FC<{ v: number; ask: number; end: number; items: [string, string, string] }> = ({ v, ask, end, items }) => show(v, ask, end + 0.1) ? <Asks v={v} end={end} items={items.map((t, i) => [t, ask + 0.4 + i * 0.28])} /> : null;
