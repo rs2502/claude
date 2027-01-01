@@ -7,7 +7,14 @@ import { At, BONE, Bubble, Chip, Cross, FLUID, FONT, FPS, LINE, Pt, SKIN, VO, cl
 
 /* Zwicki erklärt 01: Warum knacken deine Gelenke? All times are voice seconds (v); everything is drawn in video pixels, centred on x = 540. */
 const NAVY = "#14213D", HOT = "#E2412F", GREEN = "#2FB574", inQ = Easing.in(Easing.quad);
-const END = 32.5, SECONDS = 38.4;
+const END = 32.5; // in scene time
+/* The scenes were timed on the first voice. Every word start of the current voice (NEW) is pinned to its scene time (OLD); a new voice only needs NEW and the mouth file. */
+const OLD = [0.16, 0.64, 1.12, 1.4, 2.48, 2.8, 3.52, 3.72, 4.08, 4.56, 4.76, 6.08, 7.04, 7.4, 7.84, 8.56, 8.72, 8.96, 9.84, 9.96, 10.24, 10.64, 10.8, 11.92, 12.08, 12.24, 12.44, 13.04, 13.56, 14.16, 14.4, 15.36, 15.6, 15.76, 16.56, 17.04, 17.24, 17.44, 17.92, 18.32, 18.56, 18.96, 19.92, 20.16, 20.48, 20.72, 21.2, 21.56, 21.733, 21.96, 22.16, 22.48, 22.72, 23.547, 24.4, 24.64, 25.04, 25.16, 25.44, 26.234, 26.401, 26.641, 27.041, 27.361, 27.521, 27.681, 28.081, 28.641, 28.881, 29.041, 29.201, 30.081, 30.321, 30.521, 30.881, 31.201, 31.521, 31.921, 32.5];
+const NEW = [0.16, 0.64, 1.04, 1.387, 2.32, 2.68, 3.28, 3.48, 3.8, 4.24, 4.48, 5.28, 6.16, 6.52, 6.88, 7.68, 7.96, 8.16, 8.88, 9.0, 9.24, 9.6, 9.8, 10.8, 10.96, 11.12, 11.32, 12.0, 12.44, 13.12, 13.4, 14.32, 14.48, 14.72, 15.52, 15.84, 15.96, 16.16, 16.32, 16.92, 17.16, 17.52, 18.36, 18.56, 19.0, 19.2, 19.68, 20.04, 20.213, 20.4, 20.68, 21.08, 21.28, 22.0, 23.04, 23.2, 23.52, 23.68, 23.96, 24.632, 24.8, 24.96, 25.48, 25.68, 25.92, 26.08, 26.48, 27.0, 27.2, 27.36, 27.56, 28.4, 28.64, 28.84, 29.2, 29.36, 29.88, 30.24, 30.95];
+const last = (a: number[]) => a[a.length - 1];
+const toScene = (t: number) => (t < NEW[0] ? t + OLD[0] - NEW[0] : t > last(NEW) ? t + last(OLD) - last(NEW) : interpolate(t, NEW, OLD));
+const toVoice = (v: number) => (v < OLD[0] ? v + NEW[0] - OLD[0] : v > last(OLD) ? v + last(NEW) - last(OLD) : interpolate(v, OLD, NEW));
+const SECONDS = 36.9;
 export const ZWICKI01_FRAMES = Math.round(SECONDS * FPS);
 const JX = 540, JY = 1236, JS = 1.05; // the joint; Zwicki stands on it
 const gapAt = (v: number) => (v < 7 ? 4 : v > 26 ? 30 : interpolate(v, [12.35, 14.3, 15.74, 15.84], [30, 74, 80, 98], { ...clamp, easing: io }));
@@ -149,9 +156,9 @@ const Scenes: React.FC<{ v: number }> = ({ v }) => {
   </>;
 };
 
-const S: React.FC<{ at: number; src: string; vol: number; n?: number }> = ({ at, src, vol, n = 20 }) => <Sequence from={Math.max(0, Math.round((at + VO) * FPS))} durationInFrames={n}><Audio src={staticFile(src)} volume={vol} /></Sequence>;
+const S: React.FC<{ at: number; src: string; vol: number; n?: number }> = ({ at, src, vol, n = 20 }) => <Sequence from={Math.max(0, Math.round((toVoice(at) + VO) * FPS))} durationInFrames={n}><Audio src={staticFile(src)} volume={vol} /></Sequence>;
 export const Zwicki01: React.FC<{ guides?: boolean }> = ({ guides }) => {
-  const frame = useCurrentFrame(), v = frame / FPS - VO, env = (mouth as number[])[frame - Math.round(VO * FPS)] ?? 0, e = ramp(v, END, END + 0.35);
+  const frame = useCurrentFrame(), v = toScene(frame / FPS - VO), env = (mouth as number[])[frame - Math.round(VO * FPS)] ?? 0, e = ramp(v, END, END + 0.35);
   const hit = ([[6.08, 0.3, 10], [15.76, 0.4, 20]] as Pt3[]).reduce((a, [t, d, s]) => a + (v >= t && v < t + d ? (1 - (v - t) / d) * s : 0), 0);
   return <AbsoluteFill style={{ background: "#FFC933", fontFamily: FONT, overflow: "hidden" }}>
     <Audio loop src={staticFile("full-music.mp3")} volume={(f) => 0.15 * interpolate(f, [(SECONDS - 1.2) * FPS, SECONDS * FPS], [1, 0], clamp)} />
