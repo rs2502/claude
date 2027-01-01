@@ -21,18 +21,32 @@ const Pille: React.FC<{ x: number; y: number; rot?: number }> = ({ x, y, rot = 0
   </div>
 );
 
-export const StartWort: React.FC = () => (
+/* Riesenwort: volle Farbe, Anatomie rechts wie in den anderen Startbildern */
+const Riese: React.FC<{ text: string; y: number; farbe: string; hoch?: number; breite?: number }> = ({ text, y, farbe, hoch = 1.5, breite = 853 }) => (
+  <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, filter: "drop-shadow(0 8px 26px rgba(0,8,24,.85))" }}>
+    <text transform={`translate(65 ${y}) scale(1 ${hoch})`} textLength={breite} lengthAdjust="spacingAndGlyphs" fill={farbe} style={{ fontFamily: AN, fontSize: 314 * breite / 853 * 6 / text.length }}>{text}</text>
+  </svg>
+);
+export const StartWortA: React.FC = () => (
+  <AbsoluteFill><Bg /><Ana n="12" style={{ transform: "translate(110px,0)" }} />
+    <Riese text="RÜCKEN" y={705} farbe="#fff" hoch={1.25} /><Riese text="SCHMERZEN?" y={868} farbe={RED} hoch={1.0} breite={700} />
+    <Figur x={285} y={1032} t={4.3} /><Pille x={65} y={1288} />
+  </AbsoluteFill>
+);
+export const StartWortB: React.FC = () => (
   <AbsoluteFill><Bg />
-    <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
-      <defs><clipPath id="w"><text transform="translate(65 790) scale(1 1.5)" textLength={853} lengthAdjust="spacingAndGlyphs" style={{ fontFamily: AN, fontSize: 314 }}>RÜCKEN</text></clipPath></defs>
-      <g clipPath="url(#w)">
-        <rect width={1080} height={1920} fill="#123a66" />
-        <image href={staticFile("anat12.png")} width={1080} height={1920} transform="translate(560 690) rotate(-80) scale(2.1) translate(-690 -1010)" />
-      </g>
-      <text transform="translate(65 790) scale(1 1.5)" textLength={853} lengthAdjust="spacingAndGlyphs" fill="none" stroke="#fff" strokeWidth={5} style={{ fontFamily: AN, fontSize: 314 }}>RÜCKEN</text>
+    <Riese text="RÜCKEN" y={790} farbe={RED} /><Ana n="12" style={{ transform: "translate(235px,0)", filter: "drop-shadow(-14px 6px 22px rgba(0,8,24,.8))" }} />
+    <div style={{ position: "absolute", left: 65, top: 820, fontFamily: MO, fontWeight: 900, fontSize: 74, letterSpacing: -2, color: "#fff", textShadow: SH }}>TUT WEH?</div>
+    <Figur x={300} y={1080} t={4.3} /><Pille x={440} y={1262} rot={-3} />
+  </AbsoluteFill>
+);
+export const StartWortC: React.FC = () => (
+  <AbsoluteFill><Bg /><Ana n="12" style={{ transform: "translate(200px,0)" }} />
+    <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, filter: "drop-shadow(0 8px 26px rgba(0,8,24,.85))" }}>
+      <text transform="translate(378 1435) rotate(-90)" textLength={1160} lengthAdjust="spacingAndGlyphs" fill="#fff" style={{ fontFamily: AN, fontSize: 280 }}>RÜCKEN</text>
     </svg>
-    <div style={{ position: "absolute", left: 65, width: 853, top: 815, textAlign: "center", fontFamily: AN, fontSize: 170, lineHeight: 1.1, color: RED, whiteSpace: "nowrap" }}>SCHMERZEN?</div>
-    <Figur x={285} y={1170} t={4.3} /><Pille x={572} y={1265} rot={-3} />
+    <div style={{ position: "absolute", left: 410, top: 283, fontFamily: AN, fontSize: 104, lineHeight: 1.12, color: RED, textShadow: SH }}>SCHMERZEN?</div>
+    <Figur x={605} y={960} t={5.0} /><Pille x={430} y={1262} rot={-3} />
   </AbsoluteFill>
 );
 
