@@ -57,3 +57,5 @@ Der Hinweis macht falsche Aussagen nicht wett: Jede Folge vor dem Veröffentlich
 ## Lebendiger Stil (ab Folge 11, 01.01.2027)
 
 Erst erlebt ein Mensch etwas im Alltag, dann geht die Kamera in den Körper, und dort macht Zwickbert in jedem Bild mit. Vorlage: `src/Zwicki11scene.tsx`. Vor dem Versand die fertigen Übergänge Bild für Bild ansehen: Figur nie doppelt, keine Reste vom vorigen Bild, nichts über dem Text. Nach dem Notruf bleibt Zwickbert ruhig (`mood="calm"`), bevor er wieder fröhlich wird. Das Suchwort gehört in Bild, Ton und Beschreibung (englisch „brain freeze“; deutsch „Hirnfrost“, in Folge 11 nur im Bild und in der Beschreibung). Titelbilder: `Cover11` und `Cover11en`.
+
+Notruf im Video nur, wenn das Thema selbst ein Notfall sein kann; bei harmlosen Themen reicht der Hinweis am Schluss, der Notruf steht dann nur in der Beschreibung. Neuer Schluss (`Outro` in `src/Zwicki11scene.tsx`, zuerst in der englischen Folge 11): nach der Frage zwickt die Figur das Herz (wird rot, kleine Herzen) und landet auf dem Folgen-Knopf („Follow“ wird „Following ✓“); gesprochen „Pinch the like button, and follow for more!“.
