@@ -50,3 +50,9 @@ Abgleich durch Claude vor dem Einsprechen, wieder überwiegend anhand von Suchau
 | 23 | Druck, Trommelfell wölbt sich, Ohrtrompete, Landung, schlucken, gähnen, kauen, Schnupfen | ADAC; fliegen.org |
 
 Einschränkungen: 19: Der Roboter kitzelt mit Verzögerung mehr, nicht zwingend so stark wie ein anderer Mensch. 20: Der Widerspruch der Sinne ist die gängigste Erklärung, nicht die einzige. 21: Eine Studie, kein Gesetz; im Video so benannt. 22: Breitet sich die Rötung schon am ersten Tag schnell aus, nicht zwei Tage warten.
+
+## Englische Probe, Folge 11 (01.01.2027)
+| Aussage | Quellen |
+|---|---|
+| Brain freeze: cold roof of the mouth, vessels narrow then widen (leading theory, in the video "most likely"), trigeminal nerve also serves the forehead, referred pain; tongue or warm drink, eat slowly; usually over fast | Johns Hopkins Medicine (How to Ease Brain Freeze), Harvard Health Publishing, Encyclopaedia Britannica; als Suchauszüge gelesen |
+| Sudden worst headache: emergency | aus der deutschen Folge 11 übernommen, nicht neu abgeglichen |

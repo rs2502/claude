@@ -57,9 +57,13 @@ export const Clipboard: React.FC<{ v: number; at: number }> = ({ v, at }) => <><
 export const Asks: React.FC<{ v: number; end: number; items: [string, number][] }> = ({ v, end, items }) => <>{items.map(([t, at], i) => { const x = [250, 540, 830][i], y = [836, 772, 836][i]; return <At key={t} x={x} y={y + Math.sin(v * 4 + x) * 5} rot={[-7, 0, 7][i]} s={pop(v, at, 10) * (1 - ramp(v, end - 0.25, end, inQ))}><path d="M-16 44 L0 84 L30 44" fill="#fff" stroke={LINE} strokeWidth={8} strokeLinejoin="round" /><rect x={-132} y={-50} width={264} height={100} rx={50} fill="#fff" stroke={LINE} strokeWidth={8} /><path d="M-10 42 H24" stroke="#fff" strokeWidth={14} /><text textAnchor="middle" y={17} fontFamily={FONT} fontWeight={800} fontSize={48} fill={NAVY}>{t}</text></At>; })}</>;
 
 const S: React.FC<{ at: number; src: string; vol: number; n?: number }> = ({ at, src, vol, n = 20 }) => <Sequence from={Math.max(0, Math.round((at + VO) * FPS))} durationInFrames={n}><Audio src={staticFile(src)} volume={vol} /></Sequence>;
-export type ZPlan = { vo: string; mouth: number[]; end: number; seconds: number; phrases: Ph[]; bg: Chapter[]; pops: number[]; whoosh: number[]; hits: [at: number, dur: number, shake: number][]; source?: { from: number; to: number; text: string; dark?: boolean; y?: number }[] };
+/* wording outside the script; German unless a plan brings its own */
+export type Lang = { title: string; close: [string, string]; know: string; note: string };
+const DE: Lang = { title: TITLE, close: ["Warum", "zwickt’s?"], know: "Gut zu wissen: ", note: `${NOTE[0]} ${NOTE[1]}` };
+export const EN: Lang = { title: "WHY DOES IT HURT?", close: ["Why does", "it hurt?"], know: "Good to know: ", note: "General information only, not a substitute for a medical examination or treatment. If symptoms are severe, new or persistent, please see a doctor." };
+export type ZPlan = { lang?: Lang; vo: string; mouth: number[]; end: number; seconds: number; phrases: Ph[]; bg: Chapter[]; pops: number[]; whoosh: number[]; hits: [at: number, dur: number, shake: number][]; source?: { from: number; to: number; text: string; dark?: boolean; y?: number }[] };
 export const ZwickiReel: React.FC<{ plan: ZPlan; guides?: boolean; scene: (v: number, env: number) => React.ReactNode }> = ({ plan, guides, scene }) => {
-  const frame = useCurrentFrame(), v = frame / FPS - VO, env = plan.mouth[frame - Math.round(VO * FPS)] ?? 0, E = plan.end, e = ramp(v, E, E + 0.35);
+  const frame = useCurrentFrame(), v = frame / FPS - VO, env = plan.mouth[frame - Math.round(VO * FPS)] ?? 0, E = plan.end, e = ramp(v, E, E + 0.35), L = plan.lang ?? DE;
   const hit = plan.hits.reduce((a, [t, d, s]) => a + (v >= t && v < t + d ? (1 - (v - t) / d) * s : 0), 0);
   return <AbsoluteFill style={{ background: plan.bg[0][1], fontFamily: FONT, overflow: "hidden" }}>
     <Audio loop src={staticFile("full-music.mp3")} volume={(f) => 0.15 * interpolate(f, [(plan.seconds - 1.2) * FPS, plan.seconds * FPS], [1, 0], clamp)} />
@@ -67,10 +71,10 @@ export const ZwickiReel: React.FC<{ plan: ZPlan; guides?: boolean; scene: (v: nu
     {plan.whoosh.map((t) => <S key={t} at={t} src="sfx-whoosh.mp3" vol={0.13} />)}{plan.pops.map((t) => <S key={t} at={t} src="sfx-pop.mp3" vol={0.32} n={16} />)}<S at={E + 0.1} src="sfx-ding.mp3" vol={0.4} n={16} />
     <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}><Back bg={plan.bg} v={v} /><g transform={`translate(${Math.sin(frame * 2.3) * hit} ${Math.cos(frame * 3.1) * hit})`}>{scene(v, env)}</g>
       {plan.source?.map((q) => <text key={q.text} x={540} y={q.y ?? 1400} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={30} fill={q.dark ? "#fff" : NAVY} opacity={ramp(v, q.from, q.from + 0.2) * (1 - ramp(v, q.to - 0.2, q.to))}>{q.text}</text>)}</svg>
-    <div style={{ position: "absolute", left: 65, right: 65, top: 300, textAlign: "center", opacity: 1 - ramp(v, E - 0.3, E - 0.1) }}><span style={{ display: "inline-block", background: HOT, color: "#fff", fontWeight: 800, fontSize: 36, padding: "6px 26px", borderRadius: 30 }}>{TITLE}</span></div>
+    <div style={{ position: "absolute", left: 65, right: 65, top: 300, textAlign: "center", opacity: 1 - ramp(v, E - 0.3, E - 0.1) }}><span style={{ display: "inline-block", background: HOT, color: "#fff", fontWeight: 800, fontSize: 36, padding: "6px 26px", borderRadius: 30 }}>{L.title}</span></div>
     <Words ph={plan.phrases} v={v} />
-    <div style={{ position: "absolute", left: 65, right: 65, top: 296, textAlign: "center", color: NAVY, opacity: e, fontSize: 118, fontWeight: 900, letterSpacing: -5, lineHeight: 1, whiteSpace: "nowrap" }}>Warum<br />zwickt’s?</div>
-    <div style={{ position: "absolute", left: 145, width: 790, top: 1140, background: "#fff", border: `7px solid ${LINE}`, borderRadius: 34, padding: "22px 30px", color: NAVY, boxSizing: "border-box", transform: `scale(${pop(v, E + 0.3, 14)})`, fontSize: 34, lineHeight: 1.26, fontWeight: 600 }}><b style={{ fontWeight: 900, color: HOT }}>Gut zu wissen: </b>{NOTE[0]} {NOTE[1]}</div>
+    <div style={{ position: "absolute", left: 65, right: 65, top: 296, textAlign: "center", color: NAVY, opacity: e, fontSize: 118, fontWeight: 900, letterSpacing: -5, lineHeight: 1, whiteSpace: "nowrap" }}>{L.close[0]}<br />{L.close[1]}</div>
+    <div style={{ position: "absolute", left: 145, width: 790, top: 1140, background: "#fff", border: `7px solid ${LINE}`, borderRadius: 34, padding: "22px 30px", color: NAVY, boxSizing: "border-box", transform: `scale(${pop(v, E + 0.3, 14)})`, fontSize: 34, lineHeight: 1.26, fontWeight: 600 }}><b style={{ fontWeight: 900, color: HOT }}>{L.know}</b>{L.note}</div>
     {guides && <><div style={{ position: "absolute", left: 65, right: 65, top: 269, bottom: 480, outline: "3px dashed blue" }} /><div style={{ position: "absolute", left: 940, right: 0, top: 900, bottom: 200, outline: "3px dashed red" }} /></>}
   </AbsoluteFill>;
 };

@@ -24,6 +24,9 @@ Eigenes Instagram-Format, falls die Praxis die Wolli-Reels nicht übernimmt. **N
 - Von den Wolli-Reels gelten weiter: eigenes Startbild je Folge, offene Augen im ersten Bild, mittige Aufteilung, Platz für Knöpfe und Beschreibung, Du-Form, keine Heilversprechen oder Diagnosen.
 - Code: `src/Zwicki.tsx`, `src/zwicki-entry.tsx`; braucht `wolli-kit.tsx`, `frage-mouth.json` und die Töne aus `wolli-reels/`. Rendern mit `--timeout=600000`.
 
+## Englische Probe (01.01.2027)
+Folge 11 auf Englisch: `englisch/`, Code `src/Zwicki11en.tsx`, gleiche Stimme (Rumble Rufus, `eleven_v4`, 591 Credits). Die festen Texte (Kopfzeile, Schlusstitel, Hinweis) kommen aus `lang: EN` in `src/zwicki-kit.tsx`; ohne Angabe bleibt alles deutsch. „WHY DOES IT HURT?“ ist nur ein Arbeitstitel, der Name ist weder vom Nutzer gewählt noch geprüft. Statt 112 steht „SOS“ auf dem Telefon, weil die Nummer je Land anders ist. Ein englisches Konto soll getrennt vom deutschen laufen.
+
 ## Hinweis, Pflicht am Ende jeder Folge (mindestens 5 Sekunden lesbar)
 > Gut zu wissen: Allgemeine Information, kein Ersatz für eine Untersuchung oder Behandlung. Starke, neue oder anhaltende Beschwerden bitte ärztlich abklären lassen.
 
