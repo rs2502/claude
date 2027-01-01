@@ -33,7 +33,11 @@ const P = {
 } satisfies Record<string, Pose>;
 export type Foot = { dy: number; rot: number };
 export type Reach = { side: 1 | -1; x: number; y: number; k: number }; // hand target in video pixels, k = 0..1 blend
+/* Meta safe zone for Instagram and Facebook Reels (1080x1920): top 14 %, bottom 35 %, sides 6 %; right 162 px for the buttons */
+export const SAFE = { top: 269, bottom: 672, left: 65, right: 162 };
 export type Plan = {
+  compact?: boolean; // scene scaled and lifted so that everything, Wolli's feet included, stays inside SAFE
+  textDrop?: number; // extra space between the label and the words
   stage?: (v: number) => { x: number; y: number; feet?: [Foot, Foot] }; // where Wolli stands; default: centre, below the graphic
   reach?: (v: number) => Reach[];
   seconds: number; logoAt: number; vo: string; mouth: number[];
@@ -170,14 +174,15 @@ export const Chip: React.FC<{ x: number; y: number; s: number; text: string; bg:
 );
 /* ================= words: everything spoken, word by word ================= */
 type W = [text: string, at: number, kind?: "b" | "r"]; // b = big white, r = big red
-export type Phrase = { from: number; to: number; lines: { size: number; words: W[] }[] };
+export type Phrase = { from: number; to: number; gap?: number; // gap = extra space between the lines
+  lines: { size: number; words: W[] }[] };
 const S = 50;
 const Words: React.FC<{ plan: Plan; v: number }> = ({ plan, v }) => {
   const ph = plan.phrases.find((p) => v >= p.from && v < p.to);
   if (!ph) return null;
   const out = ramp(v, ph.to - 0.1, ph.to, Easing.in(Easing.quad));
-  return <div style={{ position: "absolute", left: 65, width: 853, top: 352, textAlign: "center", opacity: 1 - out, transform: `translateY(${-out * 24}px)`, fontFamily: FONT }}>
-    {ph.lines.map((l, i) => <div key={i} style={{ whiteSpace: "nowrap", height: l.size * 1.06, lineHeight: `${l.size * 1.06}px` }}>
+  return <div style={{ position: "absolute", left: 65, width: 853, top: 352 + (plan.textDrop ?? 0), textAlign: "center", opacity: 1 - out, transform: `translateY(${-out * 24}px)`, fontFamily: FONT }}>
+    {ph.lines.map((l, i) => <div key={i} style={{ whiteSpace: "nowrap", marginTop: i ? ph.gap ?? 0 : 0, height: l.size * 1.06, lineHeight: `${l.size * 1.06}px` }}>
       {l.words.map(([text, at, kind], j) => {
         const k = at < 0 ? 1 : ramp(v, at - 0.05, at + 0.13), s = at < 0 || !kind ? 1 : 0.7 + 0.3 * pop(v, at - 0.05, 10);
         return <span key={j} style={{ display: "inline-block", marginLeft: j ? "0.24em" : 0, fontSize: kind ? l.size : S, fontWeight: kind ? 900 : 600, letterSpacing: kind ? -l.size * 0.035 : 0, color: kind === "r" ? RED : "#fff",
@@ -217,16 +222,16 @@ export const Reel: React.FC<{ plan: Plan; guides?: boolean; behind?: (v: number)
       {(plan.cracks ?? []).map(([s, vol]) => <Sfx key={s} at={s} src="sfx-crack.wav" volume={vol} frames={11} />)}
       <Sfx at={LOGO_AT} src="sfx-ding.mp3" volume={0.5} frames={16} />
       <AbsoluteFill style={{ transform: `translate(${Math.sin(frame * 2.3) * shake}px, ${Math.cos(frame * 3.1) * shake}px) scale(${zoom})`, transformOrigin: `${CX}px ${HERO_Y}px` }}>
-        <Img src={staticFile("bg-v2.jpg")} style={{ position: "absolute", width: 1220, height: 2169, left: -10 + 48 * ramp(v, LOGO_AT - 0.3, LOGO_AT + 0.2, io), top: -185 }} />
-        <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>{behind?.(v)}<g transform={`translate(${CX} ${HERO_Y})`}>{hero(v)}</g><Wolli plan={plan} v={v} frame={frame} gear={gear?.(v)} />{front?.(v)}</svg>
+        <Img src={staticFile("bg-v2.jpg")} style={{ position: "absolute", ...(plan.compact ? { width: 1427, height: 2538, top: -608 } : { width: 1220, height: 2169, top: -185 }), left: (plan.compact ? -95 : -10) + 48 * ramp(v, LOGO_AT - 0.3, LOGO_AT + 0.2, io) }} />
+        <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}><g transform={plan.compact ? `translate(${CX * 0.2} 122) scale(0.8)` : undefined}>{behind?.(v)}<g transform={`translate(${CX} ${HERO_Y})`}>{hero(v)}</g><Wolli plan={plan} v={v} frame={frame} gear={gear?.(v)} />{front?.(v)}</g></svg>
       </AbsoluteFill>
       <div style={{ position: "absolute", left: 65, width: 853, top: 282, display: "flex", justifyContent: "center", opacity: 1 - ramp(v, LOGO_AT - 0.3, LOGO_AT - 0.1) }}>
         <div style={{ background: RED, color: "#fff", fontFamily: FONT, fontWeight: 800, fontSize: 34, padding: "6px 24px", borderRadius: 30 }}>WOLLI ERKLÄRT</div>
       </div>
       <Words plan={plan} v={v} />
-      {plan.source?.map((q) => v > q.from && v < q.to && <div key={q.text} style={{ position: "absolute", left: 65, width: 853, top: 1412, textAlign: "center", fontFamily: FONT, fontWeight: 600, fontSize: 24, lineHeight: 1, color: "rgba(255,255,255,.75)" }}>{q.text}</div>)}
+      {plan.source?.map((q) => v > q.from && v < q.to && <div key={q.text} style={{ position: "absolute", left: 65, width: 853, top: plan.compact ? 1201 : 1412, textAlign: "center", fontFamily: FONT, fontWeight: 600, fontSize: 24, lineHeight: 1, color: plan.compact ? "#fff" : "rgba(255,255,255,.75)" }}>{q.text}</div>)}
       <EndCard v={v} LOGO_AT={LOGO_AT} />
-      {guides && <div style={{ position: "absolute", left: 65, top: 269, width: 853, height: 1171, outline: "3px dashed yellow" }} />}
+      {guides && <div style={{ position: "absolute", left: SAFE.left, top: SAFE.top, width: 1080 - SAFE.left - SAFE.right, height: 1920 - SAFE.top - SAFE.bottom, outline: "3px dashed yellow" }} />}
     </AbsoluteFill>
   );
 };

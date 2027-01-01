@@ -1,7 +1,7 @@
 import React from "react";
 import { Easing } from "remotion";
 import mouth from "./frage-03-mouth.json";
-import { CX, Chip, Dot, FONT, HERO_Y, LIME, LINE, RED, Reel, SHAPE, Tube, bez, io, mix, pop, ramp, resample, type Foot, type Plan, type Pt, type Reach, wolliXY } from "./wolli-kit";
+import { CX, Chip, Dot, FONT, HERO_Y, LIME, LINE, RED, Reel, SHAPE, Tube, bez, io, mix, pop, ramp, resample, type Foot, type Plan, type Pt, type Reach } from "./wolli-kit";
 
 /* Wolli erklärt 03: Woher kommt Muskelkater? Opens an information gap (missing puzzle piece) instead of saying "wrong". */
 const LOGO = 30.1, SECONDS = 34;
@@ -9,13 +9,13 @@ export const FRAMES_03 = SECONDS * 30;
 const S = 50;
 /* ---- where Wolli stands: next to the graphic, on alternating sides ---- */
 const L = 235, R = 745, G = 1150; // left spot, right spot, ground
-const MOVES: [from: number, to: number, x: number][] = [[2.25, 2.7, L], [6.6, 7.05, R], [12.4, 12.85, L], [14.1, 14.5, 292], [14.95, 15.3, L], [23.5, 23.95, L], [29.8, 30.25, CX + 48]];
+const MOVES: [from: number, to: number, x: number][] = [[2.2, 2.75, L], [6.6, 7.05, R], [12.4, 12.85, L], [14.1, 14.5, 292], [14.95, 15.3, L], [23.5, 23.95, L], [29.8, 30.25, CX + 48]];
 const HILL = (x: number) => 960 + (x - 75) * 0.5; // surface of the slope
 const STEP0 = 20.25, STEP = 0.8;
 const walk = (v: number) => { const n = Math.min(3.999, Math.max(0, (v - STEP0) / STEP)), i = Math.floor(n), f = v < STEP0 ? 1 : Math.min(1, (n - i) / 0.55); return { i, f, p: v < STEP0 ? 0 : (i + io(f)) / 4, lift: Math.sin(f * Math.PI) * 30, brake: v > STEP0 && f >= 1 ? 1 - ((n - i) - 0.55) / 0.45 : 0 }; };
 const stage = (v: number): { x: number; y: number; feet?: [Foot, Foot] } => {
   const on = ramp(v, 19.65, 20.1, io) * (1 - ramp(v, 23.5, 23.95, io));
-  let x = CX, hop = 0, tr = 0;
+  let x = R, hop = 0, tr = 0;
   for (const [a, b, to] of MOVES) { if (v < a) break; const k = ramp(v, a, b, io), from = x; x = from + (to - from) * k; if (v < b && Math.abs(to - from) > 100) { tr = Math.sin(k * Math.PI * 3); hop = Math.abs(tr) * 34; } }
   const feet: [Foot, Foot] = [{ dy: -Math.max(0, tr) * 26, rot: 0 }, { dy: Math.min(0, tr) * 26, rot: 0 }];
   if (on <= 0) return { x, y: G - hop, feet };
@@ -31,6 +31,7 @@ const pieceAt = (v: number): Pt => { const k = ramp(v, 14.12, 14.55, io); return
 const win = (v: number, a: number, b: number, e = 0.2) => ramp(v, a, a + e, io) * (1 - ramp(v, b, b + e, io));
 const reach = (v: number): Reach[] => {
   const [px, py] = pieceAt(v), flip = ramp(v, 11.3, 11.75, io), out: Reach[] = [
+    { side: -1, x: 525, y: 1085 + Math.sin(v * 4) * 10, k: 1 - ramp(v, 2.0, 2.25, io) }, // opening: presents the question mark
     { side: 1, x: 455, y: 1075, k: win(v, 3.4, 4.6) }, // flask
     { side: 1, x: 425, y: 1100 + Math.sin(v * 9) * 8, k: win(v, 5.1, 6.5) }, // gap in the puzzle
     { side: -1, x: 535, y: 1055 + Math.sin(v * 6) * 6, k: win(v, 7.9, 9.4) }, // clock
@@ -46,15 +47,15 @@ const reach = (v: number): Reach[] => {
 };
 const PATCH = [17.0, 17.2, 17.4, 17.6, 17.8];
 const plan: Plan = {
-  seconds: SECONDS, logoAt: LOGO, vo: "frage-03-vo.mp3", mouth: mouth as number[], stage, reach,
-  poses: [[-1, "shrug"], [2.5, "side"], [9.5, "side"], [11.9, "side"], [14.25, "side"], [14.7, "cheer"], [15.25, "side"], [18.85, "cheer"], [19.7, "shrug"], [23.6, "side"], [24.75, "cheer"], [26.2, "side"], [28.7, "cheer"], [29.75, "side"], [30.3, "wave"]],
+  seconds: SECONDS, logoAt: LOGO, vo: "frage-03-vo.mp3", mouth: mouth as number[], textDrop: 12, compact: true, stage, reach,
+  poses: [[-1, "side"], [9.5, "side"], [11.9, "side"], [14.25, "side"], [14.7, "cheer"], [15.25, "side"], [18.85, "cheer"], [19.7, "shrug"], [23.6, "side"], [24.75, "cheer"], [26.2, "side"], [28.7, "cheer"], [29.75, "side"], [30.3, "wave"]],
   blinks: [1.5, 4.2, 6.5, 9.0, 13.0, 16.2, 19.0, 21.5, 24.2, 27.0, 29.2, 32.3], worry: [[4.75, 5.7], [10.9, 12.5]],
   jumps: [[14.15, 0.5, 62], [18.85, 0.45, 30], [24.7, 0.4, 26], [25.15, 0.4, 26], [25.6, 0.4, 26]],
   whoosh: [2.35, 4.65, 6.75, 9.6, 12.55, 16.7, 19.75, 23.6, 27.2, 29.95], pops: [5.76, 9.16, 14.55, 17.15, 17.35, 17.55, 17.75, 17.95, 18.8, 26.48],
   cracks: [[14.96, 0.3], [15.12, 0.25], [15.3, 0.25]], hits: [[11.92, 0.3, 9, 0.03], [14.96, 0.3, 6, 0.02]],
   source: [{ from: 20, to: 23.6, text: "Bergab-Versuch: Schwane u. a., 1983" }],
   phrases: [
-    { from: -1, to: 2.36, lines: [{ size: S, words: [["Woher kommt eigentlich", -1]] }, { size: 116, words: [["Muskelkater?", -1, "r"]] }] },
+    { from: -1, to: 2.36, gap: 16, lines: [{ size: S, words: [["Woher kommt eigentlich", -1]] }, { size: 104, words: [["Muskelkater?", -1, "r"]] }] },
     { from: 2.36, to: 4.66, lines: [{ size: S, words: [["Viele", 2.4], ["sagen:", 2.72], ["von", 3.39], ["der", 3.48]] }, { size: 122, words: [["Milchsäure.", 3.6, "b"]] }] },
     { from: 4.66, to: 6.77, lines: [{ size: S, words: [["Aber", 4.72], ["dabei", 4.92], ["fehlt", 5.24], ["ein", 5.56]] }, { size: 130, words: [["Puzzleteil.", 5.76, "r"]] }] },
     { from: 6.77, to: 9.64, lines: [{ size: S, words: [["Die", 6.8], ["Milchsäure", 6.92], ["ist", 7.6], ["nach", 7.73], ["etwa", 7.92]] }, { size: 96, words: [["einer Stunde", 8.24, "b"]] }, { size: 96, words: [["wieder", 8.88, "b"], ["weg.", 9.16, "r"]] }] },
@@ -152,7 +153,7 @@ const Hill: React.FC<{ v: number }> = ({ v }) => {
   const k = ramp(v, 19.75, 20.1) * (1 - ramp(v, 23.5, 23.8, inQ)), w = walk(v), x = stage(v).x, fx = x + (w.i % 2 === 1 ? -51 : 51);
   return <g transform={`translate(0 ${(1 - k) * 520})`} opacity={Math.min(1, k * 3)}>
     <path d={`M75 ${HILL(75)} L905 ${HILL(905)} V1390 H75 Z`} fill="#8A623D" stroke={LINE} strokeWidth={12} strokeLinejoin="round" />
-    {[[150, 1120], [210, 1270], [330, 1190], [420, 1330], [560, 1290], [300, 1345]].map(([a, b]) => <ellipse key={a} cx={a} cy={b} rx={24} ry={14} fill="#6E4C2D" />)}
+    {[[150, 1120], [210, 1270], [330, 1190], [460, 1265]].map(([a, b]) => <ellipse key={a} cx={a} cy={b} rx={24} ry={14} fill="#6E4C2D" />)}
     <path d={`M82 ${HILL(82) + 17} L894 ${HILL(894) + 13}`} stroke="#3F9B57" strokeWidth={26} /><path d={`M75 ${HILL(75)} L905 ${HILL(905)}`} stroke={LINE} strokeWidth={12} strokeLinecap="round" />
     {w.brake > 0 && [0, 1, 2].map((q) => <path key={q} d={`M${fx + 66 + (1 - w.brake) * 22} ${HILL(fx + 66) - 58 + q * 26} l34 ${(q - 1) * 10 + 10}`} stroke={RED} strokeWidth={13} strokeLinecap="round" opacity={w.brake} />)}
     <g transform={`translate(770 690) rotate(26.5) scale(${1.2 * pop(v, 20.2)})`}><path d="M-75 0 H52 M18 -34 L56 0 L18 34" stroke={LINE} strokeWidth={36} fill="none" strokeLinecap="round" strokeLinejoin="round" /><path d="M-75 0 H52 M18 -34 L56 0 L18 34" stroke="#fff" strokeWidth={19} fill="none" strokeLinecap="round" strokeLinejoin="round" /></g>
@@ -163,11 +164,9 @@ const RING = resample(Array.from({ length: 80 }, (_, i) => { const a = (i / 79) 
 
 const At: React.FC<{ x: number; y: number; s?: number; rot?: number; children: React.ReactNode }> = ({ x, y, s = 1, rot = 0, children }) => <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>{children}</g>;
 const hero = (v: number) => {
-  const W = wolliXY(plan, v);
   return <g transform={`translate(${-CX} ${-HERO_Y})`}>
-    {show(v, -1, 2.45) && (() => { const o = 1 - ramp(v, 2.15, 2.35, inQ); return <><At x={186} y={1325} s={1.0 * o} rot={Math.sin(v * 5) * 6}><Dumbbell /></At><At x={800} y={1300 - Math.abs(Math.sin(v * 4)) * 12} s={1.25 * o}><Cat v={v} /></At>
-      <At x={W.x} y={W.y - 341} s={o}><g transform={`rotate(${Math.sin(v * 3) * 4} 0 190) scale(0.9)`}><Tube pts={SHAPE.q} color={RED} /><Dot s={1} color={RED} /></g></At></>; })()}
-    {show(v, 2.4, 4.72) && <At x={650} y={1104} s={1.8 * io2(v, 2.55, 4.72)} rot={Math.sin(v * 3) * 2}><Flask v={v} level={0.72} /></At>}
+    {show(v, -1, 2.45) && <At x={315} y={985} s={1.4 * (1 - ramp(v, 2.15, 2.4, inQ))} rot={Math.sin(v * 3) * 4}><Tube pts={SHAPE.q} color={RED} w={50} /><Dot s={1} color={RED} /></At>}
+    {show(v, 2.4, 4.72) && <At x={650} y={1104} s={1.8 * ramp(v, 2.62, 2.9) * (1 - ramp(v, 4.5, 4.72, inQ))} rot={Math.sin(v * 3) * 2}><Flask v={v} level={0.72} /></At>}
     {show(v, 4.68, 6.85) && <At x={PZ.x} y={PZ.y} s={PZ.s * io2(v, 4.72, 6.8)}><Puzzle v={v} /></At>}
     {show(v, 6.85, 9.7) && <><At x={238} y={1196} s={1.2 * io2(v, 6.95, 9.7)}><Flask v={v} level={0.72 * (1 - ramp(v, 7.9, 9.3, io))} /></At><At x={470} y={818} s={1.15 * io2(v, 7.05, 9.7)}><Clock turn={ramp(v, 7.9, 9.2, io)} /></At><Chip x={470} y={985} s={1.15 * pop(v, 8.35, 10) * (1 - ramp(v, 9.5, 9.68))} text="1 Std." bg={RED} color="#fff" /></>}
     {show(v, 9.64, 12.65) && <At x={CAL.x + (v > 11.9 && v < 12.3 ? Math.sin(v * 60) * 7 : 0)} y={CAL.y} s={CAL.s * io2(v, 9.7, 12.6)}><Calendar v={v} /></At>}
