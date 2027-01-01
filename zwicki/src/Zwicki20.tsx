@@ -37,7 +37,7 @@ Und wo / *zwickt’s / bei !dir?
 const scene = (v: number, env: number) => {
   const open = v < A.q, jo = Math.abs(Math.sin(v * 9)) * 9, green = Y.blend(SKIN, "#A9CF6B", ramp(v, A.sick, T("übel")));
   return <>
-    <G wide v={v} a={-1} b={A.q}><Y.Road v={v} y={1352} hills="#8FD694" /><At x={520} y={1392 - jo + 1300 * ramp(v, A.q - 0.2, A.q, (q) => q * q)} s={1}><Y.Car v={v} part="back" /><path d="M-270 -222 V-330 Q-270 -360 -240 -360 H-214 Q-190 -360 -190 -330 V-222 Z" fill="#8E2A20" {...K} strokeWidth={10} /></At></G>
+    <G wide v={v} a={-1} b={A.q}><Y.Road v={v} y={1352} hills="#8FD694" /><At x={520} y={1392 - jo} s={1}><Y.Car v={v} part="back" /><path d="M-270 -222 V-330 Q-270 -360 -240 -360 H-214 Q-190 -360 -190 -330 V-222 Z" fill="#8E2A20" {...K} strokeWidth={10} /></At></G>
     <G v={v} a={A.q} b={A.eyes} x={700}><At x={700} y={1190} s={1.5}><Burger /></At><At x={700} y={1180}><Cross v={v} at={T("wegen")} r={170} /></At></G>
     <G v={v} a={A.eyes} b={A.ear} x={690}><At x={690} y={1130} s={0.92}><X.BigFace v={v} hair="#3B2418" look={[Math.sin(v * 5) * 0.5, 1]} /></At><At x={690} y={1340} s={1.1}><Y.Book /></At>{v > A.still - 0.1 && <At x={690} y={850} s={pop(v, A.still - 0.05, 11)}><Tag x={0} y={0} s={1} text="steht still" bg="#fff" color={HOT} /></At>}</G>
     <G v={v} a={A.ear} b={T("Wir")} x={690}><At x={700} y={1180} s={0.84}><Y.EarCut v={v} hi={v > T("Bewegungsmelder") - 0.1 ? "canals" : undefined} spin={v > T("Bewegungsmelder") - 0.1 ? v : 0} /></At>{v > T("Bewegungsmelder") - 0.1 && <Rays x={876} y={1084} k={((v - T("Bewegungsmelder")) * 0.9 + 0.1) % 1} r={80} />}</G>
