@@ -36,3 +36,5 @@ Eine Frage pro Reel, nicht Teil der „next“-Reihe (`state.json` bleibt unver�
 - Alle gesprochenen Wörter stehen Wort für Wort oben, daher keine zusätzlichen Untertitel. Safe Zone mit `--props='{"guides":true}'` einblenden.
 - Code: `src/WolliFrage.tsx`, `src/frage-entry.tsx`, `src/frage-mouth.json`; Stimme `assets/frage-01-vo.mp3` (im Projekt als `public/frage-vo.mp3`), Knackgeräusch `assets/sfx-crack.wav`.
 - Rendern: `npx remotion render src/frage-entry.tsx WolliFrage out.mp4`
+- Folge 02: `output/frage-02_morgens-groesser.mp4`. **Neue Folgen nach dem Muster `src/Frage02.tsx` bauen**: `src/wolli-kit.tsx` enthält Wolli, Fragezeichen, Wörter, Schluss und Ton; die Folge liefert nur Plan (Zeiten, Posen, Texte, Quellen) und ihr Objekt. In `src/frage-entry.tsx` eintragen, rendern mit `npx remotion render src/frage-entry.tsx Frage02 out.mp4 --timeout=90000`.
+- Mund-Hüllkurve: `python3 src/mouth.py <stimme.mp3> <ziel.json>`. Ton am Ende auf -14 LUFS bringen (`loudnorm=I=-14:TP=-1.5`).
