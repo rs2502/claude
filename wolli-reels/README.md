@@ -32,7 +32,8 @@ Referenz: `output/12_ruecken-lws_dunkel.mp4` und `output/12_ruecken-lws_hell.mp4
 ## Zweites Format: „Wolli erklärt“ (Test, 01.01.2027)
 Eine Frage pro Reel, nicht Teil der „next“-Reihe (`state.json` bleibt unverändert). Testreel: `output/frage-01_gelenke-knacken.mp4`.
 - Aufbau: Frage (Kontext) → verbreiteter Irrtum → „Falsch!“ + echte Antwort → überraschender Beleg mit Quelle im Bild → wann abklären → Schluss wörtlich wie oben.
-- Das große Fragezeichen neben Wolli verwandelt sich in das, was die Antwort braucht (Knochen, Gasblasen, Uhr, Lupe, Haken).
+- **Jede Folge bekommt ein eigenes Startbild**, das sofort das Thema zeigt und schon in Bewegung ist: eigene Szene, eigene Hintergrundfarbe, eigene Textanordnung, kein Fragezeichen als Standard. Gleich bleiben nur Wolli, Schrift, Farben und das Schild „Wolli erklärt“. Vor dem Rendern mit `output/startbilder-vergleich.png` vergleichen und das neue Startbild dort ergänzen. Bisher: 01 knackende Riesenhände vor Comic-Blitz (dunkelblau), 02 Messlatte, Morgen/Abend geteilt (orange/violett), 03 Treppe mit Kater am Bein, Text links (petrol).
+- Grafiken dürfen sich ineinander verwandeln; ein Fragezeichen neben Wolli verwandelt sich in das, was die Antwort braucht (Knochen, Gasblasen, Uhr, Lupe, Haken).
 - Alle gesprochenen Wörter stehen Wort für Wort oben, daher keine zusätzlichen Untertitel. Safe Zone mit `--props='{"guides":true}'` einblenden.
 - Code: `src/Frage01.tsx`, `src/frage-entry.tsx`, `src/frage-mouth.json`; Stimme `assets/frage-01-vo.mp3` (im Projekt als `public/frage-vo.mp3`), Knackgeräusch `assets/sfx-crack.wav`.
 - Rendern: `npx remotion render src/frage-entry.tsx Frage01 out.mp4`

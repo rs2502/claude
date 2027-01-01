@@ -12,13 +12,13 @@ const gapAt = (v: number) => interpolate(v, [10.9, 12.4, 13.84, 13.94], [30, 76,
 /* the joint while Wolli pulls: the right bone is held by a vice, so only the left one moves */
 const JS = 0.9, JY = 1045, jointX = (v: number) => 690 - ((gapAt(v) - 30) / 2) * JS, boneEnd = (v: number) => jointX(v) - (327 + gapAt(v) / 2) * JS;
 const stage = (v: number): Spot => {
-  const p = hopTo(v, R, [[5.72, 6.2, L], [14.4, 14.9, R], [23.55, 24.05, 195], [29.9, 30.35, CX + 48]]);
+  const p = hopTo(v, CX, [[1.85, 2.35, R], [5.72, 6.2, L], [14.4, 14.9, R], [23.55, 24.05, 195], [29.9, 30.35, CX + 48]]);
   const pull = ramp(v, 10.75, 11.1, io) * (1 - ramp(v, 13.84, 13.95)), back = ramp(v, 13.84, 14.0) * (1 - ramp(v, 14.2, 14.4, io));
   return { ...p, x: p.x - (boneEnd(10) - boneEnd(v)) * (v < 14.4 ? 1 : 0) * (v > 10 ? 1 : 0), lean: -9 * pull - 9 * back };
 };
 const lens = (v: number): Pt => [640 + Math.sin(v * 5) * 16 * (1 - ramp(v, 27.3, 27.5)), 985 + Math.cos(v * 4) * 8 * (1 - ramp(v, 27.3, 27.5))];
 const reach = (v: number): Reach[] => { const [lx, ly] = lens(v); return [
-  { side: -1, x: 520, y: 1085 + Math.sin(v * 4) * 10, k: 1 - ramp(v, 1.8, 2.0, io) }, // presents the question mark
+  ...([-1, 1] as const).map((side) => ({ side, x: CX + side * 139, y: 1072, k: 1 - ramp(v, 1.75, 1.95, io) })), // opening: covers his ears
   { side: -1, x: 640, y: 1090, k: win(v, 2.9, 4.6) }, // grinding joint
   { side: 1, x: 455, y: 1085 + Math.sin(v * 5) * 10, k: win(v, 6.5, 8.1) }, // gas
   { side: 1, x: 395, y: 1030, k: win(v, 8.9, 9.9) }, // fluid
@@ -30,10 +30,10 @@ const reach = (v: number): Reach[] => { const [lx, ly] = lens(v); return [
 const plan: Plan = {
   seconds: SECONDS, logoAt: LOGO, vo: "frage-vo.mp3", mouth: mouth as number[], textDrop: 12, compact: true, stage, reach,
   poses: [[-1, "side"], [4.9, "no"], [5.8, "side"], [13.95, "fling"], [14.5, "side"], [22.3, "cheer"], [23.4, "side"], [28.7, "cheer"], [29.8, "side"], [30.3, "wave"]],
-  blinks: [1.5, 4.3, 7.0, 9.4, 15.2, 18.2, 20.6, 24.4, 27.0, 29.4, 32.2], worry: [[2.0, 4.85], [23.8, 26.1]], strain: [[10.9, 13.84]],
+  blinks: [1.5, 4.3, 7.0, 9.4, 15.2, 18.2, 20.6, 24.4, 27.0, 29.4, 32.2], worry: [[2.4, 4.85], [23.8, 26.1]], strain: [[-1, 1.8], [10.9, 13.84]],
   jumps: [[13.84, 0.5, 42], [22.3, 0.4, 24]],
   whoosh: [1.85, 5.75, 8.35, 14.45, 17.6, 23.6, 27.45, 30.0], pops: [4.9, 7.88, 12.3, 16.48, 22.35, 22.55, 26.64],
-  cracks: [[0.5, 0.45], [13.84, 0.75], [18.6, 0.22], [19.25, 0.22], [19.9, 0.22], [20.5, 0.22]], hits: [[4.9, 0.3, 10, 0.03], [13.84, 0.4, 20, 0.05]],
+  cracks: [[0, 0.4], [0.5, 0.45], [1.15, 0.3], [1.55, 0.3], [13.84, 0.75], [18.6, 0.22], [19.25, 0.22], [19.9, 0.22], [20.5, 0.22]], hits: [[0.5, 0.25, 7, 0.02], [4.9, 0.3, 10, 0.03], [13.84, 0.4, 20, 0.05]],
   source: [{ from: 18.3, to: 23.6, text: "Selbstversuch: D. Unger, 1998", dx: -130 }],
   phrases: [
   { from: -1, to: 1.95, gap: 16, lines: [{ size: 66, words: [["Warum", -1], ["knacken", -1, "b"], ["deine", -1]] }, { size: 112, words: [["GELENKE?", -1, "r"]] }] },
@@ -109,13 +109,20 @@ const Hands: React.FC<{ v: number }> = ({ v }) => {
   })}</>;
 };
 
+const BURST = Array.from({ length: 32 }, (_, i) => { const a = (i / 32) * Math.PI * 2, r = i % 2 ? 0.74 : 0.93 + rnd(i) * 0.07; return `${i ? "L" : "M"}${(Math.cos(a) * 520 * r).toFixed(0)} ${(Math.sin(a) * 385 * r).toFixed(0)}`; }).join("") + "Z";
 const LENS = SHAPE.lens.map(([x, y]) => [-x, y] as Pt); // handle points to Wolli
 const hero = (v: number) => {
-  const show = (a: number, b: number) => v >= a && v < b, toLine = ramp(v, 2.35, 2.85, io);
+  const show = (a: number, b: number) => v >= a && v < b;
   return <Scene>
-    {/* question mark -> bone on bone */}
-    {show(-1, 3.0) && <g opacity={1 - ramp(v, 2.85, 2.98)}><At x={315} y={985 + 35 * toLine} s={1.4 - 0.45 * toLine} rot={Math.sin(v * 3) * 4 * (1 - toLine)}><Tube pts={mix(SHAPE.q, SHAPE.line, toLine)} color={toLine > 0.5 ? BONE : RED} w={50 + toLine * 22} /><Dot s={1 - ramp(v, 2.2, 2.4)} color={RED} /></At></g>}
-    {show(2.75, 5.95) && <g opacity={ramp(v, 2.8, 2.95)}><At x={315} y={1020} s={0.95 * (1 - ramp(v, 5.65, 5.9, inQ))}><Joint v={v} /><Cross v={v} at={4.9} /></At></g>}
+    {/* opening: comic burst, two giant hands crack their fingers */}
+    {show(-1, 2.15) && (() => { const o = 1 - ramp(v, 1.85, 2.1, inQ), t = (v + 0.2) * 2.4; return <>
+      <At x={CX} y={985} s={o * (1 + 0.03 * Math.sin(v * 15))}><path d={BURST} fill="#C41F2C" stroke={LINE} strokeWidth={13} strokeLinejoin="round" /><path d={BURST} transform="scale(0.8)" fill="#F4A52B" /></At>
+      {([-1, 1] as const).map((side, i) => { const q = (t + i * 0.5) % 1, bend = Math.sin(Math.min(1, q * 1.6) * Math.PI) * 34; return <At key={side} x={CX + side * 335} y={975 + Math.sin(v * 22 + i) * 3} s={1.58 * o} rot={side * (5 - bend * 0.12)}>
+        <Hand flip={side > 0} bend={bend} />
+        {[-62, -36, -10, 16, 42].map((a) => { const c = Math.cos((a * Math.PI) / 180), n = Math.sin((a * Math.PI) / 180), r = 48 + q * 22; return <path key={a} d={`M${side * 21 + n * r} ${-142 - c * r} l${n * 26} ${-c * 26}`} stroke="#fff" strokeWidth={11} strokeLinecap="round" opacity={1 - q * 0.9} />; })}
+      </At>; })}</>; })()}
+    {/* bone on bone */}
+    {show(2.1, 5.95) && <g><At x={315} y={1020} s={0.95 * pop(v, 2.15, 18) * (1 - ramp(v, 5.65, 5.9, inQ))}><Joint v={v} /><Cross v={v} at={4.9} /></At></g>}
     {/* a question mark made of gas */}
     {show(5.9, 8.75) && <At x={695} y={975} s={1.4}>{[...Array(32)].map((_, i) => {
       const q = i < 29 ? SHAPE.q[Math.round((i / 28) * 89)] : ([(i - 30) * 16, 156 + (i % 2) * 12] as Pt);

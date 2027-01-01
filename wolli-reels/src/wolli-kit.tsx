@@ -192,14 +192,14 @@ export const Chip: React.FC<{ x: number; y: number; s: number; text: string; bg:
 );
 /* ================= words: everything spoken, word by word ================= */
 type W = [text: string, at: number, kind?: "b" | "r"]; // b = big white, r = big red
-export type Phrase = { from: number; to: number; gap?: number; // gap = extra space between the lines
+export type Phrase = { align?: "left" | "center"; from: number; to: number; gap?: number; // gap = extra space between the lines
   lines: { size: number; words: W[] }[] };
 const S = 50;
 const Words: React.FC<{ plan: Plan; v: number }> = ({ plan, v }) => {
   const ph = plan.phrases.find((p) => v >= p.from && v < p.to);
   if (!ph) return null;
   const out = ramp(v, ph.to - 0.1, ph.to, Easing.in(Easing.quad));
-  return <div style={{ position: "absolute", left: 65, width: 853, top: 352 + (plan.textDrop ?? 0), textAlign: "center", opacity: 1 - out, transform: `translateY(${-out * 24}px)`, fontFamily: FONT }}>
+  return <div style={{ position: "absolute", left: 65, width: 853, top: 352 + (plan.textDrop ?? 0), textAlign: ph.align ?? "center", paddingLeft: ph.align === "left" ? 18 : 0, opacity: 1 - out, transform: `translateY(${-out * 24}px)`, fontFamily: FONT }}>
     {ph.lines.map((l, i) => <div key={i} style={{ whiteSpace: "nowrap", marginTop: i ? ph.gap ?? 0 : 0, height: l.size * 1.06, lineHeight: `${l.size * 1.06}px` }}>
       {l.words.map(([text, at, kind], j) => {
         const k = at < 0 ? 1 : ramp(v, at - 0.05, at + 0.13), s = at < 0 || !kind ? 1 : 0.7 + 0.3 * pop(v, at - 0.05, 10);
