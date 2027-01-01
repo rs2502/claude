@@ -1,19 +1,56 @@
 import React from "react";
 import { Easing } from "remotion";
 import mouth from "./frage-03-mouth.json";
-import { Chip, Dot, FONT, LIME, LINE, RED, Reel, SHAPE, Tube, bez, io, mix, pop, ramp, resample, type Plan, type Pt, wolliXY } from "./wolli-kit";
+import { CX, Chip, Dot, FONT, HERO_Y, LIME, LINE, RED, Reel, SHAPE, Tube, bez, io, mix, pop, ramp, resample, type Foot, type Plan, type Pt, type Reach, wolliXY } from "./wolli-kit";
 
 /* Wolli erklärt 03: Woher kommt Muskelkater? Opens an information gap (missing puzzle piece) instead of saying "wrong". */
 const LOGO = 30.1, SECONDS = 34;
 export const FRAMES_03 = SECONDS * 30;
 const S = 50;
+/* ---- where Wolli stands: next to the graphic, on alternating sides ---- */
+const L = 235, R = 745, G = 1150; // left spot, right spot, ground
+const MOVES: [from: number, to: number, x: number][] = [[2.25, 2.7, L], [6.6, 7.05, R], [12.4, 12.85, L], [14.1, 14.5, 292], [14.95, 15.3, L], [23.5, 23.95, L], [29.8, 30.25, CX + 48]];
+const HILL = (x: number) => 960 + (x - 75) * 0.5; // surface of the slope
+const STEP0 = 20.25, STEP = 0.8;
+const walk = (v: number) => { const n = Math.min(3.999, Math.max(0, (v - STEP0) / STEP)), i = Math.floor(n), f = v < STEP0 ? 1 : Math.min(1, (n - i) / 0.55); return { i, f, p: v < STEP0 ? 0 : (i + io(f)) / 4, lift: Math.sin(f * Math.PI) * 30, brake: v > STEP0 && f >= 1 ? 1 - ((n - i) - 0.55) / 0.45 : 0 }; };
+const stage = (v: number): { x: number; y: number; feet?: [Foot, Foot] } => {
+  const on = ramp(v, 19.65, 20.1, io) * (1 - ramp(v, 23.5, 23.95, io));
+  let x = CX, hop = 0, tr = 0;
+  for (const [a, b, to] of MOVES) { if (v < a) break; const k = ramp(v, a, b, io), from = x; x = from + (to - from) * k; if (v < b && Math.abs(to - from) > 100) { tr = Math.sin(k * Math.PI * 3); hop = Math.abs(tr) * 34; } }
+  const feet: [Foot, Foot] = [{ dy: -Math.max(0, tr) * 26, rot: 0 }, { dy: Math.min(0, tr) * 26, rot: 0 }];
+  if (on <= 0) return { x, y: G - hop, feet };
+  const w = walk(v), hx = 330 + w.p * 320, left = w.i % 2 === 1;
+  const air = on < 1 ? Math.sin(on * Math.PI) * 50 : 0;
+  feet[0] = { dy: on * (-27 - (left ? w.lift : 0)), rot: 26 * on }; feet[1] = { dy: on * (27 - (left ? 0 : w.lift)), rot: 26 * on };
+  return { x: x + (hx - x) * on, y: G - hop + (HILL(hx) - 244 - G + hop) * on - air - w.lift * 0.35 * on, feet };
+};
+/* ---- graphics: positions in video pixels ---- */
+const PZ = { x: 658, y: 980, s: 1.25 }, SLOT: Pt = [PZ.x - 132 * PZ.s, PZ.y + 56 * PZ.s];
+const CAL = { x: 345, y: 1010, s: 1.6 }, FIB = { x: 650, y: 1035 };
+const pieceAt = (v: number): Pt => { const k = ramp(v, 14.12, 14.55, io); return [168 + (SLOT[0] - 168) * k, 948 + (SLOT[1] - 948) * k - Math.sin(k * Math.PI) * 95]; };
+const win = (v: number, a: number, b: number, e = 0.2) => ramp(v, a, a + e, io) * (1 - ramp(v, b, b + e, io));
+const reach = (v: number): Reach[] => {
+  const [px, py] = pieceAt(v), flip = ramp(v, 11.3, 11.75, io), out: Reach[] = [
+    { side: 1, x: 455, y: 1075, k: win(v, 3.4, 4.6) }, // flask
+    { side: 1, x: 425, y: 1100 + Math.sin(v * 9) * 8, k: win(v, 5.1, 6.5) }, // gap in the puzzle
+    { side: -1, x: 535, y: 1055 + Math.sin(v * 6) * 6, k: win(v, 7.9, 9.4) }, // clock
+    { side: -1, x: 540, y: 1262 - 250 * flip, k: win(v, 11.0, 11.8) }, // tears off the page
+    { side: -1, x: px - 35, y: py + 86, k: win(v, 12.95, 14.15, 0.15) }, { side: 1, x: px - 40, y: py + 40, k: win(v, 14.2, 14.62, 0.18) }, // holds and places the piece
+    { side: 1, x: 440, y: 1120, k: win(v, 15.3, 16.5) }, // fibres
+    { side: 1, x: 450, y: 1060, k: win(v, 23.95, 24.5) }, // question mark
+  ];
+  const t = PATCH.find((q) => v < q + 0.16); // plaster: reach out at every throw
+  if (v > 16.7 && v < 18.2) { const d = t === undefined ? 9 : Math.abs(v - t); out.push({ side: 1, x: 405 + 55 * Math.max(0, 1 - d / 0.12), y: 1095 + 85 * Math.max(0, 1 - d / 0.12), k: win(v, 16.72, 18.0) }); }
+  if (v > 26.2) out.push({ side: 1, x: 455, y: 1050, k: win(v, 26.4, 27.1) });
+  return out;
+};
+const PATCH = [17.0, 17.2, 17.4, 17.6, 17.8];
 const plan: Plan = {
-  seconds: SECONDS, logoAt: LOGO, vo: "frage-03-vo.mp3", mouth: mouth as number[],
-  poses: [[-1, "shrug"], [2.45, "present"], [4.75, "think"], [5.75, "pointL"], [6.85, "idle"], [7.7, "present"], [9.1, "open"], [9.8, "idle"], [10.9, "think"], [12.7, "shrug"], [14.4, "up"], [15.0, "present"],
-    [16.8, "pointL"], [18.2, "open"], [18.85, "up"], [19.9, "present"], [22.0, "pointL"], [23.75, "shrug"], [24.7, "up"], [25.1, "open"], [25.5, "up"], [26.1, "think"], [27.3, "open"], [30.1, "wave"]],
+  seconds: SECONDS, logoAt: LOGO, vo: "frage-03-vo.mp3", mouth: mouth as number[], stage, reach,
+  poses: [[-1, "shrug"], [2.5, "side"], [9.5, "side"], [11.9, "side"], [14.25, "side"], [14.7, "cheer"], [15.25, "side"], [18.85, "cheer"], [19.7, "shrug"], [23.6, "side"], [24.75, "cheer"], [26.2, "side"], [28.7, "cheer"], [29.75, "side"], [30.3, "wave"]],
   blinks: [1.5, 4.2, 6.5, 9.0, 13.0, 16.2, 19.0, 21.5, 24.2, 27.0, 29.2, 32.3], worry: [[4.75, 5.7], [10.9, 12.5]],
-  jumps: [[14.5, 0.45, 34], [18.85, 0.45, 30], [24.7, 0.4, 26], [25.15, 0.4, 26], [25.6, 0.4, 26]],
-  whoosh: [2.35, 4.65, 6.75, 9.6, 12.55, 16.7, 19.75, 23.6, 27.2, 29.95], pops: [5.76, 9.16, 14.6, 17.3, 17.5, 17.7, 18.8, 26.48],
+  jumps: [[14.15, 0.5, 62], [18.85, 0.45, 30], [24.7, 0.4, 26], [25.15, 0.4, 26], [25.6, 0.4, 26]],
+  whoosh: [2.35, 4.65, 6.75, 9.6, 12.55, 16.7, 19.75, 23.6, 27.2, 29.95], pops: [5.76, 9.16, 14.55, 17.15, 17.35, 17.55, 17.75, 17.95, 18.8, 26.48],
   cracks: [[14.96, 0.3], [15.12, 0.25], [15.3, 0.25]], hits: [[11.92, 0.3, 9, 0.03], [14.96, 0.3, 6, 0.02]],
   source: [{ from: 20, to: 23.6, text: "Bergab-Versuch: Schwane u. a., 1983" }],
   phrases: [
@@ -76,72 +113,74 @@ const Picture: React.FC = () => <g><rect x={-240} y={-190} width={480} height={3
   <path d="M-230 -10 H230" stroke="#F8F3E4" strokeWidth={52} /><path d="M-230 -10 H230" stroke={LINE} strokeWidth={6} opacity={0.15} />
   <path d="M-180 -10 C-110 -130 110 -130 180 -10 C110 110 -110 110 -180 -10 Z" fill={MUSCLE} stroke={LINE} strokeWidth={9} />
   {[-62, -32, 0, 32, 62].map((k) => <path key={k} d={`M-160 -10 C-90 ${-10 + k * 1.25} 90 ${-10 + k * 1.25} 160 -10`} stroke={DARK} strokeWidth={6} fill="none" />)}</g>;
-const Puzzle: React.FC<{ v: number; fit: number }> = ({ v, fit }) => {
-  const P = (c: number, r: number, t?: string) => <g key={c + "-" + r} transform={t}><clipPath id={`p${c}${r}`}><path d={piece(c, r)} /></clipPath><g clipPath={`url(#p${c}${r})`}><Picture /></g><path d={piece(c, r)} fill="none" stroke={LINE} strokeWidth={9} strokeLinejoin="round" /></g>;
-  const gx = X0 + PS * 1.5, gy = Y0 + PS * 1.5, pulse = 1 + 0.12 * Math.sin(v * 8);
-  return <g>{[[0, 0], [1, 0], [2, 0], [0, 1], [2, 1]].map(([c, r]) => P(c, r))}
-    {fit < 1 && <><path d={piece(1, 1)} fill="#031a33" stroke={RED} strokeWidth={9} strokeDasharray="18 13" strokeDashoffset={-v * 40} strokeLinejoin="round" />
-      <text x={gx} y={gy + 36} textAnchor="middle" fontFamily={FONT} fontWeight={900} fontSize={96} fill={RED} transform={`translate(${gx} ${gy}) scale(${pulse * (1 - ramp(fit, 0.5, 0.9))}) translate(${-gx} ${-gy})`}>?</text></>}
-    {fit > 0 && P(1, 1, `translate(${(1 - fit) * 300} ${(1 - fit) * -60}) rotate(${(1 - fit) * 50} ${gx} ${gy})`)}
+const Piece: React.FC<{ c: number; r: number }> = ({ c, r }) => <g><clipPath id={`p${c}${r}`}><path d={piece(c, r)} /></clipPath><g clipPath={`url(#p${c}${r})`}><Picture /></g><path d={piece(c, r)} fill="none" stroke={LINE} strokeWidth={9} strokeLinejoin="round" /></g>;
+const Puzzle: React.FC<{ v: number }> = ({ v }) => { // the lower left piece is missing
+  const gx = X0 + PS * 0.5, gy = Y0 + PS * 1.5, pulse = 1 + 0.12 * Math.sin(v * 8);
+  return <g>{[[0, 0], [1, 0], [2, 0], [1, 1], [2, 1]].map(([c, r]) => <Piece key={c + "-" + r} c={c} r={r} />)}
+    {v < 14.55 && <><path d={piece(0, 1)} fill="#031a33" stroke={RED} strokeWidth={9} strokeDasharray="18 13" strokeDashoffset={-v * 40} strokeLinejoin="round" />
+      <text textAnchor="middle" y={44} fontFamily={FONT} fontWeight={900} fontSize={82} fill={RED} transform={`translate(${gx} ${gy}) scale(${pulse * (1 - ramp(v, 14.3, 14.48))})`}>?</text></>}
   </g>;
 };
 /* ---- muscle fibres: tear, get patched, grow stronger ---- */
 const TEARS: [number, number, number][] = [[0, -95, 14.96], [1, 110, 15.12], [2, -20, 15.3], [3, 150, 15.45], [3, -165, 15.6]];
 const Fibres: React.FC<{ v: number }> = ({ v }) => {
-  const heal = ramp(v, 18.3, 18.8, io), strong = pop(v, 18.8, 9), h = 56 + 16 * strong, step = 74 + 9 * strong;
+  const heal = ramp(v, 18.3, 18.8, io), strong = pop(v, 18.8, 9), h = 84 + 20 * strong, step = 112 + 12 * strong;
   return <g>{[0, 1, 2, 3].map((i) => { const y = (i - 1.5) * step, pull = v < 16.7 && v > 14.9 ? Math.sin(v * 30 + i) * 2 : 0; return <g key={i} transform={`translate(${pull} ${y})`}>
-      <rect x={-300} y={-h / 2} width={600} height={h} rx={h / 2} fill={MUSCLE} stroke={LINE} strokeWidth={10} />
-      {[...Array(15)].map((_, k) => <path key={k} d={`M${-262 + k * 37.5} ${-h / 2 + 8} V${h / 2 - 8}`} stroke={DARK} strokeWidth={5} opacity={0.55} />)}
-      <path d={`M-270 ${-h * 0.24} H270`} stroke="#fff" strokeWidth={7} opacity={0.35} strokeLinecap="round" />
+      <rect x={-250} y={-h / 2} width={500} height={h} rx={h / 2} fill={MUSCLE} stroke={LINE} strokeWidth={11} />
+      {[...Array(11)].map((_, k) => <path key={k} d={`M${-200 + k * 40} ${-h / 2 + 9} V${h / 2 - 9}`} stroke={DARK} strokeWidth={6} opacity={0.55} />)}
+      <path d={`M-212 ${-h * 0.25} H212`} stroke="#fff" strokeWidth={9} opacity={0.35} strokeLinecap="round" />
     </g>; })}
-    {TEARS.map(([i, x, t], k) => { const o = pop(v, t, 9) * (1 - heal), y = (i - 1.5) * step; return <g key={k} transform={`translate(${x} ${y})`}>
-      {o > 0.02 && <path transform={`scale(${o} 1)`} d="M-15 -33 L3 -14 L-9 2 L8 17 L-6 33 L17 33 L26 16 L10 0 L24 -15 L12 -33 Z" fill="#031a33" stroke="#FFD9D5" strokeWidth={4} strokeLinejoin="round" />}
-      {v > 17.2 && (() => { const s = pop(v, 17.25 + k * 0.1, 10) * (1 - ramp(v, 18.45, 18.75, inQ)); return s > 0.01 && <g transform={`scale(${s}) rotate(${k % 2 ? 24 : -24})`}><rect x={-60} y={-21} width={120} height={42} rx={21} fill="#F4C7A4" stroke={LINE} strokeWidth={8} /><rect x={-20} y={-17} width={40} height={34} fill="#FBE6D4" />{[[-8, -6], [8, -6], [-8, 7], [8, 7]].map(([a, b]) => <circle key={a + "," + b} cx={a} cy={b} r={3.5} fill="#C98E63" />)}</g>; })()}
-    </g>; })}
-    {strong > 0 && [-1, 1].map((s) => <g key={s} opacity={Math.min(1, strong)} transform={`translate(${s * 348} ${-Math.abs(Math.sin(v * 5)) * 14}) scale(${strong})`}><path d="M0 44 V-34 M-25 -10 L0 -38 L25 -10" stroke={LINE} strokeWidth={32} fill="none" strokeLinecap="round" strokeLinejoin="round" /><path d="M0 44 V-34 M-25 -10 L0 -38 L25 -10" stroke={LIME} strokeWidth={17} fill="none" strokeLinecap="round" strokeLinejoin="round" /></g>)}
+    {TEARS.map(([i, x, t], k) => { const o = pop(v, t, 9) * (1 - heal); return o > 0.02 && <path key={k} transform={`translate(${x} ${(i - 1.5) * step}) scale(${1.45 * o} 1.45)`} d="M-15 -33 L3 -14 L-9 2 L8 17 L-6 33 L17 33 L26 16 L10 0 L24 -15 L12 -33 Z" fill="#031a33" stroke="#FFD9D5" strokeWidth={4} strokeLinejoin="round" />; })}
+    {strong > 0 && [-110, 110].map((x) => <g key={x} opacity={Math.min(1, strong)} transform={`translate(${x} ${-318 - Math.abs(Math.sin(v * 5)) * 14}) scale(${strong})`}><path d="M0 44 V-34 M-25 -10 L0 -38 L25 -10" stroke={LINE} strokeWidth={32} fill="none" strokeLinecap="round" strokeLinejoin="round" /><path d="M0 44 V-34 M-25 -10 L0 -38 L25 -10" stroke={LIME} strokeWidth={17} fill="none" strokeLinecap="round" strokeLinejoin="round" /></g>)}
   </g>;
 };
+const Plasters: React.FC<{ v: number }> = ({ v }) => <>{[4, 2, 0, 1, 3].map((n, k) => {
+  const [i, x] = TEARS[n], f = ramp(v, PATCH[k], PATCH[k] + 0.17, Easing.linear), s = 1.3 * (1 + 0.25 * Math.sin(f * Math.PI)) * pop(v, k ? PATCH[k] - 0.04 : 16.75, 14) * (1 - ramp(v, 18.45, 18.75, inQ));
+  const a: Pt = f > 0 ? [460, 1180] : [405, 1095], tx = FIB.x + x, ty = FIB.y + (i - 1.5) * 112;
+  return s > 0.01 && <g key={n} transform={`translate(${a[0] + (tx - a[0]) * f} ${a[1] + (ty - a[1]) * f - Math.sin(f * Math.PI) * 60}) scale(${s}) rotate(${(n % 2 ? 24 : -24) + (1 - f) * -200 * (k ? 1 : 0.2)})`}><rect x={-60} y={-21} width={120} height={42} rx={21} fill="#F4C7A4" stroke={LINE} strokeWidth={8} /><rect x={-20} y={-17} width={40} height={34} fill="#FBE6D4" />{[[-8, -6], [8, -6], [-8, 7], [8, 7]].map(([p, q]) => <circle key={p + "," + q} cx={p} cy={q} r={3.5} fill="#C98E63" />)}</g>;
+})}</>;
 /* ---- calendar: today training, tomorrow sore ---- */
 const Calendar: React.FC<{ v: number }> = ({ v }) => {
-  const k = ramp(v, 11.3, 11.75, io), page = (name: string, body: React.ReactNode, head: string) => <g><rect x={-130} y={-105} width={260} height={270} rx={22} fill="#fff" stroke={LINE} strokeWidth={11} /><path d="M-125 -50 V-83 Q-125 -100 -108 -100 H108 Q125 -100 125 -83 V-50 Z" fill={head} /><text y={-60} textAnchor="middle" fontFamily={FONT} fontWeight={900} fontSize={42} fill="#fff">{name}</text><g transform="translate(0 56)">{body}</g></g>;
+  const k = ramp(v, 11.3, 11.75, io), page = (name: string, body: React.ReactNode, head: string) => <g><rect x={-130} y={-105} width={260} height={270} rx={22} fill="#fff" stroke={LINE} strokeWidth={11} /><path d="M-125 -50 V-83 Q-125 -100 -108 -100 H108 Q125 -100 125 -83 V-50 Z" fill={head} /><text y={-60} textAnchor="middle" fontFamily={FONT} fontWeight={900} fontSize={36} fill="#fff">{name}</text><g transform="translate(0 56)">{body}</g></g>;
   return <g>{page("MORGEN", <g transform={`scale(${1.05 * pop(v, 11.6, 8)})`}><Cat v={v} /></g>, RED)}
     {k < 1 && <g transform={`translate(0 -105) scale(1 ${1 - k}) translate(0 105)`}>{page("HEUTE", <g transform={`rotate(${Math.sin(v * 6) * 9})`}><Dumbbell /></g>, "#2F6FB0")}</g>}
-    {[-70, 70].map((x) => <path key={x} d={`M${x} -130 V-92`} stroke={LINE} strokeWidth={17} strokeLinecap="round" />)}
-    {v > 11.9 && [...Array(8)].map((_, i) => { const a = (i / 8) * Math.PI * 2 + 0.4, q = (v * 2.2 + (i % 2) * 0.5) % 1; return <path key={i} d={`M${Math.cos(a) * (190 + q * 30)} ${30 + Math.sin(a) * (165 + q * 12)} l${Math.cos(a) * 30} ${Math.sin(a) * 18}`} stroke={RED} strokeWidth={11} strokeLinecap="round" opacity={(1 - q) * (Math.abs(Math.cos(a)) > 0.5 ? 1 : 0)} />; })}
+    {[-98, 98].map((x) => <path key={x} d={`M${x} -130 V-92`} stroke={LINE} strokeWidth={17} strokeLinecap="round" />)}
   </g>;
 };
-/* ---- downhill ---- */
-const Boot: React.FC = () => <g strokeLinejoin="round"><path d="M-46 -104 H26 L28 -52 Q84 -46 90 -12 V6 H-50 Z" fill="#B8733A" stroke={LINE} strokeWidth={10} /><path d="M-56 4 H94 V22 H-56 Z" fill="#3B424C" stroke={LINE} strokeWidth={9} /><path d="M-52 -106 H32 V-84 H-52 Z" fill="#F4C7A4" stroke={LINE} strokeWidth={9} /><path d="M6 -70 H30 M10 -50 H38" stroke="#fff" strokeWidth={8} strokeLinecap="round" /></g>;
+/* ---- downhill: Wolli walks it himself ---- */
 const Hill: React.FC<{ v: number }> = ({ v }) => {
-  const st = (v - 20.1) / 0.85, n = Math.min(3.999, Math.max(0, st)), i = Math.floor(n), f = Math.min(1, (n - i) / 0.5), p = (i + io(f)) / 4, lift = Math.sin(f * Math.PI) * 30, brake = f >= 1 ? 1 - ((n - i) - 0.5) / 0.5 : 0, x = -250 + p * 380, y = -72 + (x + 250) * 0.44;
-  return <g><path d="M-345 -108 L345 178 Q350 190 330 190 H-330 Q-345 190 -345 172 Z" fill={LIME} stroke={LINE} strokeWidth={11} strokeLinejoin="round" /><path d="M-318 -66 V160 H240 Z" fill="#8FB11A" opacity={0.55} />
-    <g transform={`translate(${x} ${y - lift}) rotate(${23 - 8 * Math.sin(f * Math.PI)})`}><Boot />
-      {brake > 0 && [0, 1, 2].map((q) => <path key={q} d={`M${112 + (1 - brake) * 22} ${-26 + q * 22} l30 ${(q - 1) * 9}`} stroke={RED} strokeWidth={11} strokeLinecap="round" opacity={brake} />)}</g>
-    <g transform={`translate(215 -75) rotate(24) scale(${pop(v, 20.1)})`}><path d="M-75 0 H52 M18 -34 L56 0 L18 34" stroke={LINE} strokeWidth={36} fill="none" strokeLinecap="round" strokeLinejoin="round" /><path d="M-75 0 H52 M18 -34 L56 0 L18 34" stroke="#fff" strokeWidth={19} fill="none" strokeLinecap="round" strokeLinejoin="round" /></g>
+  const k = ramp(v, 19.75, 20.1) * (1 - ramp(v, 23.5, 23.8, inQ)), w = walk(v), x = stage(v).x, fx = x + (w.i % 2 === 1 ? -51 : 51);
+  return <g transform={`translate(0 ${(1 - k) * 520})`} opacity={Math.min(1, k * 3)}>
+    <path d={`M75 ${HILL(75)} L905 ${HILL(905)} V1390 H75 Z`} fill="#8A623D" stroke={LINE} strokeWidth={12} strokeLinejoin="round" />
+    {[[150, 1120], [210, 1270], [330, 1190], [420, 1330], [560, 1290], [300, 1345]].map(([a, b]) => <ellipse key={a} cx={a} cy={b} rx={24} ry={14} fill="#6E4C2D" />)}
+    <path d={`M82 ${HILL(82) + 17} L894 ${HILL(894) + 13}`} stroke="#3F9B57" strokeWidth={26} /><path d={`M75 ${HILL(75)} L905 ${HILL(905)}`} stroke={LINE} strokeWidth={12} strokeLinecap="round" />
+    {w.brake > 0 && [0, 1, 2].map((q) => <path key={q} d={`M${fx + 66 + (1 - w.brake) * 22} ${HILL(fx + 66) - 58 + q * 26} l34 ${(q - 1) * 10 + 10}`} stroke={RED} strokeWidth={13} strokeLinecap="round" opacity={w.brake} />)}
+    <g transform={`translate(770 690) rotate(26.5) scale(${1.2 * pop(v, 20.2)})`}><path d="M-75 0 H52 M18 -34 L56 0 L18 34" stroke={LINE} strokeWidth={36} fill="none" strokeLinecap="round" strokeLinejoin="round" /><path d="M-75 0 H52 M18 -34 L56 0 L18 34" stroke="#fff" strokeWidth={19} fill="none" strokeLinecap="round" strokeLinejoin="round" /></g>
   </g>;
 };
 const HEART = resample([...bez([0, 140], [-60, 80], [-165, 30], [-150, -60]), ...bez([-150, -60], [-135, -150], [-25, -140], [0, -60]), ...bez([0, -60], [25, -140], [135, -150], [150, -60]), ...bez([150, -60], [165, 30], [60, 80], [0, 140])]);
 const RING = resample(Array.from({ length: 80 }, (_, i) => { const a = (i / 79) * Math.PI * 2 + Math.PI / 2; return [Math.cos(a) * 135, Math.sin(a) * 135] as Pt; }));
 
+const At: React.FC<{ x: number; y: number; s?: number; rot?: number; children: React.ReactNode }> = ({ x, y, s = 1, rot = 0, children }) => <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>{children}</g>;
 const hero = (v: number) => {
-  const head = wolliXY(plan, v).y - 1150;
-  const q = (k: number) => `translate(0 ${(head + 19) * (1 - k)}) rotate(${Math.sin(v * 3) * 4 * (1 - k)} 0 190) scale(${0.9 + 0.1 * k})`;
-  return <>
-    {show(v, -1, 2.45) && (() => { const o = 1 - ramp(v, 2.2, 2.42, inQ); return <><g transform={`translate(-275 -20) scale(${0.95 * o}) rotate(${Math.sin(v * 5) * 10})`}><Dumbbell /></g><g transform={`translate(275 ${-10 - Math.abs(Math.sin(v * 4)) * 10}) scale(${0.95 * o})`}><Cat v={v} /></g>
-      <g transform={`scale(${o})`}><g transform={q(0)}><Tube pts={SHAPE.q} color={RED} /><Dot s={1} color={RED} /></g></g></>; })()}
-    {show(v, 2.4, 4.72) && <g transform={`scale(${io2(v, 2.45, 4.72)}) rotate(${Math.sin(v * 3) * 3})`}><Flask v={v} level={0.72} /></g>}
-    {show(v, 4.68, 6.85) && <g transform={`translate(0 15) scale(${io2(v, 4.72, 6.85)})`}><Puzzle v={v} fit={0} /></g>}
-    {show(v, 6.8, 9.7) && <g transform={`scale(${io2(v, 6.85, 9.7)})`}><g transform="translate(-165 10) scale(0.92)"><Flask v={v} level={0.72 * (1 - ramp(v, 7.9, 9.3, io))} /></g><g transform="translate(185 10)"><Clock turn={ramp(v, 7.9, 9.2, io)} /></g></g>}
-    {show(v, 9.64, 12.65) && <g transform={`translate(0 5) scale(${io2(v, 9.7, 12.65)})`}><Calendar v={v} /></g>}
-    {show(v, 12.6, 15.0) && <g transform={`translate(0 15) scale(${pop(v, 12.65, 13) * (1 + 1.1 * ramp(v, 14.68, 14.96, inQ))})`} opacity={1 - ramp(v, 14.78, 14.96)}><Puzzle v={v} fit={ramp(v, 14.22, 14.6, io)} /></g>}
-    {show(v, 14.8, 19.85) && <g transform={`scale(${0.94 * (0.6 + 0.4 * ramp(v, 14.8, 15.0)) * (1 - ramp(v, 19.62, 19.85, inQ))})`} opacity={ramp(v, 14.8, 14.95)}><Fibres v={v} /></g>}
-    {show(v, 19.8, 23.75) && <g transform={`scale(${io2(v, 19.85, 23.75)})`}><Hill v={v} /></g>}
+  const W = wolliXY(plan, v);
+  return <g transform={`translate(${-CX} ${-HERO_Y})`}>
+    {show(v, -1, 2.45) && (() => { const o = 1 - ramp(v, 2.15, 2.35, inQ); return <><At x={186} y={1325} s={1.0 * o} rot={Math.sin(v * 5) * 6}><Dumbbell /></At><At x={800} y={1300 - Math.abs(Math.sin(v * 4)) * 12} s={1.25 * o}><Cat v={v} /></At>
+      <At x={W.x} y={W.y - 341} s={o}><g transform={`rotate(${Math.sin(v * 3) * 4} 0 190) scale(0.9)`}><Tube pts={SHAPE.q} color={RED} /><Dot s={1} color={RED} /></g></At></>; })()}
+    {show(v, 2.4, 4.72) && <At x={650} y={1104} s={1.8 * io2(v, 2.55, 4.72)} rot={Math.sin(v * 3) * 2}><Flask v={v} level={0.72} /></At>}
+    {show(v, 4.68, 6.85) && <At x={PZ.x} y={PZ.y} s={PZ.s * io2(v, 4.72, 6.8)}><Puzzle v={v} /></At>}
+    {show(v, 6.85, 9.7) && <><At x={238} y={1196} s={1.2 * io2(v, 6.95, 9.7)}><Flask v={v} level={0.72 * (1 - ramp(v, 7.9, 9.3, io))} /></At><At x={470} y={818} s={1.15 * io2(v, 7.05, 9.7)}><Clock turn={ramp(v, 7.9, 9.2, io)} /></At><Chip x={470} y={985} s={1.15 * pop(v, 8.35, 10) * (1 - ramp(v, 9.5, 9.68))} text="1 Std." bg={RED} color="#fff" /></>}
+    {show(v, 9.64, 12.65) && <At x={CAL.x + (v > 11.9 && v < 12.3 ? Math.sin(v * 60) * 7 : 0)} y={CAL.y} s={CAL.s * io2(v, 9.7, 12.6)}><Calendar v={v} /></At>}
+    {show(v, 12.6, 15.0) && <g opacity={1 - ramp(v, 14.78, 14.96)}><At x={PZ.x} y={PZ.y} s={PZ.s * pop(v, 12.75, 13) * (1 + 0.5 * ramp(v, 14.7, 14.96, inQ))}><Puzzle v={v} />{v >= 14.55 && <Piece c={0} r={1} />}</At>
+      {v < 14.55 && (() => { const [x, y] = pieceAt(v); return <At x={x} y={y} s={PZ.s * pop(v, 12.95, 12)} rot={-10 * (1 - ramp(v, 14.12, 14.5, io))}><g transform={`translate(${-(X0 + PS / 2)} ${-(Y0 + PS * 1.5)})`}><Piece c={0} r={1} /></g></At>; })()}</g>}
+    {show(v, 14.8, 19.85) && <g opacity={ramp(v, 14.8, 14.95)}><At x={FIB.x} y={FIB.y} s={(0.7 + 0.3 * ramp(v, 14.8, 15.0)) * (1 - ramp(v, 19.55, 19.8, inQ))}><Fibres v={v} /></At></g>}
+    {show(v, 19.7, 23.85) && <Hill v={v} />}
     {show(v, 23.65, 30.15) && (() => { const a = ramp(v, 24.6, 25.0, io), b = ramp(v, 26.3, 26.65, io), c = ramp(v, 27.2, 27.6, io);
       const pts = c > 0 ? mix(RING, SHAPE.check, c) : b > 0 ? mix(HEART, RING, b) : mix(SHAPE.q, HEART, a), beat = a >= 1 && b === 0 ? 1 + 0.09 * Math.max(0, Math.sin(v * 11)) : 1, ang = (v - 26.5) * 5;
-      return <g transform={`scale(${pop(v, 23.7, 12) * beat * (1 - ramp(v, 29.85, 30.1, inQ))})`}><g transform={q(a)}>
+      return <At x={655} y={985} s={1.5 * pop(v, 23.85, 12) * beat * (1 - ramp(v, 29.7, 29.95, inQ))} rot={Math.sin(v * 3) * 4 * (1 - a)}>
         {b > 0.97 && c < 0.03 && <><circle r={135} fill="#fff" /><path d={`M0 0 L${Math.sin(ang) * 84} ${-Math.cos(ang) * 84} M0 0 L${Math.sin(ang / 12) * 56} ${-Math.cos(ang / 12) * 56}`} stroke={LINE} strokeWidth={14} strokeLinecap="round" /><circle r={13} fill={LINE} /></>}
-        <Tube pts={pts} color={c > 0.5 ? LIME : RED} w={52 - 14 * b * (1 - c)} /><Dot s={1 - ramp(v, 24.55, 24.7)} color={RED} /></g></g>; })()}
-  </>;
+        <Tube pts={pts} color={c > 0.5 ? LIME : RED} w={50 - 14 * b * (1 - c)} /><Dot s={1 - ramp(v, 24.55, 24.7)} color={RED} /></At>; })()}
+  </g>;
 };
-const front = (v: number) => show(v, 8.3, 9.7) ? <g transform="translate(677 958)"><Chip x={0} y={0} s={pop(v, 8.35, 10) * (1 - ramp(v, 9.5, 9.68))} text="1 Std." bg={RED} color="#fff" /></g> : null;
+const front = (v: number) => show(v, 16.72, 18.8) ? <Plasters v={v} /> : null;
 export const Frage03: React.FC<{ guides?: boolean }> = ({ guides }) => <Reel plan={plan} guides={guides} hero={hero} front={front} />;

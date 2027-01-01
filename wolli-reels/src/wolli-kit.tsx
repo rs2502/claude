@@ -27,9 +27,15 @@ const P = {
   jump: { l1: 150, l2: 0, r1: 150, r2: 0, lean: 0 },
   pointL: { l1: 125, l2: 20, r1: 25, r2: 10, lean: -4 },
   open: { l1: 115, l2: 0, r1: 115, r2: 0, lean: 0 },
+  side: { l1: 6, l2: 4, r1: 6, r2: 4, lean: 0 }, // arms down, fits next to the frame edge
+  cheer: { l1: 168, l2: 4, r1: 168, r2: 4, lean: 0 },
   wave: { l1: 25, l2: 10, r1: 145, r2: 25, lean: 0 },
 } satisfies Record<string, Pose>;
+export type Foot = { dy: number; rot: number };
+export type Reach = { side: 1 | -1; x: number; y: number; k: number }; // hand target in video pixels, k = 0..1 blend
 export type Plan = {
+  stage?: (v: number) => { x: number; y: number; feet?: [Foot, Foot] }; // where Wolli stands; default: centre, below the graphic
+  reach?: (v: number) => Reach[];
   seconds: number; logoAt: number; vo: string; mouth: number[];
   poses: [number, keyof typeof P][]; blinks: number[]; worry: [number, number][]; jumps: [at: number, dur: number, height: number][];
   phrases: Phrase[]; source?: { from: number; to: number; text: string }[];
@@ -46,13 +52,23 @@ const poseAt = (plan: Plan, v: number): Pose => {
   return { l1: m("l1"), l2: m("l2"), r1: m("r1"), r2: m("r2"), lean: m("lean") };
 };
 export const wolliXY = (plan: Plan, v: number) => ({
-  x: CX + 48 * ramp(v, plan.logoAt - 0.3, plan.logoAt + 0.2, io),
-  y: WOLLI_Y - Math.sin(v * 2.2) * 3 - plan.jumps.reduce((a, [at, d, h]) => a + (v > at && v < at + d ? Math.sin(((v - at) / d) * Math.PI) * h : 0), 0),
+  x: plan.stage ? plan.stage(v).x : CX + 48 * ramp(v, plan.logoAt - 0.3, plan.logoAt + 0.2, io),
+  y: (plan.stage ? plan.stage(v).y : WOLLI_Y) - Math.sin(v * 2.2) * 3 - plan.jumps.reduce((a, [at, d, h]) => a + (v > at && v < at + d ? Math.sin(((v - at) / d) * Math.PI) * h : 0), 0),
 });
 const hand = (p: Pose, side: 1 | -1, extra = 0) => {
   const r = (d: number) => (d * Math.PI) / 180, a1 = (side < 0 ? p.l1 : p.r1) + extra, a2 = side < 0 ? p.l2 : p.r2;
   const sx = side * 134, ex = sx + side * Math.sin(r(a1)) * 78, ey = 20 + Math.cos(r(a1)) * 78;
   return { sx, ex, ey, hx: ex + side * Math.sin(r(a1 + a2)) * 70, hy: ey + Math.cos(r(a1 + a2)) * 70 };
+};
+
+/* two-bone arm: bends the elbow so that the hand lands on (or points at) the target */
+const reachArm = (a: ReturnType<typeof hand>, q: Reach, x: number, y: number, lean: number) => {
+  const c = Math.cos((-lean * Math.PI) / 180), s = Math.sin((-lean * Math.PI) / 180), dx = (q.x - x) / 0.92, dy = (q.y - y) / 0.92;
+  const gx = dx * c - dy * s - a.sx, gy = dx * s + dy * c - 20, L = Math.hypot(gx, gy) || 1, d = Math.min(146, Math.max(30, L)), ux = gx / L, uy = gy / L;
+  const m = (d * d + 78 * 78 - 70 * 70) / (2 * d), h = Math.sqrt(Math.max(0, 78 * 78 - m * m));
+  let nx = -uy, ny = ux; if (ny < 0) { nx = -nx; ny = -ny; } // elbow hangs down
+  const w = (p: number, t: number) => p + (t - p) * q.k;
+  return { sx: a.sx, ex: w(a.ex, a.sx + ux * m + nx * h), ey: w(a.ey, 20 + uy * m + ny * h), hx: w(a.hx, a.sx + ux * d), hy: w(a.hy, 20 + uy * d) };
 };
 
 export const Wolli: React.FC<{ plan: Plan; v: number; frame: number; gear?: React.ReactNode }> = ({ plan, v, frame, gear }) => {
@@ -61,13 +77,15 @@ export const Wolli: React.FC<{ plan: Plan; v: number; frame: number; gear?: Reac
   const lean = p.lean + (p.l2 < -100 ? Math.sin(v * 34) * 7 : 0);
   const blink = plan.blinks.some((b) => v > b && v < b + 0.12), worried = plan.worry.some(([a, b]) => v > a && v < b);
   const arms = [hand(p, -1), hand(p, 1, v > plan.logoAt ? Math.sin(v * 13) * 14 : 0)];
+  for (const q of plan.reach?.(v) ?? []) if (q.k > 0) { const i = q.side < 0 ? 0 : 1; arms[i] = reachArm(arms[i], q, x, y, lean); }
+  const feet = plan.stage?.(v).feet ?? [{ dy: 0, rot: 0 }, { dy: 0, rot: 0 }];
   return (
     <g transform={`translate(${x} ${y}) scale(0.92) rotate(${lean})`}>
       {[-55, 55].map((lx, i) => (
         <g key={i}>
-          <path d={`M${lx} 130 V250`} stroke={LINE} strokeWidth={34} strokeLinecap="round" />
-          <path d={`M${lx} 130 V250`} stroke={LIME} strokeWidth={20} strokeLinecap="round" />
-          <ellipse cx={lx + (i ? 20 : -20)} cy={256} rx={34} ry={16} fill={LIME} stroke={LINE} strokeWidth={8} />
+          <path d={`M${lx} 130 V${250 + feet[i].dy}`} stroke={LINE} strokeWidth={34} strokeLinecap="round" />
+          <path d={`M${lx} 130 V${250 + feet[i].dy}`} stroke={LIME} strokeWidth={20} strokeLinecap="round" />
+          <ellipse transform={`rotate(${feet[i].rot} ${lx} ${256 + feet[i].dy})`} cx={lx + (i ? 20 : -20)} cy={256 + feet[i].dy} rx={34} ry={16} fill={LIME} stroke={LINE} strokeWidth={8} />
         </g>
       ))}
       <rect x={-140} y={-140} width={280} height={280} rx={62} fill={LIME} stroke={LINE} strokeWidth={9} />
