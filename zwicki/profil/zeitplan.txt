@@ -10,6 +10,13 @@ Fr, 22.01.2027  Folge 08  Warum bekommst du Schluckauf?  (Lustig, gut zum Weiter
 Mo, 25.01.2027  Folge 05  Warum tut der Musikantenknochen so weh?  (Kennt jeder.)
 Mi, 27.01.2027  Folge 04  Warum schläft dein Fuß ein?  (Alltag, leicht verständlich.)
 Fr, 29.01.2027  Folge 07  Warum sticht's beim Laufen in der Seite?  (Für alle, die jetzt mit dem Laufen anfangen.)
+Mo, 01.02.2027  Folge 16  Warum steckt Gähnen an?  (Jeder gähnt mit, gut für Kommentare.)
+Mi, 03.02.2027  Folge 10  Warum trifft dich der Hexenschuss?  (Viele sind betroffen.)
+Fr, 05.02.2027  Folge 13  Warum wird dir beim Aufstehen schwarz vor Augen?  (Alltag, mit klaren Warnzeichen.)
+Mo, 08.02.2027  Folge 15  Warum werden deine Finger im Wasser schrumpelig?  (Zum Staunen.)
+Mi, 10.02.2027  Folge 12  Warum zuckt dein Augenlid?  (Kennt jeder.)
+Fr, 12.02.2027  Folge 14  Warum zuckst du beim Einschlafen?  (Gut zum Weiterschicken.)
+Mo, 15.02.2027  Folge 11  Warum sticht Eis im Kopf?  (Geht auch später, wenn es warm wird.)
 
-Je Folge: Video und Beschreibung aus ../output/ nehmen (zwickbert-0N_...), Titelbild aus titelbilder/ wählen.
+Je Folge: Video und Beschreibung aus ../output/ nehmen (zwickbert-NN_...), Titelbild aus titelbilder/ wählen.
 Danach die ersten Kommentare beantworten. Häufig genannte Stellen werden die nächsten Folgen.

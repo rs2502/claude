@@ -18,3 +18,19 @@ Nicht erneut abgeglichen, Quellen aus der Erstellung stehen in den Beschreibunge
 Einschränkungen: 01 beruht beim Selbstversuch auf einer einzigen Person, und wie genau das Geräusch entsteht, ist nicht ganz geklärt. 06: Zum Dehnen gibt es widersprüchliche Studien. 03 und 07: Die Ursachen sind Vermutungen und im Video so benannt.
 
 In den Beschreibungen ergänzt: 01 (Schmerz, Schwellung), 02 (Blase, Darm, Taubheit im Schritt, schwaches Bein), 06 (Atemnot, Brustschmerz), 09 (Warnzeichen einer Sepsis).
+
+# Folgen 10 bis 16 (01.01.2027)
+
+Abgleich durch Claude vor dem Einsprechen, wieder überwiegend anhand von Suchauszügen, ohne Fachperson. Ergebnis: Keine gesprochene Aussage widerspricht den gefundenen Quellen.
+
+| Folge | Abgeglichen | Quelle |
+|---|---|---|
+| 10 | Meist nichts kaputt, Ursache oft unklar, in Bewegung bleiben, Wärme, nach Tagen besser; Lähmung, Taubheit im Schritt, Blase: Notfall | gesundheitsinformation.de (IQWiG), Nationale VersorgungsLeitlinie Kreuzschmerz, teils über Praxis- und Ratgeberseiten |
+| 11 | Gaumen, Adern eng und dann weit, Trigeminusnerv, Zunge oder Warmes; stärkster plötzlicher Kopfschmerz: 112 | Johns Hopkins; Britannica; UCLA Health; onmeda.de und schlaganfallbegleitung.de (Subarachnoidalblutung) |
+| 12 | Stress, Müdigkeit, Koffein; Tage bis Wochen; Lid geht zu, Gesicht zuckt mit | Mayo Clinic; StatPearls NBK560595; MedlinePlus |
+| 13 | Halber bis ganzer Liter Blut, Gegensteuern, Hinsetzen, Beine anspannen, Trinken, Ohnmacht abklären | NDR; spo-saar; fortea |
+| 14 | Bis zu 70 Prozent, Ursache unbekannt, Sturz-Idee, Stress, Schlafmangel, Koffein | Sleep Foundation; PMC10590197 |
+| 15 | Nerven und enge Adern, Murmelversuch, Gegenstudie, fehlende Falten bei Nervenschaden | Kareklas 2013; Haseleu 2014 |
+| 16 | Sauerstoff widerlegt, Gruppe und Kühlung als Vermutung, Hunde | Provine 1987; Gallup; New York Times |
+
+Einschränkungen: 11 (Adern), 14 (Sturz), 15 (Grip) und 16 (Gruppe, Kühlung) sind Vermutungen und im Video so benannt. 12: MedlinePlus rät schon nach einer Woche zum Arzt, Mayo nach einigen Wochen. 13: Wie viel Trinken richtig ist, hängt bei Herz- und Nierenkranken vom Arzt ab, steht in der Beschreibung.
