@@ -1,13 +1,13 @@
 import React from "react";
 import { Audio, Sequence, staticFile } from "remotion";
 import { E11 } from "./Zwicki11";
-import { At, FPS, LINE, Pt, SKIN, VO, io, pop, ramp, rnd } from "./wolli-kit";
-import { Actor, HOT, NAVY, Person, ZwickiReel, inQ } from "./zwicki-kit";
-import { Bolt, Brain, K, OUT, Rays, Tag, show } from "./zwicki-parts";
+import { At, FPS, LINE, Pt, SKIN, VO, io, pop, ramp, rnd, win } from "./wolli-kit";
+import { Actor, HOT, NAVY, ZwickiReel, inQ } from "./zwicki-kit";
+import { Bolt, Brain, K, Rays, Tag, show } from "./zwicki-parts";
 import * as X from "./zwicki-props";
 
-/* Lively version of the first 12 seconds of episode 11: camera moves, Zwickbert takes part in every picture. v = voice seconds. */
-const END = 12.02, P = { ...E11.P, seconds: END + VO, whoosh: [0.42, 1.85, 4.68, 5.35, 7.6, 11.55], pops: [0.56, 1.44, 2.6, 5.95, 8.7, 9.6, 10.3, 10.75, 11.2], hits: [[0.56, 0.3, 14], [1.44, 0.35, 12], [4, 0.5, 24], [6.9, 0.35, 12], [11.6, 0.6, 26]] as [number, number, number][] };
+/* Lively version of the first 12 seconds (a child eats ice cream, then the pain; only then Zwickbert) of episode 11: camera moves, Zwickbert takes part in every picture. v = voice seconds. */
+const END = 12.02, LEAD = 1.4, P = { ...E11.P, lead: LEAD, seconds: END + VO + LEAD, whoosh: [1.85, 4.68, 5.35, 7.6, 11.55], pops: [-0.14, 0.56, 1.44, 2.6, 5.95, 8.7, 9.6, 10.3, 10.75, 11.2], hits: [[0.56, 0.3, 14], [1.44, 0.35, 12], [4, 0.5, 24], [6.9, 0.35, 12], [11.6, 0.6, 26]] as [number, number, number][] };
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 /* camera: [time, point x, point y, zoom]; the point is moved to the middle of the picture area */
 type Key = [number, number, number, number];
@@ -17,16 +17,34 @@ const hop = (v: number, a: number, d: number, h: number) => (v > a && v < a + d 
 const Z: React.FC<{ v: number; env: number; x: number; y: number; s: number; sq?: number; rot?: number } & Pick<React.ComponentProps<typeof Actor>, "left" | "right" | "mood" | "look" | "pinch" | "kick" | "blink">> = ({ x, y, s, sq = 0, rot = 0, left, right, ...r }) => { const l = (t?: [Pt, number][]) => t?.map(([p, k]) => [[(p[0] - x) / (1 + sq * 0.6), (p[1] - y) / (1 - sq)], k] as [Pt, number]); return <g transform={`translate(${x} ${y}) scale(${1 + sq * 0.6} ${1 - sq})`}><Actor {...r} x={0} y={-205 * s} s={s} rot={rot} left={l(left)} right={l(right)} /></g>; };
 const Speed: React.FC<{ v: number; y0: number; y1: number; o: number; dir?: number }> = ({ v, y0, y1, o, dir = 1 }) => o <= 0 ? null : <g opacity={o}>{[...Array(11)].map((_, i) => { const x = ((rnd(i) * 1500 + dir * v * (2200 + rnd(i, 2) * 1200)) % 1500 + 1500) % 1500 - 250; return <path key={i} d={`M${x} ${mix(y0, y1, rnd(i, 3))} h${150 + rnd(i, 4) * 170}`} stroke="#fff" strokeWidth={9 + rnd(i, 5) * 9} strokeLinecap="round" />; })}</g>;
 
-const Bite: React.FC<{ v: number; env: number }> = ({ v, env }) => {
-  const push = ramp(v, 0.42, 0.56, inQ), back = ramp(v, 0.15, 0.38, io) * (1 - push), cold = ramp(v, 0.6, 1.2), sh = Math.sin(v * 75) * 6 * cold, up = ramp(v, 0.8, 1.02, io);
-  const jolt = v > 0.56 ? Math.exp(-(v - 0.56) * 6) : 0, tip: Pt = [mix(430, 496, push) - back * 50 + sh, mix(1232, 1198, push) + back * 24], h = v > 1.05 ? Math.abs(Math.sin((v - 1.05) * 9.5)) * 74 : hop(v, 0.36, 0.3, 60);
-  return <g transform={cam(v, [[-1, 540, 1060, 1], [0.5, 540, 1060, 1.03], [0.75, 520, 1060, 1.06], [1.72, 530, 1060, 1.1], [2.08, 722, 905, 9]])}>
-    <At x={720 + sh + jolt * 26} y={1410} s={1.25} rot={jolt * 9}><Person v={v} c={OUT.tee} cold={cold} mood={v < 0.56 ? "ok" : v < 0.85 ? "oh" : "pain"} look={[-0.9, 0.3]} lean={push < 1 ? -5 * (1 - back) : jolt * 5} squat={cold * 0.25} hands={[[-112, -165], up > 0 ? [mix(104, 112, up), mix(-190, -330, up)] : [-20, -200]]} />
-      {up > 0.9 && <g transform="translate(0 15)" strokeLinecap="round">{[[LINE, 42], [OUT.tee.top, 24]].map(([c, w]) => <path key={c} d="M112 -330 Q104 -388 52 -408" stroke={c as string} strokeWidth={w as number} fill="none" />)}<circle cx={40} cy={-412} r={23} fill={`color-mix(in srgb, #7CCBF5 ${Math.round(cold * 100)}%, ${SKIN})`} {...K} strokeWidth={8} /></g>}</At>
-    <At x={tip[0]} y={tip[1]} s={0.5} rot={mix(28, 45, push) - back * 10}><X.Cone drip={Math.sin(v * 6) * 0.5 + 0.5} /></At>
-    {[0.56, 1.44].map((t) => <Rays key={t} x={735} y={900} k={ramp(v, t, t + 0.45)} r={110} n={11} />)}
-    {[0, 1, 2].map((i) => { const t = 0.96 + i * 0.16, k = pop(v, t, 8) * (1 - ramp(v, 1.68, 1.8)); return <Bolt key={i} x={[560, 842, 868][i] + sh} y={[838, 800, 925][i] + Math.sin(v * 26 + i) * 9} s={k * (1.35 + 0.4 * Math.max(0, Math.sin(v * 15 + i)))} r={[-30, 28, 62][i]} c={HOT} />; })}
-    <Z v={v} env={env} x={288 + push * 24} y={1425 - h} s={0.84} sq={back * 0.16 - (h > 8 ? 0.07 : -0.05)} rot={back * -12 + push * 7} mood="sly" look={[0.8, -0.2]} pinch={0.9} kick={Math.sin(v * 20) * (v > 1.05 ? 1 : 0)} right={[[[tip[0] + 8, tip[1] - 34], 1]]} />
+/* a child, about 620 high, feet at 0/0. tip/rot = ice cream cone in the hand; lick, open 0..1; cold climbs from the mouth to the forehead */
+const FACE = "M-152 -452 Q-158 -292 0 -290 Q158 -292 152 -452 Q150 -560 0 -566 Q-150 -560 -152 -452 Z", ICE = "#7CCBF5";
+const Kid: React.FC<{ v: number; tip: Pt; rot: number; open: number; lick: number; chew: number; mood: "joy" | "yum" | "oh" | "pain"; look: Pt; cold: number; up: number; tilt: number; knees: number; bite: number }> = ({ v, tip, rot, open, lick, chew, mood, look, cold, up, tilt, knees, bite }) => {
+  const hand: Pt = [mix(104, 88, up), mix(-150, -508, up)], arm = (x: number, h: Pt, bow: number) => `M${x} -262 Q${(x + h[0]) / 2 + bow} ${(h[1] - 262) / 2 + 26} ${h[0]} ${h[1]}`, limb = (d: string) => <><path d={d} stroke={LINE} strokeWidth={50} fill="none" strokeLinecap="round" /><path d={d} stroke={SKIN} strokeWidth={31} fill="none" strokeLinecap="round" /></>;
+  return <>{[-1, 1].map((q) => <g key={q}>{limb(`M${q * 40} -120 Q${q * (46 - knees * 40)} -62 ${q * (48 + knees * 14)} -22`)}<path d={`M${q * (48 + knees * 14) - 40} 0 q-4 -40 34 -40 q46 0 48 40 Z`} fill="#fff" {...K} /></g>)}
+    <path d="M-84 -176 L-92 -88 H-8 L0 -120 L8 -88 H92 L84 -176 Z" fill="#3C6FD1" {...K} /><path d="M-70 -296 Q-98 -230 -88 -160 H88 Q98 -230 70 -296 Z" fill="#35B58A" {...K} />{[-232, -196].map((y) => <path key={y} d={`M-88 ${y} H88`} stroke="#fff" strokeWidth={13} />)}
+    {up < 0.05 && <>{limb(arm(72, hand, 26))}<circle cx={hand[0]} cy={hand[1]} r={25} fill={SKIN} {...K} /></>}
+    <g transform={`rotate(${tilt} 0 -300)`}>
+      <path d="M-170 -410 Q-206 -610 0 -622 Q206 -610 170 -410 Q150 -366 120 -380 H-120 Q-150 -366 -170 -410 Z" fill="#D9822B" {...K} strokeWidth={11} /><path d="M-20 -612 Q-34 -668 18 -676 M12 -612 Q22 -648 62 -650" stroke={LINE} strokeWidth={13} fill="none" strokeLinecap="round" />
+      {[-1, 1].map((q) => <ellipse key={q} cx={q * 156} cy={-414} rx={25} ry={32} fill={SKIN} {...K} />)}<path d={FACE} fill={SKIN} {...K} strokeWidth={11} /><clipPath id="kidface"><path d={FACE} /></clipPath>
+      {cold > 0 && <g clipPath="url(#kidface)"><path d={`M-180 -270 V${-300 - cold * 300} q45 -24 90 0 t90 0 t90 0 t90 0 V-270 Z`} fill={ICE} opacity={0.9} /></g>}<path d={FACE} fill="none" {...K} strokeWidth={11} />
+      <path d="M-154 -470 Q-120 -520 -86 -512 Q-40 -540 -4 -512 Q50 -546 92 -512 Q134 -524 154 -470 Q156 -590 0 -596 Q-156 -590 -154 -470 Z" fill="#D9822B" stroke="#D9822B" strokeWidth={13} /><path d="M-154 -470 Q-120 -520 -86 -512 Q-40 -540 -4 -512 Q50 -546 92 -512 Q134 -524 154 -470" fill="none" {...K} />
+      {cold < 0.5 && [-1, 1].map((q) => <ellipse key={q} cx={q * (106 + chew * 6)} cy={-366} rx={27 + chew * 9} ry={18 + chew * 8} fill="#F79A8B" opacity={0.85} />)}
+      {[-62, 62].map((x) => mood === "pain" ? <path key={x} d={x < 0 ? "M-90 -446 L-42 -424 L-90 -400" : "M90 -446 L42 -424 L90 -400"} stroke={LINE} strokeWidth={14} fill="none" strokeLinecap="round" strokeLinejoin="round" /> : mood === "yum" ? <path key={x} d={`M${x - 30} -416 q30 -36 60 0`} stroke={LINE} strokeWidth={13} fill="none" strokeLinecap="round" /> : <g key={x}><ellipse cx={x} cy={-426} rx={34} ry={mood === "oh" ? 44 : 38} fill="#fff" {...K} /><circle cx={x + look[0] * 13} cy={-426 + look[1] * 14} r={mood === "oh" ? 11 : 20} fill={LINE} /><circle cx={x + look[0] * 13 - 6} cy={-433 + look[1] * 14} r={mood === "oh" ? 4 : 7} fill="#fff" /></g>)}
+      {mood === "pain" ? <><path d="M-48 -328 Q-48 -362 0 -362 Q48 -362 48 -328 Q48 -312 0 -312 Q-48 -312 -48 -328 Z" fill="#fff" {...K} /><path d="M-46 -336 H46 M-18 -360 V-314 M18 -360 V-314" stroke={LINE} strokeWidth={7} /></>
+        : open > 0.06 ? <><ellipse cx={-6} cy={-340} rx={28 + open * 26} ry={9 + open * 31} fill="#7A2339" {...K} />{lick > 0 && <g transform={`translate(-22 ${-334}) rotate(${18 + Math.sin(v * 16) * 9})`}><path d={`M-20 0 Q${-28 - lick * 52} ${8} ${-30 - lick * 62} 22 Q${-20 - lick * 30} 52 14 20 Z`} fill="#F26D7E" {...K} strokeWidth={8} /></g>}</>
+        : mood === "oh" ? <ellipse cy={-336} rx={15} ry={17} fill={LINE} /> : <><path d={`M${-44 - chew * 4} ${-352 + chew * 6} Q0 ${-306 - chew * 10} ${44 + chew * 4} ${-352 + chew * 6}`} stroke={LINE} strokeWidth={12} fill="none" strokeLinecap="round" /><ellipse cx={38} cy={-334} rx={13} ry={10} fill="#FFF3C9" {...K} strokeWidth={6} /></>}</g>
+    <At x={tip[0]} y={tip[1]} s={0.56} rot={rot}><X.Cone bite={bite} drip={Math.sin(v * 5) * 0.5 + 0.5} /></At>{limb(arm(-72, [tip[0] + 6, tip[1] - 46], -34))}<circle cx={tip[0] + 6} cy={tip[1] - 46} r={27} fill={SKIN} {...K} />
+    {up >= 0.05 && <>{limb(`M72 -262 Q${mix(150, 232, up)} ${mix(-200, -330, up)} ${hand[0]} ${hand[1]}`)}<circle cx={hand[0]} cy={hand[1]} r={28} fill={SKIN} {...K} /></>}</>;
+};
+const Bite: React.FC<{ v: number; env: number }> = ({ v }) => {
+  const l1 = win(v, -1.15, -0.72, 0.16), b = win(v, -0.32, -0.08, 0.16), pain = v >= 0.56, cold = ramp(v, 0.5, 1.25), up = ramp(v, 0.58, 0.8, io), jolt = [0.56, 1.44].reduce((a, t) => a + (v >= t ? Math.exp(-(v - t) * 6) : 0), 0), sh = pain ? Math.sin(v * 78) * 5 : 0, drop = ramp(v, 0.56, 0.78, io);
+  const chew = v > 0 && v < 0.34 ? Math.abs(Math.sin(v * 19)) : 0, near = Math.max(l1 * 0.6, b), tip: Pt = [mix(mix(-150, -14, near), -176, drop), mix(mix(-172, -84, Math.min(1, near * 1.5)), -150, drop) - l1 * 14 * Math.sin(v * 16)], joy = v < 0.3 ? Math.abs(Math.sin(v * 7)) * 14 * (1 - b) : 0;
+  return <g transform={cam(v, [[-1.5, 540, 1060, 1], [-0.1, 540, 1060, 1.04], [0.56, 540, 1040, 1.07], [0.72, 540, 1030, 1.14], [1.72, 540, 1030, 1.18], [2.08, 540, 860, 9]])}>
+    <ellipse cx={540} cy={1424} rx={190} ry={17} fill="#D9A24E" opacity={0.35} />
+    <g transform={`translate(${540 + sh} ${1420 - joy}) rotate(${pain ? jolt * 6 : Math.sin(v * 7) * 2}) scale(${1 + b * 0.03} ${1 - b * 0.04 - jolt * 0.07})`}><Kid v={v} tip={tip} rot={mix(mix(-16, 0, near), -34, drop)} open={Math.max(b, l1 * 0.45)} lick={l1} chew={chew} mood={pain ? "pain" : v > 0.32 ? "oh" : v > -0.05 || (v > -0.66 && v < -0.4) ? "yum" : "joy"} look={v > 0.3 ? [0, -0.5] : [-0.8, 0.55]} cold={cold} up={up} tilt={-l1 * 9 - b * 4 + (pain ? 5 : 0)} knees={drop} bite={v > -0.12 ? 0.6 : 0} /></g>
+    {[0.56, 1.44].map((t) => <Rays key={t} x={540} y={930} k={ramp(v, t, t + 0.45)} r={225} n={13} />)}
+    {[0, 1, 2, 3].map((i) => { const t = [0.6, 0.78, 1.1, 1.44][i], k = pop(v, t, 8) * (1 - ramp(v, 1.68, 1.8)); return <Bolt key={i} x={[318, 765, 300, 790][i] + sh} y={[850, 850, 985, 980][i] + Math.sin(v * 26 + i) * 8} s={k * (1.6 + 0.5 * Math.max(0, Math.sin(v * 15 + i)))} r={[-35, 35, -65, 65][i]} c={HOT} />; })}
   </g>;
 };
 const BrainGuy: React.FC<{ v: number; cold: number; happy: number }> = ({ v, cold, happy }) => <><path d={`M-52 120 V200 M52 120 V200`} stroke={LINE} strokeWidth={34} strokeLinecap="round" /><path d="M-52 120 V200 M52 120 V200" stroke="#FF9DB8" strokeWidth={17} strokeLinecap="round" /><path d="M-52 204 h-34 M52 204 h34" stroke={LINE} strokeWidth={32} strokeLinecap="round" /><g transform="scale(1.95)"><Brain />{cold > 0 && <ellipse cx={-6} cy={-12} rx={104} ry={84} fill="#8FD6FF" opacity={cold * 0.55} style={{ mixBlendMode: "multiply" }} />}</g>
@@ -82,6 +100,6 @@ const Vessel: React.FC<{ v: number; env: number }> = ({ v, env }) => {
   </g>;
 };
 const scene = (v: number, env: number) => <>{v < 2.08 && <Bite v={v} env={env} />}{show(v, 1.95, 4.95) && <Freeze v={v} env={env} />}{show(v, 4.68, 7.82) && <Mouth v={v} env={env} />}{v >= 7.64 && <Vessel v={v} env={env} />}</>;
-const Snd: React.FC<{ at: number; src: string; vol: number }> = ({ at, src, vol }) => <Sequence from={Math.round((at + VO) * FPS)}><Audio src={staticFile(src)} volume={vol} /></Sequence>;
+const Snd: React.FC<{ at: number; src: string; vol: number }> = ({ at, src, vol }) => <Sequence from={Math.round((at + VO + LEAD) * FPS)}><Audio src={staticFile(src)} volume={vol} /></Sequence>;
 export const Zwicki11probe: React.FC<{ guides?: boolean }> = ({ guides }) => <><ZwickiReel plan={P} guides={guides} scene={scene} /><Snd at={3.98} src="sfx-crack.wav" vol={0.6} /><Snd at={6.86} src="sfx-crack.wav" vol={0.35} /><Snd at={9.2} src="sfx-crack.wav" vol={0.15} /></>;
 Zwicki11probe.displayName = String(Math.round(P.seconds * FPS));
