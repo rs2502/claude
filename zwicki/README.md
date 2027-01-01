@@ -1,6 +1,6 @@
 # „Warum zwickt's?“ mit Zwickbert (Entwurf, Stand 01.01.2027)
 
-**Die Figur heißt seit 01.01.2027 „Zwickbert“** (Vorschlag des Nutzers, endgültige Bestätigung steht noch aus; die Videos in `output/` zeigen noch „ZWICKI ERKLÄRT“; im Code „ZWICKBERT ERKLÄRT“, steht einmal in `src/Zwicki.tsx` als `TITLE`). „Zwicki“ ist nur noch der Arbeitsname in Code, Tönen und Ordner und darf nirgends sichtbar oder zu hören sein.
+**Die Figur heißt seit 01.01.2027 „Zwickbert“** (vom Nutzer bestätigt; alle neun Videos zeigen den neuen Namen; im Bild „ZWICKBERT ERKLÄRT“, steht einmal in `src/Zwicki.tsx` als `TITLE`). „Zwicki“ ist nur noch der Arbeitsname in Code, Tönen und Ordner und darf nirgends sichtbar oder zu hören sein.
 - Grund: Zwicki ist schon die Hauptfigur von ZwergeZauber.de und das Maskottchen von Kartenzwicker.com. Verworfen: Zwicko (zwei Kinderbücher), Zwicker (Nachname, Marken), Zwixxdi, Zwicksdie, Zwickolin.
 - Eigene Recherche vom 01.01.2027, keine Rechtsberatung: „Zwickbert“ ohne Treffer bei Marken (DE, EU, CH, international), zwickbert.de nicht registriert, kein Instagram-Profil gefunden; nur Spitznamen und ein kleiner YouTube-Kanal @ZWICKBERT. „Warum zwickt's?“: keine Marke, warumzwickts.de nicht registriert, @warumzwickts bei Instagram, TikTok und YouTube nicht gefunden. Der Nutzer will keinen Anwalt beauftragen.
 
