@@ -1,0 +1,15 @@
+Zeitplan: Mo, Mi, Fr um 18 Uhr (Vorschlag zum Ausprobieren, nach drei Wochen an den eigenen Zahlen prüfen)
+Inhalt am 01.01.2027 mit Quellen abgeglichen, siehe ../PRUEFUNG.md. Meldet jemand einen Fehler, Folge prüfen und notfalls löschen.
+
+Mo, 11.01.2027  Folge 01  Warum knacken deine Gelenke?  (Kennt jeder, guter Einstieg. Oben im Profil anheften.)
+Mi, 13.01.2027  Folge 03  Warum kommt Muskelkater erst am nächsten Tag?  (Passt zu den Neujahrsvorsätzen.)
+Fr, 15.01.2027  Folge 09  Warum bekommst du Gänsehaut?  (Passt zur Kälte.)
+Mo, 18.01.2027  Folge 06  Warum bekommst du nachts Wadenkrämpfe?  (Viele sind betroffen.)
+Mi, 20.01.2027  Folge 02  Warum bist du morgens größer als abends?  (Zum Staunen und Nachmessen.)
+Fr, 22.01.2027  Folge 08  Warum bekommst du Schluckauf?  (Lustig, gut zum Weiterschicken.)
+Mo, 25.01.2027  Folge 05  Warum tut der Musikantenknochen so weh?  (Kennt jeder.)
+Mi, 27.01.2027  Folge 04  Warum schläft dein Fuß ein?  (Alltag, leicht verständlich.)
+Fr, 29.01.2027  Folge 07  Warum sticht's beim Laufen in der Seite?  (Für alle, die jetzt mit dem Laufen anfangen.)
+
+Je Folge: Video und Beschreibung aus ../output/ nehmen (zwickbert-0N_...), Titelbild aus titelbilder/ wählen.
+Danach die ersten Kommentare beantworten. Häufig genannte Stellen werden die nächsten Folgen.

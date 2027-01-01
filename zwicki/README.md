@@ -28,4 +28,8 @@ Eigenes Instagram-Format, falls die Praxis die Wolli-Reels nicht übernimmt. **N
 In jede Beschreibung:
 > Dieses Video informiert allgemein und ersetzt keine ärztliche oder physiotherapeutische Untersuchung, Diagnose oder Behandlung. Bei starken, neuen oder anhaltenden Beschwerden lass dich bitte ärztlich untersuchen.
 
-Der Hinweis macht falsche Aussagen nicht wett: Jede Folge fachlich gegenlesen lassen, Quellen notieren, Text und Impressum einmal rechtlich prüfen lassen.
+Der Hinweis macht falsche Aussagen nicht wett: Jede Folge vor dem Veröffentlichen mit Quellen abgleichen und in `PRUEFUNG.md` festhalten (der Nutzer hat keine Fachperson zum Gegenlesen), Text und Impressum einmal rechtlich prüfen lassen.
+
+
+## Profil @warumzwickts (Stand 01.01.2027)
+`profil/`: Profilbild (Code `src/ZwickbertProfil.tsx`), Profiltext, Zeitplan (Start 11.01.2027, Mo/Mi/Fr), Titelbilder und Vorschau. Die Reihenfolge ist so gewählt, dass im Raster keine gleichen Farben nebeneinander liegen.

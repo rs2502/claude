@@ -9,7 +9,9 @@ import { Zwicki06 } from "./Zwicki06";
 import { Zwicki07 } from "./Zwicki07";
 import { Zwicki08 } from "./Zwicki08";
 import { Zwicki09 } from "./Zwicki09";
+import { ZwickbertProfil } from "./ZwickbertProfil";
 registerRoot(() => <>
+  <Composition id="ZwickbertProfil" component={ZwickbertProfil} durationInFrames={1} fps={30} width={1080} height={1080} />
   <Composition id="ZwickiSheet" component={ZwickiSheet} durationInFrames={1} fps={30} width={1920} height={1000} />
   <Composition id="ZwickiOpening" component={ZwickiOpening} durationInFrames={ZWICKI_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ guides: false }} />
   <Composition id="Zwicki01" component={Zwicki01} durationInFrames={ZWICKI01_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ guides: false }} />
