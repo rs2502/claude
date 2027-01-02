@@ -141,7 +141,7 @@ const Help: React.FC<{ v: number; env: number }> = ({ v, env }) => {
   const inn = pop(v, 19.05, 13), sh = Math.sin(v * 78) * 5, z = ramp(v, 19.2, 19.5), go = ramp(v, 19.74, 20, io);
   return <g transform={cam(v, [[19, 540, 1060, 1], [20.05, 520, 1040, 1.06], [20.3, 430, 1090, 5]])}><g transform={`translate(${400 + sh} ${1420 + 900 * (1 - inn)}) scale(0.95)`}><Kid v={v} tip={[-176, -150]} rot={-34} open={0} lick={0} chew={0} mood={v > 19.75 ? "oh" : "pain"} look={[1, -0.3]} cold={0} frost={1} up={1} tilt={5} knees={1} bite={0.6} /></g>
     {[0, 1].map((i) => <Bolt key={i} x={[190, 590][i] + sh} y={[880, 860][i] + Math.sin(v * 26 + i) * 9} s={1.5 * pop(v, 19.2, 11)} r={[-35, 35][i]} c={HOT} />)}
-    <Z v={v} env={env} x={mix(mix(1230, 775, z), 402, go)} y={mix(1425, 1112, go) - Math.sin(go * Math.PI) * 170 - Math.sin(z * Math.PI) * 190} s={mix(0.72, 0.02, go)} rot={(1 - z) * 50 - go * 360} look={[-0.9, -0.2]} left={[[[640, 1120], z * (1 - ramp(go, 0, 0.1))]]} pinch={0} kick={Math.sin(v * 20) * 0.6} /></g>;
+    <Z v={v} env={env} x={mix(1230, 775, z) + 480 * go} y={1425 - Math.sin(z * Math.PI) * 190} s={0.72} rot={(1 - z) * 50 } look={[-0.9, -0.2]} left={[[[640, 1120], z * (1 - ramp(go, 0, 0.1))]]} pinch={0} kick={Math.sin(v * 20) * 0.6} /></g>;
 };
 /* the tongue lifts Zwickbert against the frozen palate, and the ice melts */
 const Tongue: React.FC<{ v: number; env: number; t: Text11 }> = ({ v, env, t }) => {
