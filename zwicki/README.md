@@ -68,3 +68,11 @@ Notruf im Video nur, wenn das Thema selbst ein Notfall sein kann; bei harmlosen 
 Nach einer ausführlichen Videoanalyse: 33 statt 40 Sekunden. Der Schmerz ist im ersten Bild da, Twingebert steht von Anfang an daneben, das Gehirn friert vor Sekunde 2 ein, „Nope!“ löst bei Sekunde 3 auf. Danach Blick aus dem Mund heraus, das Eis kommt hereingerast. Neue vollständige Aufnahme: `assets/zwicki-11-en2-vo.mp3` (503 Credits). Schluss: „Pinch that heart! Your body's got more secrets. Follow me!“, Herz und Folgen-Knopf größer, Hinweis ruhiger (`quiet` in `ZPlan`), stumme Schlusskarte nur noch rund 1,5 s. Technik: `reel(…, intro, tail)` in `src/Zwicki11scene.tsx`, Anfangsbilder `Pain` und `MouthIn` in `src/Zwicki11start.tsx`. Erstes Bild je Folge: der verrückteste Moment, jedes Mal aus einem anderen Blickwinkel.
 
 Erstes Bild schlicht halten: normales Kind, Eis in der Hand, kalte Stirn, Schmerz. Keine Zacken um den Kopf (sah nach Federschmuck aus), kein Eisblock (nicht verstanden), Figur springt nicht in den Kopf (Rückmeldungen vom 02.01.2027). Vorlage des Nutzers umgesetzt: zugekniffene Augen schon im ersten Bild, Eiskristalle auf der Stirn, Atemwolke, kleine Eissplitter, großes Kind, Twingebert mit Schatten daneben.
+
+## Englische Folgen nach den Startbild-Vorlagen (02.01.2027)
+
+- Vorlagen des Nutzers: `vorlagen/`. Jedes Startbild wird danach im Code neu gezeichnet und bewegt.
+- Gemeinsamer Baukasten: `src/zwicki-boy.tsx`. `Boy` ist ein Kind mit frei beweglichen Armen und Beinen, `episode()` setzt Szenen, Übergänge, Geräusche und den Schluss zusammen, `cover()` macht das Titelbild.
+- Folgen: `src/Zwicki01en.tsx` bis `Zwicki09en.tsx` und `Zwicki11en.tsx`, fertige Dateien in `englisch/`.
+- Regel: Dinge groß zeichnen. Im Körperinneren füllt das Bild fast die ganze Breite.
+- Regel: viele Geräusche, rund 25 bis 30 pro Folge, jeweils genau auf der Bewegung. Die 22 Geräusche liegen in `assets/sfx/` (ElevenLabs) und müssen nach `public/sfx/` des Remotion-Projekts kopiert werden.

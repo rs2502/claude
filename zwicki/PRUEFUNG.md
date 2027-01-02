@@ -58,3 +58,21 @@ Einschränkungen: 19: Der Roboter kitzelt mit Verzögerung mehr, nicht zwingend 
 | Sudden worst headache: emergency | aus der deutschen Folge 11 übernommen, nicht neu abgeglichen |
 
 Nachtrag 01.01.2027: „brain freeze“ / „Hirnfrost“ und „trigeminal nerve“ / „Trigeminusnerv“ in Folge 11 ergänzt, abgeglichen mit den Suchauszügen von Johns Hopkins Medicine („How to Ease Brain Freeze“) und Britannica („What Causes Brain Freeze?“); die Seiten selbst wurden dabei nicht neu geöffnet.
+
+## Neun englische Folgen (02.01.2027)
+
+Abgleich durch Claude, überwiegend anhand von Suchauszügen und der schon geprüften deutschen Folgen, ohne Fachperson. Keine gesprochene Aussage widerspricht den gefundenen Quellen.
+
+| Folge | Abgeglichen | Quelle |
+|---|---|---|
+| foot-asleep | nerve squashed rather than blood flow ("mostly") | Harvard Health, Cleveland Clinic |
+| goosebumps | hair muscle, fur, same (sympathetic) nerves with feelings | Shwartz 2020, Harvard Health |
+| side-stitch | cause unknown, about 7 in 10 runners, lining as main suspect | Morton und Callister 2015 |
+| hiccups | diaphragm, vocal cords, 68 years, no proven trick | Cochrane 2013, Guinness |
+| calf-cramp | magnesium often not the reason, cause unknown, stretching | Cochrane 2020, Hallegraeff 2012 |
+| funny-bone | ulnar nerve, little finger | Cleveland Clinic |
+| knuckles-crack | gas bubble, about 20 minutes, one-hand experiment | Kawchuk 2015, Unger 1998 |
+| taller-in-the-morning | about 19 mm a day, up to two inches in space | Tyrrell 1985, NASA |
+| sore-muscles | lactate gone after about an hour, fibre damage, peak 1 to 3 days | PMC10716961, Cheung 2003 |
+
+Einschränkungen: Der Selbstversuch bei knuckles-crack ist eine einzelne Person, steht so in der Beschreibung. Der Hinweis auf dunklen Urin (sore-muscles) ist allgemein bekanntes Warnzeichen und wurde hier nicht neu abgeglichen.

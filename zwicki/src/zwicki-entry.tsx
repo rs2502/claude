@@ -1,3 +1,4 @@
+import React from "react";
 import { Composition, registerRoot } from "remotion";
 import { ZWICKI_FRAMES, ZwickiOpening, ZwickiSheet } from "./Zwicki";
 import { ZWICKI01_FRAMES, Zwicki01 } from "./Zwicki01";
@@ -13,6 +14,15 @@ import { Zwicki10 } from "./Zwicki10";
 import { Zwicki11 } from "./Zwicki11";
 import { Cover11 } from "./Zwicki11scene";
 import { Zwicki11en } from "./Zwicki11en";
+import { Cover01en, Zwicki01en } from "./Zwicki01en";
+import { Cover02en, Zwicki02en } from "./Zwicki02en";
+import { Cover03en, Zwicki03en } from "./Zwicki03en";
+import { Cover06en, Zwicki06en } from "./Zwicki06en";
+import { Cover04en, Zwicki04en } from "./Zwicki04en";
+import { Cover05en, Zwicki05en } from "./Zwicki05en";
+import { Cover07en, Zwicki07en } from "./Zwicki07en";
+import { Cover08en, Zwicki08en } from "./Zwicki08en";
+import { Cover09en, Zwicki09en } from "./Zwicki09en";
 import { Zwicki12 } from "./Zwicki12";
 import { Zwicki13 } from "./Zwicki13";
 import { Zwicki14 } from "./Zwicki14";
@@ -39,4 +49,5 @@ registerRoot(() => <>
   {[Zwicki03, Zwicki04, Zwicki05, Zwicki06, Zwicki07, Zwicki08, Zwicki09, Zwicki10, Zwicki11, Zwicki12, Zwicki13, Zwicki14, Zwicki15, Zwicki16, Zwicki17, Zwicki18, Zwicki19, Zwicki20, Zwicki21, Zwicki22, Zwicki23].map((C, i) => <Composition key={i} id={`Zwicki${String(i + 3).padStart(2, "0")}`} component={C} durationInFrames={Number(C.displayName)} fps={30} width={1080} height={1920} defaultProps={{ guides: false }} />)}
   {([["Cover11", ["Hirnfrost?"]], ["Cover11en", ["Brain", "freeze?"]]] as const).map(([id, t]) => <Composition key={id} id={id} component={Cover11} durationInFrames={9} fps={30} width={1080} height={1920} defaultProps={{ t: [...t] }} />)}
   <Composition id="Zwicki11en" component={Zwicki11en} durationInFrames={Number(Zwicki11en.displayName)} fps={30} width={1080} height={1920} defaultProps={{ guides: false }} />
+  {([["01", Zwicki01en, Cover01en], ["02", Zwicki02en, Cover02en], ["03", Zwicki03en, Cover03en], ["06", Zwicki06en, Cover06en], ["04", Zwicki04en, Cover04en], ["05", Zwicki05en, Cover05en], ["07", Zwicki07en, Cover07en], ["08", Zwicki08en, Cover08en], ["09", Zwicki09en, Cover09en]] as const).map(([n, C, Q]) => <React.Fragment key={n}><Composition id={`Zwicki${n}en`} component={C} durationInFrames={Number(C.displayName)} fps={30} width={1080} height={1920} defaultProps={{ guides: false }} /><Composition id={`Cover${n}en`} component={Q} durationInFrames={9} fps={30} width={1080} height={1920} /></React.Fragment>)}
 </>);
