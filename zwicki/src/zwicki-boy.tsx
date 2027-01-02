@@ -59,8 +59,8 @@ const R = (v: number, at: number) => ramp(v, at, at + 0.45, io) * 1400;
 export const episode = ({ n, words, mouth, script, scenes, last, sfx, hits = [], pops = [], source, de }: More) => {
   const T = timer(words), pinch = T(de ? "Zwick" : "Pinch"), L = (w: string) => timer(words.filter((q) => q[1] >= pinch))(w), end = de ? L("mir") + 0.42 : T("me") + 0.42, like = de ? L("Herz") : T("heart"), follow = de ? L("Folge") : T("Follow"), lead = 0.35, tail = de ? Math.min(1.9, 29.95 - lead - end) : 1.45, secrets = de ? [L("Körper"), L("mehr"), L("Geheimnisse")] : [T("body's"), T("more"), T("secrets")];
   const bg: Chapter[] = [...scenes.map((q, i): Chapter => [i ? q.at : -9, ...q.c]), [pinch - 0.1, ...last]], base = plan(+n, words, mouth, end, script, bg, { lang: de ? DE2 : EN, quiet: true, vo: `zwicki-${n}-${de ? "de2" : "en"}-vo.mp3`, source });
-  const P: ZPlan = { ...base, lead, seconds: Math.round((end + tail + lead) * FPS) / FPS, pops: [...pops, pinch - 0.05, like + 0.12, follow - 0.22, follow + 0.08, ...secrets], whoosh: [...base.whoosh, follow - 0.3], hits: [...hits, [like + 0.12, 0.3, 10], [follow + 0.08, 0.35, 14]] };
-  const all: Snd[] = [...sfx, ["squeak", like - 0.3, 0.3], ["sparkle", like + 0.12, 0.45], ["boing", follow + 0.06, 0.4], ["sparkle", end, 0.4]];
+  const P: ZPlan = { ...base, lead, soft: de ? 0.5 : 1, seconds: Math.round((end + tail + lead) * FPS) / FPS, pops: [...pops, pinch - 0.05, like + 0.12, ...(de ? [follow - 0.4] : [follow - 0.22, follow + 0.08]), ...secrets], whoosh: [...base.whoosh, follow - (de ? 0.5 : 0.3)], hits: [...hits, [like + 0.12, 0.3, 10], [follow + 0.08, 0.35, 14]] };
+  const all: Snd[] = [...sfx, ["squeak", like - 0.3, 0.3], ["sparkle", like + 0.12, 0.45], ["boing", de ? end - 0.02 : follow + 0.06, de ? 0.3 : 0.4], ["sparkle", end, 0.4]];
   const scene = (v: number, env: number) => {
     let i = 0; while (i < scenes.length - 1 && v >= scenes[i + 1].at) i++;
     const out = v >= pinch - 0.1, cut = out ? pinch - 0.1 : scenes[i].at, r = i || out ? R(v, cut) : 1400, old = out ? scenes[i] : scenes[i - 1], open = r < 1390, id = `w${n}`;
