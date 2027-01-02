@@ -83,6 +83,7 @@ Erstes Bild schlicht halten: normales Kind, Eis in der Hand, kalte Stirn, Schmer
 Fertige Dateien in `deutsch/`: Video, Titelbild und Beschreibung je Folge. Die alten Fassungen in `output/` und die englischen in `englisch/` bleiben unverändert.
 - Code: `src/ZwickiNNde.tsx` (Folge 10 = Nummer 11 im Code), angemeldet in `src/zwicki-de-entry.tsx`. Die Figuren und Bildteile kommen aus den englischen Dateien.
 - **Regel vom Nutzer (02.01.2027): Stimme und Sprechweise nie eigenständig verändern.** Vor neuen Aufnahmen fragen, erst eine Probe schicken und mit der vertrauten Aufnahme vergleichen (Tonhöhe, Klang). Die `de2`-Aufnahmen klingen höher und aufgeregter (etwa 180 statt 160 Hz) und sind vom Nutzer nicht freigegeben.
+- **Texte und Aufbau nach dem Produktionsbriefing bleiben; kein Zurück zu den alten Texten** (Nutzer, 02.01.2027). Die ruhigere Probe `assets/hoerprobe/folge1_neue-probe.mp3` wurde nicht gewählt, Maßstab ist der Klang der alten Aufnahme. Die Rohaufnahmen `assets/de2-roh/` ohne die 6 % Beschleunigung liegen messbar näher daran.
 - Stimme: Rumble Rufus, Aufnahmen `assets/zwicki-NN-de2-vo.mp3`, Wortzeiten `src/zwicki-NN-de2-words.json`. Nicht neu erzeugen.
 - Banner „ZWICKBERT ERKLÄRT“ überall gleich, rot mit weißem Rand. Hinweis am Ende im festen Wortlaut des Briefings.
 - `Sc.cam` = Nahaufnahme um einen festen Punkt. Der Punkt liegt bei starkem Zoom über dem Bild, damit nichts in die Schrift wächst. `Sc.free` = Zwickbert bleibt dabei stehen.
