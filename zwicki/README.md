@@ -96,3 +96,4 @@ Fertige Dateien in `deutsch/`: Video, Titelbild und Beschreibung je Folge. Die a
 - Die Anfänge der Folgen 1 bis 9 sind nach den Startbildern des Nutzers gezeichnet (`SCENES[0]` in `ZwickiNNde.tsx`): großer Junge, eine klare Handlung mit den Händen, Zwickbert spielt mit, wenig Kleinkram. Der Gag der Folge (alter Arzt, schnarchender Fuß, Dose) kommt erst danach.
 - `Boy` hat dafür die Option `hands` (`fist`, `grip`, `open` mit Richtung in Grad). Ohne die Option bleibt die Zeichnung wie in den englischen Folgen.
 - Querlinien an der Messlatte nur gepunktet und die Messlatte höher als die Linie, sonst sieht es wie ein Galgen aus.
+- Stand 02.01.2027: Alle zehn MP4 in `deutsch/` enthalten die Aufnahmen im Originaltempo und die neuen Anfänge (Folge 10 unverändert im Bild).
