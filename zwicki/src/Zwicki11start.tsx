@@ -31,9 +31,9 @@ export const Pain: React.FC<{ v: number; env: number; open: number }> = ({ v, en
   return r >= 1300 ? null : <g clipPath="url(#pain)"><clipPath id="pain"><path clipRule="evenodd" d={`M-900 -900 H2000 V2900 H-900 Z M${540 - r} 1060 a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0 Z`} /></clipPath>
     <g transform={cam(v, [[-1, 540, 1060, 1], [open - 0.45, 540, 1060, 1.04], [open + 0.3, 440, 930, 1.9]])}>
       <ellipse cx={440} cy={1424} rx={195} ry={18} fill={NAVY} opacity={0.3} />
-      <g transform={`translate(${440 + sh} 1420) rotate(${beat * 4}) scale(${1 + beat * 0.03} ${1 - beat * 0.04})`}><Kid v={v} tip={[-172, -160]} rot={-34} open={0} lick={0} chew={0} mood={hurt ? "pain" : "shock"} look={[0, 0]} cold={1} up={1} tilt={5 + Math.sin(v * 9) * 2} knees={1} bite={0.4} frost={1} /></g>
-      {[0, 1].map((i) => <Bolt key={i} x={[180, 700][i] + sh} y={[790, 790][i] + Math.sin(v * 26 + i) * 9} s={1.7 + 0.4 * beat} r={[-35, 35][i]} c={HOT} />)}
-      {go < 1 && <Z v={v} env={env} x={mix(782, 450, go)} y={mix(1424 - Math.abs(Math.sin(v * 11)) * 22, 985, go) - Math.sin(go * Math.PI) * 260} s={mix(0.66, 0.03, go)} rot={-go * 360} mood={v > 0.25 ? "sly" : "oops"} look={[-0.9, -0.5]} kick={Math.sin(v * 22) * 0.6} />}</g></g>;
+      <g transform={`translate(${440 + sh} 1420) rotate(${beat * 4}) scale(${0.92 + beat * 0.03} ${0.92 - beat * 0.04})`}><Kid v={v} tip={[-184, -160]} rot={-34} open={0} lick={0} chew={0} mood={hurt ? "pain" : "shock"} look={[0, 0]} cold={1} up={1} tilt={5 + Math.sin(v * 9) * 2} knees={1} bite={0.4} frost={1} /></g>
+      {[0, 1].map((i) => <Bolt key={i} x={[135, 800][i] + sh} y={[835, 835][i] + Math.sin(v * 26 + i) * 9} s={1.7 + 0.4 * beat} r={[-35, 35][i]} c={HOT} />)}
+      {go < 1 && <Z v={v} env={env} x={mix(782, 450, go)} y={mix(1424 - Math.abs(Math.sin(v * 11)) * 22, 1020, go) - Math.sin(go * Math.PI) * 260} s={mix(0.66, 0.03, go)} rot={-go * 360} mood={v > 0.25 ? "sly" : "oops"} look={[-0.9, -0.5]} kick={Math.sin(v * 22) * 0.6} />}</g></g>;
 };
 const LIPS = "M20 1060 A520 375 0 0 1 1060 1060 A520 385 0 0 1 20 1060 Z";
 /* seen from inside the mouth: a huge ice cream comes in. a = start of the wipe, b = the picture after it takes over */

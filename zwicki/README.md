@@ -66,3 +66,5 @@ Notruf im Video nur, wenn das Thema selbst ein Notfall sein kann; bei harmlosen 
 
 ## Strafferer Ablauf (02.01.2027, zuerst Folge 11 englisch)
 Nach einer ausführlichen Videoanalyse: 33 statt 40 Sekunden. Der Schmerz ist im ersten Bild da, Twingebert steht von Anfang an daneben, das Gehirn friert vor Sekunde 2 ein, „Nope!“ löst bei Sekunde 3 auf. Danach Blick aus dem Mund heraus, das Eis kommt hereingerast. Neue vollständige Aufnahme: `assets/zwicki-11-en2-vo.mp3` (503 Credits). Schluss: „Pinch that heart! Your body's got more secrets. Follow me!“, Herz und Folgen-Knopf größer, Hinweis ruhiger (`quiet` in `ZPlan`), stumme Schlusskarte nur noch rund 1,5 s. Technik: `reel(…, intro, tail)` in `src/Zwicki11scene.tsx`, Anfangsbilder `Pain` und `MouthIn` in `src/Zwicki11start.tsx`. Erstes Bild je Folge: der verrückteste Moment, jedes Mal aus einem anderen Blickwinkel.
+
+Der Kopf steckt im Eisblock mit Schnee obendrauf. Keine Zacken rund um den Kopf: Das sah nach Federschmuck aus (Hinweis vom 02.01.2027).
