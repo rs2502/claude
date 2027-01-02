@@ -90,3 +90,9 @@ Fertige Dateien in `deutsch/`: Video, Titelbild und Beschreibung je Folge. Die a
 - `Sc.cam` = Nahaufnahme um einen festen Punkt. Der Punkt liegt bei starkem Zoom über dem Bild, damit nichts in die Schrift wächst. `Sc.free` = Zwickbert bleibt dabei stehen.
 - `^` im Skript = Schlüsselwort weiß mit dunklem Rand, für Orange und kräftiges Grün. Kein Rot auf Rot oder Orange.
 - Am Ende hüpft Zwickbert von seinem letzten Platz zum Herz (`from`). Er geht nicht ab und kommt nicht doppelt.
+
+## Deutsche Startbilder nach den Vorlagen des Nutzers (02.01.2027)
+
+- Die Anfänge der Folgen 1 bis 9 sind nach den Startbildern des Nutzers gezeichnet (`SCENES[0]` in `ZwickiNNde.tsx`): großer Junge, eine klare Handlung mit den Händen, Zwickbert spielt mit, wenig Kleinkram. Der Gag der Folge (alter Arzt, schnarchender Fuß, Dose) kommt erst danach.
+- `Boy` hat dafür die Option `hands` (`fist`, `grip`, `open` mit Richtung in Grad). Ohne die Option bleibt die Zeichnung wie in den englischen Folgen.
+- Querlinien an der Messlatte nur gepunktet und die Messlatte höher als die Linie, sonst sieht es wie ein Galgen aus.

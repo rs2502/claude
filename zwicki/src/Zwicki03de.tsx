@@ -6,18 +6,20 @@ import { HOT } from "./zwicki-kit";
 import { Bolt, Clock, K, Raw, YEL, timer } from "./zwicki-parts";
 import { Leaf } from "./zwicki-props";
 import { hop, mix } from "./Zwicki11scene";
-import { Acid, Fibres } from "./Zwicki03en";
+import { Acid, Bell, Fibres } from "./Zwicki03en";
 import { stride } from "./Zwicki07en";
 import { Boy, Burst, Label, Mug2, No, Ouch, Sc, Shade, cover, episode, jit, kick, line, wob } from "./zwicki-boy";
 
-/* Folge 3: Muskelkater. Auf der Treppe geht nichts mehr; Zwickbert repariert später die Fasern. */
+/* Folge 3: Muskelkater. Startbild nach der Vorlage mit Hantel. Auf der Treppe geht nichts mehr; Zwickbert repariert später die Fasern. */
 const T = timer(words as Raw);
 const Stairs = <><path d="M-60 1345 H470 V1420 H760 V1496 H1140 V1960 H-60 Z" fill="#F6E3C0" {...K} strokeWidth={14} /><path d="M-60 1362 H456 M484 1438 H746 M774 1514 H1140" {...line(13, "#fff")} /></>;
-const ZAP = [0.08, 1.28, 1.86, 2.2], au = (v: number) => ZAP.reduce((a, q) => Math.max(a, kick(v, q, 4)), 0);
+const ZAP = [-0.3, 0.5, 1.36, 1.86, 2.2], au = (v: number) => ZAP.reduce((a, q) => Math.max(a, kick(v, q, 4)), 0);
 const Hammer: React.FC<{ x: number; y: number; a: number }> = ({ x, y, a }) => <g transform={`translate(${x} ${y}) rotate(${a})`}><path d="M0 30 V-130" {...line(38)} /><path d="M0 30 V-130" {...line(18, "#C98B4E")} /><rect x={-82} y={-186} width={150} height={74} rx={16} fill="#8C97B2" {...K} strokeWidth={12} /></g>;
 const beat = (v: number, t: number) => Math.sin((v - t) * 15);
 const SCENES: Sc[] = [
-  { at: -9, c: ["#FF8A00", "#FF9E1F"], hero: (v) => { const a = au(v); return { x: 838, y: 1500 - hop(v, 0.1, 0.45, 130) - hop(v, 1.86, 0.4, 70), s: 0.7, mood: "oops", look: [-0.9, -0.6], left: [[[758, 1330], 1]], right: [[[918, 1330], 1]], kick: a * wob(v, 30) }; },
+  { at: -9, c: ["#FF8A00", "#FF9E1F"], hero: (v) => { const f = Math.max(0, wob(v, 8, 1)); return { x: 842, s: 0.74 + f * 0.03, mood: "grin", look: [-0.6, -0.6], left: [[[736, 1226 - f * 28], 1]], right: [[[934, 1226 - f * 28], 1]], pinch: 0.3 }; },
+    draw: (v) => { const a = au(v); return <><Shade x={420} w={225} /><Shade x={160} w={120} /><g transform="translate(165 1368) rotate(-8) scale(0.95)"><Bell /></g><Boy v={v} x={420 + jit(v, 3 + 6 * a)} y={1430} s={1.04} mood="pain" tilt={6 + jit(v, 1.5)} skin={["#F2C7A3", "#FF7B66"]} hands={[["grip", -14], ["fist", 110]]} arms={[[[-128, -160], [92, -214]], [[152, -176], [96, -86]]]} />{[[622, 1072, 30], [634, 1158, 62]].map(([x, y, r], i) => <Bolt key={i} x={x + jit(v + i, 4)} y={y} s={1.35 + 0.2 * Math.sin(v * 15 + i * 2) + a * 0.3} r={r} c={HOT} />)}</>; } },
+  { at: T("Heute") - 0.12, c: ["#2C9BE0", "#49AEEA"], hero: (v) => { const a = au(v); return { x: 838, y: 1500 - hop(v, 1.36, 0.4, 110) - hop(v, 2.2, 0.4, 70), s: 0.7, mood: "oops", look: [-0.9, -0.6], left: [[[758, 1330], 1]], right: [[[918, 1330], 1]], kick: a * wob(v, 30) }; },
     cam: (v) => [420, 1400, 1 + 0.1 * ramp(v, 1.2, 1.9, io)],
     draw: (v) => { const a = au(v), d = ramp(v, -0.5, 0.08, io) * (1 - 0.35 * ramp(v, 0.25, 0.8, io)) + 0.3 * ramp(v, 1.1, 1.28, io) * (1 - ramp(v, 1.5, 1.8)), f: Pt = [mix(96, 206, d), mix(-64, 42, Math.min(1, d))]; return <>{Stairs}<Shade x={300} w={150} y={1350} /><Boy v={v} x={320 + jit(v, 4 + 6 * a)} y={1345} s={0.8} mood="pain" lean={7} tilt={6 + jit(v, 1 + 2 * a)} legs={[[[-58, -84], [-50, -22], 0, 1], [[mix(112, 140, d), mix(-130, -76, d)], f, 8, 1]]} arms={[[[-128, -180], [-62, -96]], [[150, -176], [92, -98]]]} />
       {[[262, 1262], [420, 1262]].map(([x, y], i) => <g key={i}><circle cx={x} cy={y} r={44 + 26 * a} fill={HOT} opacity={0.3 + 0.3 * a} /><Burst v={v + i} x={x + (i ? 24 : -24)} y={y} r={58 + 16 * a} n={9} l={22 + 44 * a} w={14} c="#fff" /></g>)}<Ouch v={v} x={335} y={880} w={215} s={1.45} c="#fff" /></>; } },
@@ -54,6 +56,6 @@ Und / !Geduld:
 Zwick das / !Herz!
 Dein *Körper hat / noch viel mehr / !Geheimnisse.
 !Folge *mir!`,
-  sfx: [["steps", -0.45, 0.4], ["zap", 0.06, 0.9], ["squeak", 0.1, 0.6], ["boing", 0.12, 0.4], ["zap", 1.26, 0.6], ["zap", 1.86, 0.5], ["zap", 2.18, 0.7], ["tingle", T("Milchsäure"), 0.45], ["sponge", T("Milchsäure") + 0.5, 0.35], ["wrong", T("Die") - 0.04, 0.55], ["down", T("Meist"), 0.5], ["hammer", T("einer"), 0.3], ["squeak", T("winzige"), 0.4], ["bump", T("Schäden"), 0.6], ["zap", T("Muskelfasern"), 0.45], ["hammer", T("repariert") - 0.1, 0.7], ["hammer", T("repariert") + 0.4, 0.7], ["squeak", T("sie"), 0.4], ["hammer", T("sie") + 0.2, 0.7], ["zap", T("empfindlich"), 0.7], ["boing", T("ein"), 0.45], ["zap", T("ein"), 0.35], ["boing", T("bis"), 0.45], ["zap", T("drei"), 0.6], ["bump", T("drei"), 0.45], ["steps", T("Locker") - 0.1, 0.5], ["boing", T("bewegen"), 0.3], ["hammer", T("Geduld"), 0.6], ["thud", T("Hier"), 0.5], ["hammer", T("gebaut"), 0.7], ["sparkle", T("gebaut") + 0.3, 0.4]],
+  sfx: [["thud", -0.42, 0.7], ["zap", -0.32, 0.9], ["squeak", -0.2, 0.5], ["zap", 0.48, 0.6], ["steps", 1.2, 0.4], ["zap", 1.36, 0.7], ["boing", 1.4, 0.4], ["zap", 1.86, 0.5], ["zap", 2.18, 0.7], ["tingle", T("Milchsäure"), 0.45], ["sponge", T("Milchsäure") + 0.5, 0.35], ["wrong", T("Die") - 0.04, 0.55], ["down", T("Meist"), 0.5], ["hammer", T("einer"), 0.3], ["squeak", T("winzige"), 0.4], ["bump", T("Schäden"), 0.6], ["zap", T("Muskelfasern"), 0.45], ["hammer", T("repariert") - 0.1, 0.7], ["hammer", T("repariert") + 0.4, 0.7], ["squeak", T("sie"), 0.4], ["hammer", T("sie") + 0.2, 0.7], ["zap", T("empfindlich"), 0.7], ["boing", T("ein"), 0.45], ["zap", T("ein"), 0.35], ["boing", T("bis"), 0.45], ["zap", T("drei"), 0.6], ["bump", T("drei"), 0.45], ["steps", T("Locker") - 0.1, 0.5], ["boing", T("bewegen"), 0.3], ["hammer", T("Geduld"), 0.6], ["thud", T("Hier"), 0.5], ["hammer", T("gebaut"), 0.7], ["sparkle", T("gebaut") + 0.3, 0.4]],
   hits: [[0.08, 0.35, 20], [2.2, 0.3, 14], [T("Die") - 0.04, 0.3, 14], [T("Schäden"), 0.35, 14], [T("repariert"), 0.5, 8], [T("empfindlich"), 0.35, 16], [T("drei"), 0.3, 12]], pops: [T("Stunde"), T("Hier") - 0.1] });
 export const Cover03de = cover(["Muskel-", "kater?"], SCENES[0], ["#14213D", "#fff"]);

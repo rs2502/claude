@@ -11,7 +11,8 @@ import { Boy, Burst, Label, Magnifier, Mood, Mug2, No, Sc, Shade, cover, episode
 
 /* Folge 1: Gelenke knacken. Der alte Arzt knackt von Anfang an nur mit einer Hand, die Auflösung kommt erst am Ende. */
 const T = timer(words as Raw);
-const CR = [-0.3, 0.3, 0.95, 1.58], crack = (v: number, t: number[], f = 5) => t.reduce((a, q) => Math.max(a, kick(v, q, f)), 0);
+/* CB: der Junge knackt (Startbild nach der Vorlage), CR: danach der alte Arzt */
+const CB = [-0.3, 0.35, 0.9], CR = [1.5, 1.85, 2.2], crack = (v: number, t: number[], f = 5) => t.reduce((a, q) => Math.max(a, kick(v, q, f)), 0);
 /* große Hand von vorn, Handgelenk bei 0/0, Finger nach oben; curl je Finger 0 gestreckt .. 1 eingeknickt; snap = Funken am Fingergelenk */
 const F: [number, number, number][] = [[-78, 118, -13], [-28, 146, -4], [26, 140, 4], [76, 108, 14]];
 export const Paw: React.FC<{ v: number; curl?: number[]; snap?: number[]; face?: React.ComponentProps<typeof Mug2>["mood"]; flip?: boolean }> = ({ v, curl = [0, 0, 0, 0], snap = [0, 0, 0, 0], face, flip }) => {
@@ -25,9 +26,12 @@ const Doc: React.FC<{ v: number; t: number[]; mood?: Mood; k?: number }> = ({ v,
   <Boy v={v} x={480 + jit(v, 5) * c} y={1430} s={0.96} mood={mood} look={[-0.9, 0.2]} tilt={wob(v, 5, 3) - 3} hair="#D5DBE6" beard coat arms={[[[-170, -130], [-232, -200]], [[150, -120], [212, -150]]]} front={[false, false]} />
   <g transform={`translate(${262 + jit(v, 4) * c} ${1250 + c * 10}) rotate(${-7 + wob(v, 5, 3)}) scale(${k})`}><Paw v={v} curl={cu} snap={sn} /></g><g transform={`translate(684 1300) rotate(${8 + wob(v, 4, 5)}) scale(0.72)`}><Paw v={v} flip face="sleep" /></g></>; };
 const D4 = [T("nur"), T("eine", 2), T("Hand"), T("geknackt", 2)], D6 = [T("ganz"), T("schön"), T("hartnäckig"), T("hartnäckig") + 0.35], CL = [T("davon"), T("Arthrose"), T("bekommen")];
-const ears = (v: number, x: number, c: number) => ({ x, mood: "oops" as const, look: [-0.9, -0.3] as Pt, left: [[[x - 78, 1278], 1]] as [Pt, number][], right: [[[x + 78, 1278], 1]] as [Pt, number][], sq: c * 0.16, kick: c * wob(v, 30) });
+const ears = (v: number, x: number, c: number) => ({ x, mood: "oops" as const, look: [-0.9, -0.3] as Pt, left: [[[x - 104, 1262], 1]] as [Pt, number][], right: [[[x + 104, 1262], 1]] as [Pt, number][], sq: c * 0.16, kick: c * wob(v, 30) });
 const SCENES: Sc[] = [
-  { at: -9, c: ["#7B22D1", "#9238E6"], hero: (v) => ({ ...ears(v, 862, crack(v, CR)), y: 1430 - 46 * crack(v, CR, 9), s: 0.72 }), draw: (v) => <Doc v={v} t={CR} /> },
+  { at: -9, c: ["#7B22D1", "#9238E6"], hero: (v) => ({ ...ears(v, 838, crack(v, CB)), y: 1430 - 46 * crack(v, CB, 9), s: 0.76 }),
+    draw: (v) => { const c = crack(v, CB), cy = 1216; return <><Shade x={410} w={225} /><Boy v={v} x={410 + jit(v, 7) * c} y={1430} s={1.04} mood="shock" look={[0, 0.9]} tilt={wob(v, 4, 2)} hands={[["fist", 0], ["grip", 180]]} arms={[[[-176, -196], [-30 - c * 16, -204]], [[176, -196], [30 + c * 16, -208]]]} />
+      <Burst v={v} x={410} y={cy} r={88 + c * 26} n={12} l={22 + 44 * c} w={15} c={YEL} />{[-1, 1].map((q) => [-26, 4].map((a) => [0, 1].map((j) => <path key={`${q}${a}${j}`} transform={`translate(${410 + q * 232} 1120) rotate(${q > 0 ? a : 180 - a})`} d={`M${8 + c * 22} 0 h${44 + c * 24}`} {...(j ? line(12, YEL) : line(26))} />)))}</>; } },
+  { at: T("Finger") - 0.12, c: ["#2B62D9", "#3F78EA"], hero: (v) => ({ ...ears(v, 862, crack(v, CR)), y: 1430 - 46 * crack(v, CR, 9), s: 0.72 }), draw: (v) => <Doc v={v} t={CR} /> },
   { at: T("Hat") - 0.1, c: ["#5B2BD9", "#6E40E6"], cam: (v) => [405, 1010, 1 + 0.16 * ramp(v, T("Hat"), T("Arthrose"), io)], free: true, hero: (v) => ({ ...ears(v, 836, crack(v, CL)), s: 0.66 }),
     draw: (v) => { const s = crack(v, CL, 3.4), c = CL.reduce((a, q) => Math.max(a, ramp(v, q - 0.1, q) * (1 - ramp(v, q + 0.16, q + 0.3))), 0); return <g transform={`translate(${430 + jit(v, 7) * s} 1620) rotate(-5) scale(2.02)`}><Paw v={v} curl={[0.05, c, 0.05, 0.05]} snap={[0, s, 0, 0]} /></g>; } },
   { at: T("Erst") - 0.1, c: ["#9FD8FF", "#86CCFC"], free: true, cam: (v) => [380, 815, 1 + 1.5 * ramp(v, T("In") - 0.5, T("In") + 0.1, (x) => x * x)], hero: (v) => ({ x: 838, s: 0.7, mood: "sly", look: [-0.9, -0.5], left: [[[612, 1235], 1]], right: [[[925, 1180 + wob(v, 9, 14)], 1]], rot: wob(v, 5, 4) }),
@@ -61,6 +65,6 @@ Aber ganz schön / !hartnäckig!
 Zwick das / !Herz!
 Dein *Körper hat / noch viel mehr / !Geheimnisse.
 !Folge *mir!`,
-  sfx: [...[...CR, ...CL, ...D4, ...D6].map((t): [string, number, number] => ["knuckle", t - 0.02, 1]), ["squeak", 0, 0.35], ["boing", 0.97, 0.3], ["down", T("bekommen") + 0.3, 0.3], ["up", T("Was"), 0.4], ["sponge", T("Flüssigkeit"), 0.55], ["up", T("Ziehst"), 0.5], ["squeak", T("Finger", 2), 0.4], ["knuckle", T("Gasblase") - 0.05, 1], ["boing", T("Gasblase"), 0.5], ["knuckle", T("knack"), 1], ["thud", T("knack"), 0.5], ["squeak", T("reibt"), 0.45], ["wrong", T("kein") - 0.04, 0.55], ["boing", T("Arzt"), 0.35], ["sparkle", T("keiner"), 0.45], ["sparkle", T("Hand", 2), 0.35], ["boing", T("Arthrose", 2), 0.5], ["down", T("einziger"), 0.3]],
+  sfx: [...[...CB, ...CR, ...CL, ...D4, ...D6].map((t): [string, number, number] => ["knuckle", t - 0.02, 1]), ["squeak", 0, 0.35], ["boing", T("Finger") - 0.1, 0.3], ["down", T("bekommen") + 0.3, 0.3], ["up", T("Was"), 0.4], ["sponge", T("Flüssigkeit"), 0.55], ["up", T("Ziehst"), 0.5], ["squeak", T("Finger", 2), 0.4], ["knuckle", T("Gasblase") - 0.05, 1], ["boing", T("Gasblase"), 0.5], ["knuckle", T("knack"), 1], ["thud", T("knack"), 0.5], ["squeak", T("reibt"), 0.45], ["wrong", T("kein") - 0.04, 0.55], ["boing", T("Arzt"), 0.35], ["sparkle", T("keiner"), 0.45], ["sparkle", T("Hand", 2), 0.35], ["boing", T("Arthrose", 2), 0.5], ["down", T("einziger"), 0.3]],
   hits: [[-0.3, 0.3, 14], [T("Arthrose"), 0.35, 16], [T("Gasblase"), 0.4, 24], [T("knack"), 0.35, 20], [T("kein") - 0.05, 0.3, 14], [T("hartnäckig"), 0.3, 12]], pops: [T("Flüssigkeit"), T("Gasblase"), T("keiner"), T("Hand", 2), T("nur", 2)] });
 export const Cover01de = cover(["Finger", "geknackt!"], SCENES[0], ["#fff", YEL]);

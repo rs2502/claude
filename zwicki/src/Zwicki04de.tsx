@@ -3,15 +3,15 @@ import mouth from "./zwicki-04-de2-mouth.json";
 import words from "./zwicki-04-de2-words.json";
 import { SKIN, io, pop, ramp, rnd } from "./wolli-kit";
 import { HOT } from "./zwicki-kit";
-import { Clock, K, Raw, YEL, Zzz, timer } from "./zwicki-parts";
+import { Bolt, Clock, K, Raw, YEL, Zzz, timer } from "./zwicki-parts";
 import { Sun } from "./zwicki-props";
 import { hop, mix } from "./Zwicki11scene";
 import { Sit, Stool, Toes } from "./Zwicki04en";
 import { Boy, Burst, Label, Mug2, No, Ouch, Pipe, Sc, Shade, Sparks, cover, episode, jit, kick, line, wob } from "./zwicki-boy";
 
-/* Folge 4: eingeschlafener Fuß. Erst schnarcht der Fuß, dann wecken ihn die Impulse. */
+/* Folge 4: eingeschlafener Fuß. Startbild nach der Vorlage, dann schnarcht der Fuß, dann wecken ihn die Impulse. */
 const T = timer(words as Raw);
-const WAKE = 1.1;
+const WAKE = T("Nein") - 0.02;
 /* Schlafmütze für den großen Zeh */
 const Cap: React.FC<{ v: number }> = ({ v }) => <g transform={`translate(202 -318) rotate(${14 + wob(v, 3, 3)})`}><path d="M-84 20 Q-70 -110 20 -128 Q120 -130 136 -36 Q96 -72 84 20 Z" fill="#5B6FE0" {...K} strokeWidth={12} /><path d="M-54 -50 Q0 -66 70 -44" {...line(13, "#fff")} /><circle cx={138} cy={-22} r={26} fill="#fff" {...K} strokeWidth={10} /><rect x={-96} y={4} width={192} height={40} rx={20} fill="#fff" {...K} strokeWidth={11} /></g>;
 const Ant: React.FC<{ v: number; x: number; y: number; r: number; s?: number }> = ({ v, x, y, r, s = 1 }) => <g transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`}>{[-16, 0, 16].map((q, i) => <path key={q} d={`M${q} 0 L${q + wob(v + i * 0.1, 40, 8)} 24 M${q} 0 L${q - wob(v + i * 0.1, 40, 8)} -24`} {...line(6)} />)}<ellipse cx={-25} rx={20} ry={15} fill="#7A2A18" {...K} strokeWidth={6} /><circle r={11} fill="#7A2A18" {...K} strokeWidth={6} /><circle cx={24} r={15} fill="#7A2A18" {...K} strokeWidth={6} /><circle cx={29} cy={-5} r={5} fill="#fff" /><path d="M34 -8 l12 -12 M36 2 l15 -3" {...line(5)} /></g>;
@@ -23,11 +23,11 @@ const Nerve: React.FC<{ v: number; p: number; sig?: number }> = ({ v, p, sig }) 
   <g transform={`translate(0 ${mix(-420, 0, p) + wob(v, 12, 5)})`}><Pipe d="M1190 820 L560 1190 L-120 720" w={226} c={SKIN} o={13} /><Pipe d="M1190 820 L840 1024" w={270} c="#3C6FD1" o={13} /><path d="M520 1216 q46 26 96 -8" {...line(13, "#D99C74")} /></g>
   {sig === undefined && <Mug2 v={v} x={210} y={1270} s={0.92} mood={p > 0.4 ? "pain" : "happy"} />}</>; };
 const SCENES: Sc[] = [
-  { at: -9, c: ["#0BC9BA", "#2ADACB"], cam: (v) => [420, 1060, 1 + 0.13 * ramp(v, 0.35, 0.95, io) + 0.05 * kick(v, WAKE, 4)], free: true,
+  { at: -9, c: ["#0BC9BA", "#2ADACB"], hero: (v) => ({ x: 818, s: 0.76, blink: true, mood: "oops", look: [0, 0.3], left: [[[784, 1316], 1]], right: [[[932, 1290 + wob(v, 4, 10)], 1]], rot: wob(v, 4, 5) }),
+    draw: (v) => <><Sit v={v} q={1} mood="shock" big hands={[["grip", -35], ["grip", 165]]} />{[[130, 1030, -40], [104, 1150, -75], [240, 980, -5], [120, 1275, -105]].map(([x, y, r], i) => <Bolt key={i} x={x + jit(v + i, 5)} y={y + wob(v + i, 9, 6)} s={1.35 + 0.35 * Math.sin(v * 14 + i * 2)} r={r} c={YEL} />)}<Ouch v={v} x={505} y={815} w={275} s={1.8} /></> },
+  { at: T("Fuß") - 0.1, c: ["#5B6FE0", "#6F82EA"], cam: (v) => [420, 1060, 1 + 0.13 * ramp(v, 1.2, 1.9, io) + 0.05 * kick(v, WAKE, 4)], free: true,
     hero: (v) => { const w = v > WAKE, j = ramp(v, WAKE, WAKE + 0.35, io); return { x: mix(806, 866, j), y: 1430 - hop(v, WAKE, 0.45, 210) - hop(v, WAKE + 0.5, 0.35, 90), s: 0.68, mood: w ? "oops" : "sly", look: [-0.9, -0.5], kick: w ? wob(v, 30) : 0, left: [[[722, 1120 + wob(v, 5, 8)], w ? 0 : 1]], right: [[[928, 1200], w ? 1 : 0]], rot: w ? 10 + jit(v, 3) : -6 }; },
     draw: (v) => { const w = v > WAKE, b = 1 + 0.03 * wob(v, 5, 1); return <><Shade x={410} w={215} />{w && <><Burst v={v} x={420} y={1080} r={345} c="#fff" n={18} l={74} /><Sparks v={v * 1.4} x={420} y={1080} r0={230} r1={470} n={16} s={1.9} /></>}<g transform={`translate(${410 + (w ? jit(v, 11) : 0)} ${1150 - hop(v, WAKE, 0.4, 100)}) scale(${w ? 1 : b} ${w ? 1 : 2 - b})`}><Toes v={v} numb={w ? 0 : 0.75} wig={w ? 1.3 : 0.05} mood={w ? "awake" : "sleep"} />{!w && <Cap v={v} />}</g>{!w && <><Zzz v={v} x={700} y={900} c="#fff" /><Zzz v={v + 0.5} x={190} y={850} c="#fff" /><Zzz v={v + 0.25} x={770} y={1030} c="#fff" /></>}</>; } },
-  { at: T("Nein") - 0.1, c: ["#FFD1DC", "#FFBFCE"], cam: (v) => [400, 1200, 1 + 0.12 * ramp(v, T("Nein"), T("Nein") + 0.6, io)], free: true, hero: (v) => ({ x: 838, s: 0.7, mood: "sly", look: [-0.9, -0.4], right: [[[930, 1150 + wob(v, 18, 34)], 1]], rot: wob(v, 18, 6) }),
-    draw: (v) => <><Sit v={v} q={1} mood="shock" /><Sparks v={v} x={262} y={1200} r0={70} r1={200} n={12} s={1.3} /><Ouch v={v} x={505} y={845} w={262} s={1.6} /></> },
   { at: T("Meistens") - 0.1, c: ["#C9BDFF", "#BAABFC"], hero: (v) => { const on = v > T("klemmst"); return { x: 800, s: 0.76, mood: "oops", look: [-0.8, -0.8], sq: 0.05 + wob(v, 14, 0.05), y: 1430 - hop(v, T("klemmst") + 0.1, 0.4, 90), left: [[[690, 1210 + jit(v, 5)], on ? 1 : 0]], right: [[[905, 1160 + jit(v, 5)], on ? 1 : 0]] }; },
     draw: (v) => <><Nerve v={v} p={press(v, T("klemmst") - 0.1, T("klemmst") + 0.2)} /><Label v={v} at={T("Nerv") - 0.05} x={250} y={1406} f={54} t="Nerv" bg={YEL} /></> },
   { at: T("Zum") - 0.1, c: ["#FFE08A", "#FFD56B"], hero: (v) => ({ x: 812, s: 0.72, mood: "sly", look: [-0.9, -0.3], left: [[[670, 1260 + wob(v, 9, 10)], v > T("überschlagenen") - 0.1 ? 1 : 0]], right: [[[930, 1180], 1]] }),
@@ -68,6 +68,6 @@ Guten *Morgen, / !Fuß!
 Zwick das / !Herz!
 Dein *Körper hat / noch viel mehr / !Geheimnisse.
 !Folge *mir!`,
-  sfx: [["snore", -0.45, 1], ["zap", WAKE - 0.02, 1], ["boing", WAKE + 0.03, 0.55], ["tingle", WAKE + 0.15, 0.6], ["zap", WAKE + 0.45, 0.5], ["wrong", T("Nein") - 0.05, 0.5], ["zap", T("Nein") + 0.3, 0.45], ["thud", T("klemmst") + 0.1, 0.8], ["squeak", T("klemmst") + 0.15, 0.55], ["boing", T("Nerv"), 0.3], ["up", T("überschlagenen") - 0.1, 0.4], ["bump", T("überschlagenen") + 0.35, 0.35], ["hammer", T("kaum"), 0.35], ["thud", T("noch"), 0.55], ["snore", T("Der") - 0.05, 0.6], ["squeak", T("taub"), 0.35], ["boing", T("auf"), 0.6], ["zap", T("funkt"), 0.9], ["tingle", T("funkt") + 0.05, 0.5], ["zap", T("wild"), 0.7], ["zap", T("durcheinander") + 0.25, 0.6], ["tingle", T("kribbelt") - 0.05, 0.9], ["steps", T("tausend") - 0.1, 0.4], ["tingle", T("Ameisen"), 0.7], ["squeak", T("Füße"), 0.45], ["up", T("kreisen"), 0.4], ["hammer", T("warten"), 0.3], ["sparkle", T("vorbei"), 0.45], ["boing", T("Guten"), 0.5], ["sparkle", T("Fuß", 3), 0.4]],
+  sfx: [["exhale", -0.42, 0.7], ["tingle", -0.25, 0.7], ["zap", -0.3, 0.5], ["snore", T("Fuß") - 0.1, 1], ["zap", WAKE - 0.02, 1], ["boing", WAKE + 0.03, 0.55], ["tingle", WAKE + 0.15, 0.6], ["zap", WAKE + 0.45, 0.5], ["thud", T("klemmst") + 0.1, 0.8], ["squeak", T("klemmst") + 0.15, 0.55], ["boing", T("Nerv"), 0.3], ["up", T("überschlagenen") - 0.1, 0.4], ["bump", T("überschlagenen") + 0.35, 0.35], ["hammer", T("kaum"), 0.35], ["thud", T("noch"), 0.55], ["snore", T("Der") - 0.05, 0.6], ["squeak", T("taub"), 0.35], ["boing", T("auf"), 0.6], ["zap", T("funkt"), 0.9], ["tingle", T("funkt") + 0.05, 0.5], ["zap", T("wild"), 0.7], ["zap", T("durcheinander") + 0.25, 0.6], ["tingle", T("kribbelt") - 0.05, 0.9], ["steps", T("tausend") - 0.1, 0.4], ["tingle", T("Ameisen"), 0.7], ["squeak", T("Füße"), 0.45], ["up", T("kreisen"), 0.4], ["hammer", T("warten"), 0.3], ["sparkle", T("vorbei"), 0.45], ["boing", T("Guten"), 0.5], ["sparkle", T("Fuß", 3), 0.4]],
   hits: [[WAKE, 0.45, 24], [T("klemmst") + 0.1, 0.4, 20], [T("funkt"), 1.4, 12], [T("kribbelt"), 0.5, 8]], pops: [T("Nerv"), T("kaum"), T("wird"), T("kribbelt"), T("kurz")] });
 export const Cover04de = cover(["Fuß ein-", "geschlafen?"], SCENES[0]);
