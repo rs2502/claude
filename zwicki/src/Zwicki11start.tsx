@@ -3,7 +3,7 @@ import { FONT, LINE, io, ramp, rnd } from "./wolli-kit";
 import { HOT, NAVY, inQ } from "./zwicki-kit";
 import { Bolt, K } from "./zwicki-parts";
 import * as X from "./zwicki-props";
-import { BrainGuy, Kid, Z, cam, hop, mix } from "./Zwicki11scene";
+import { BrainGuy, CHIPS, Chip, Kid, Z, cam, hop, mix } from "./Zwicki11scene";
 
 /* drafts for a stronger first picture of episode 11: 1 = frozen head at once, 2 = look into the head, 3 = out of the mouth */
 const Bg: React.FC<{ a: string; b: string }> = ({ a, b }) => <><rect width={1080} height={1920} fill={a} /><g transform="translate(540 1060)">{[...Array(12)].map((_, i) => <path key={i} transform={`rotate(${i * 30 + 8})`} d="M0 0 L-250 -1700 H250 Z" fill={b} />)}</g></>;
@@ -27,13 +27,14 @@ export const Start11: React.FC<{ n: number }> = ({ n }) => <svg width={1080} hei
 
 /* opening of the English episode 11: the pain is there in the first picture, Twingebert next to it, he stands next to the child, then the picture goes closer. open = start of the wipe into the head */
 export const Pain: React.FC<{ v: number; env: number; open: number }> = ({ v, env, open }) => {
-  const sh = Math.sin(v * 78) * 5, beat = Math.exp(-((v + 0.5) % 0.55) * 7), r = ramp(v, open, open + 0.45, io) * 1400, hurt = v > 0.02 && v < 0.42;
+  const sh = Math.sin(v * 78) * 5, beat = Math.exp(-((v + 0.5) % 0.55) * 7), r = ramp(v, open, open + 0.45, io) * 1400, hurt = v < 0.5;
   return r >= 1300 ? null : <g clipPath="url(#pain)"><clipPath id="pain"><path clipRule="evenodd" d={`M-900 -900 H2000 V2900 H-900 Z M${540 - r} 1060 a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0 Z`} /></clipPath>
-    <g transform={cam(v, [[-1, 540, 1060, 1], [open - 0.45, 540, 1060, 1.04], [open + 0.3, 440, 930, 1.9]])}>
-      <ellipse cx={440} cy={1424} rx={195} ry={18} fill={NAVY} opacity={0.3} />
-      <g transform={`translate(${440 + sh} 1420) rotate(${beat * 4}) scale(${1 + beat * 0.03} ${1 - beat * 0.04})`}><Kid v={v} tip={[-178, -160]} rot={-34} open={0} lick={0} chew={0} mood={hurt ? "pain" : "shock"} look={[0, 0]} cold={0} up={1} tilt={5 + Math.sin(v * 9) * 2} knees={1} bite={0} frost={1} /></g>
-      {[0, 1].map((i) => <Bolt key={i} x={[165, 720][i] + sh} y={[800, 800][i] + Math.sin(v * 26 + i) * 9} s={1.7 + 0.4 * beat} r={[-35, 35][i]} c={HOT} />)}
-      <Z v={v} env={env} x={795 + 420 * ramp(v, open - 0.34, open - 0.02, inQ)} y={1424 - Math.abs(Math.sin(v * 11)) * 16} s={0.74} mood="oops" look={[-0.9, -0.7]} kick={Math.sin(v * 22) * 0.5} /></g></g>;
+    <g transform={cam(v, [[-1, 540, 1060, 1], [open - 0.45, 540, 1060, 1.04], [open + 0.3, 470, 850, 1.75]])}>
+      <ellipse cx={470} cy={1434} rx={210} ry={18} fill={NAVY} opacity={0.3} />
+      <g transform={`translate(${470 + sh} 1430) rotate(${beat * 3}) scale(${1.1 + beat * 0.03} ${1.1 - beat * 0.04})`}><Kid v={v} tip={[-178, -160]} rot={-34} open={0} lick={0} chew={0} mood={hurt ? "pain" : "shock"} look={[0, 0]} cold={0} up={1} tilt={5 + Math.sin(v * 9) * 2} knees={1} bite={0} frost={1} puff={((v + 0.85) % 1.1) / 1.1} /></g>
+      {CHIPS.map(([x, y, q], i) => <Chip key={i} x={470 + sh + x * 1.1} y={1430 + y * 1.1 + Math.sin(v * 7 + i * 2) * 7} s={q * (1 + 0.15 * Math.sin(v * 11 + i))} />)}
+      {[0, 1].map((i) => <Bolt key={i} x={[165, 790][i] + sh} y={[800, 800][i] + Math.sin(v * 26 + i) * 9} s={2 + 0.4 * beat} r={[-35, 35][i]} c={HOT} />)}
+      <ellipse cx={795 + 420 * ramp(v, open - 0.34, open - 0.02, inQ)} cy={1434} rx={108} ry={13} fill={NAVY} opacity={0.3} /><Z v={v} env={env} x={795 + 420 * ramp(v, open - 0.34, open - 0.02, inQ)} y={1430 - Math.abs(Math.sin(v * 11)) * 16} s={0.68} mood="oops" look={[-0.9, -0.7]} kick={Math.sin(v * 22) * 0.5} /></g></g>;
 };
 const LIPS = "M20 1060 A520 375 0 0 1 1060 1060 A520 385 0 0 1 20 1060 Z";
 /* seen from inside the mouth: a huge ice cream comes in. a = start of the wipe, b = the picture after it takes over */
