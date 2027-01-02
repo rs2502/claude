@@ -76,3 +76,4 @@ Erstes Bild schlicht halten: normales Kind, Eis in der Hand, kalte Stirn, Schmer
 - Folgen: `src/Zwicki01en.tsx` bis `Zwicki09en.tsx` und `Zwicki11en.tsx`, fertige Dateien in `englisch/`.
 - Regel: Dinge groß zeichnen. Im Körperinneren füllt das Bild fast die ganze Breite.
 - Regel: viele Geräusche, rund 25 bis 30 pro Folge, jeweils genau auf der Bewegung. Die 22 Geräusche liegen in `assets/sfx/` (ElevenLabs) und müssen nach `public/sfx/` des Remotion-Projekts kopiert werden.
+- Regel: Während ein Wort gesprochen wird, laufen die Geräusche mit halber Lautstärke (`duck` in `zwicki-boy.tsx`), in den Pausen voll. Nach jedem Rendern die Abschrift prüfen: Fehlen Sätze, überdecken die Geräusche die Stimme.
