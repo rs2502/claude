@@ -74,7 +74,7 @@ export const episode = ({ n, words, mouth, script, scenes, last, sfx, hits = [],
       {(!open || de) && !out && <g clipPath={open ? `url(#${id}i)` : undefined} transform={`translate(0 ${gone * 900})`}><g transform={zoom(scenes[i], v)}>{scenes[i].top?.(v)}</g></g>}</>;
   };
   /* effects step back while a word is spoken and are at full level in the gaps */
-  const duck = (t: number) => { const i = words.findIndex(([, a], j) => t >= a - 0.06 && t < (words[j + 1]?.[1] ?? 1e9) - 0.06); if (i < 0) return 1; const q = words[i], n = words[i + 1]?.[1] ?? 1e9, e = Math.min(n, q[1] + 0.2 + q[0].length * 0.055); return n - e < 0.12 || t < e ? 0.5 : 1; };
+  const duck = (t: number) => { const i = words.findIndex(([, a], j) => t >= a - 0.06 && t < (words[j + 1]?.[1] ?? 1e9) - 0.06); if (i < 0) return 1; const q = words[i], n = words[i + 1]?.[1] ?? 1e9, e = Math.min(n, q[1] + 0.2 + q[0].length * 0.055); return n - e < 0.12 || t < e ? (de ? 0.34 : 0.5) : 1; };
   const C: React.FC<{ guides?: boolean }> = ({ guides }) => <><ZwickiReel plan={P} guides={guides} scene={scene} />{all.map(([f, at, vol], i) => <Sequence key={i} from={Math.max(0, Math.round((at + VO + lead) * FPS))}><Audio src={staticFile(`sfx/${f}.mp3`)} volume={(q) => vol * duck(Math.max(0, Math.round((at + VO + lead) * FPS)) / FPS - VO - lead + q / FPS)} /></Sequence>)}</>;
   C.displayName = String(Math.round(P.seconds * FPS)); return C;
 };
