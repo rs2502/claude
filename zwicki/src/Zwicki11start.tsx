@@ -25,15 +25,15 @@ const Three: React.FC = () => <><Bg a="#9FD8FF" b="#7FCBFB" />
   <Z v={0.3} env={0.9} x={540} y={1490} s={0.8} mood="oops" look={[0, -0.9]} left={[[[285, 1150], 1]]} right={[[[795, 1150], 1]]} /><Ask c="#fff" hot="#FFE14D" /></>;
 export const Start11: React.FC<{ n: number }> = ({ n }) => <svg width={1080} height={1920}>{[<One key={1} />, <Two key={2} />, <Three key={3} />][n - 1]}</svg>;
 
-/* opening of the English episode 11: the pain is there in the first picture, Twingebert next to it, then he jumps into the head. open = start of the wipe into the head */
+/* opening of the English episode 11: the pain is there in the first picture, Twingebert next to it, he stands next to the child, then the picture goes closer. open = start of the wipe into the head */
 export const Pain: React.FC<{ v: number; env: number; open: number }> = ({ v, env, open }) => {
-  const sh = Math.sin(v * 78) * 5, go = ramp(v, open - 0.42, open + 0.02, io), beat = Math.exp(-((v + 0.5) % 0.55) * 7), r = ramp(v, open, open + 0.45, io) * 1400, hurt = v > 0.02 && v < 0.42;
+  const sh = Math.sin(v * 78) * 5, beat = Math.exp(-((v + 0.5) % 0.55) * 7), r = ramp(v, open, open + 0.45, io) * 1400, hurt = v > 0.02 && v < 0.42;
   return r >= 1300 ? null : <g clipPath="url(#pain)"><clipPath id="pain"><path clipRule="evenodd" d={`M-900 -900 H2000 V2900 H-900 Z M${540 - r} 1060 a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0 Z`} /></clipPath>
     <g transform={cam(v, [[-1, 540, 1060, 1], [open - 0.45, 540, 1060, 1.04], [open + 0.3, 440, 930, 1.9]])}>
       <ellipse cx={440} cy={1424} rx={195} ry={18} fill={NAVY} opacity={0.3} />
-      <g transform={`translate(${440 + sh} 1420) rotate(${beat * 4}) scale(${0.92 + beat * 0.03} ${0.92 - beat * 0.04})`}><Kid v={v} tip={[-184, -160]} rot={-34} open={0} lick={0} chew={0} mood={hurt ? "pain" : "shock"} look={[0, 0]} cold={1} up={1} tilt={5 + Math.sin(v * 9) * 2} knees={1} bite={0.4} frost={1} /></g>
-      {[0, 1].map((i) => <Bolt key={i} x={[135, 800][i] + sh} y={[835, 835][i] + Math.sin(v * 26 + i) * 9} s={1.7 + 0.4 * beat} r={[-35, 35][i]} c={HOT} />)}
-      {go < 1 && <Z v={v} env={env} x={mix(782, 450, go)} y={mix(1424 - Math.abs(Math.sin(v * 11)) * 22, 1020, go) - Math.sin(go * Math.PI) * 260} s={mix(0.66, 0.03, go)} rot={-go * 360} mood={v > 0.25 ? "sly" : "oops"} look={[-0.9, -0.5]} kick={Math.sin(v * 22) * 0.6} />}</g></g>;
+      <g transform={`translate(${440 + sh} 1420) rotate(${beat * 4}) scale(${1 + beat * 0.03} ${1 - beat * 0.04})`}><Kid v={v} tip={[-178, -160]} rot={-34} open={0} lick={0} chew={0} mood={hurt ? "pain" : "shock"} look={[0, 0]} cold={0} up={1} tilt={5 + Math.sin(v * 9) * 2} knees={1} bite={0} frost={1} /></g>
+      {[0, 1].map((i) => <Bolt key={i} x={[165, 720][i] + sh} y={[800, 800][i] + Math.sin(v * 26 + i) * 9} s={1.7 + 0.4 * beat} r={[-35, 35][i]} c={HOT} />)}
+      <Z v={v} env={env} x={795 + 420 * ramp(v, open - 0.34, open - 0.02, inQ)} y={1424 - Math.abs(Math.sin(v * 11)) * 16} s={0.74} mood="oops" look={[-0.9, -0.7]} kick={Math.sin(v * 22) * 0.5} /></g></g>;
 };
 const LIPS = "M20 1060 A520 375 0 0 1 1060 1060 A520 385 0 0 1 20 1060 Z";
 /* seen from inside the mouth: a huge ice cream comes in. a = start of the wipe, b = the picture after it takes over */
