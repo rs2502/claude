@@ -76,3 +76,20 @@ Abgleich durch Claude, überwiegend anhand von Suchauszügen und der schon gepr�
 | sore-muscles | lactate gone after about an hour, fibre damage, peak 1 to 3 days | PMC10716961, Cheung 2003 |
 
 Einschränkungen: Der Selbstversuch bei knuckles-crack ist eine einzelne Person, steht so in der Beschreibung. Der Hinweis auf dunklen Urin (sore-muscles) ist allgemein bekanntes Warnzeichen und wurde hier nicht neu abgeglichen.
+
+## Zehn deutsche Folgen „Zwickbert erklärt“ (02.01.2027)
+
+Abgleich durch Claude mit den oben genannten Quellen, ohne Fachperson. Vermutungen sind auch im gesprochenen Text als solche benannt.
+
+| Folge | Vorsichtig formuliert | Quelle |
+|---|---|---|
+| 01 Gelenke knacken | „Das war zwar nur ein einziger Mensch“, Schild „Kein Beweis für alle!“ | Unger 1998, Kawchuk 2015 |
+| 02 Morgens größer | „ein bis zwei Zentimeter“, im All „bis zu fünf Zentimeter“ | Tyrrell 1985, NASA |
+| 03 Muskelkater | „Vermutlich stecken winzige Schäden“ | Cheung 2003, Übersichtsarbeit 2024 |
+| 04 Fuß eingeschlafen | „Meistens klemmst du einen Nerv ab“ | Harvard Health, Cleveland Clinic, MSD Manual |
+| 05 Musikantenknochen | „Meist ist es schnell vorbei“ | Cleveland Clinic, ASSH |
+| 06 Wadenkrampf | „Nicht unbedingt“, „Ursache ist oft unklar“, „Vermutlich“ | Cochrane 2020, Hallegraeff 2012 |
+| 07 Seitenstechen | „Das weiß niemand so genau“, „Ein möglicher Grund“ | Morton und Callister 2015 |
+| 08 Schluckauf | „Sicher bewiesen ist aber kein Trick“ | Cochrane 2013, Guinness |
+| 09 Gänsehaut | keine Heilaussage | Shwartz 2020, Harvard Health |
+| 10 Eiscreme-Kopfschmerz | „Vermutlich werden die Adern dort erst eng“ | Johns Hopkins, Britannica, Harvard Health |

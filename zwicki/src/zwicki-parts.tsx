@@ -9,15 +9,15 @@ export type Raw = [string, number][];
 const clean = (s: string) => s.replace(/[^\p{L}\p{N}']/gu, "").toLowerCase();
 /* time of the n-th occurrence of a spoken word */
 export const timer = (raw: Raw) => (w: string, n = 1) => { const f = raw.filter(([t]) => clean(t) === clean(w))[n - 1]; if (!f) throw new Error(`word not spoken: ${w} ${n}`); return f[1]; };
-/* script: one phrase per line, "/" starts a new text line, *word big, !word big and red, word=3 stands for three spoken words, ~ at the start = light text */
+/* script: one phrase per line, "/" starts a new text line, *word big, !word big and red, word=3 stands for three spoken words, ~ at the start = light text, ^ = key words white with a dark outline */
 const phrases = (raw: Raw, script: string, end: number): Ph[] => {
   let i = 0; const out: Ph[] = [];
   script.trim().split("\n").forEach((row, r) => {
-    let t = row.trim(); const dark = t.startsWith("~"); if (dark) t = t.slice(1);
+    let t = row.trim(); const dark = t.startsWith("~"); const pop = t.startsWith("^"); if (dark || pop) t = t.slice(1);
     const from = r ? raw[i][1] - 0.03 : -9;
     const ls = t.split("/").map((l) => l.trim().split(/\s+/).map((tok): W => { const m = tok.match(/^([*!]?)(.*?)(?:=(\d+))?$/)!, at = raw[i][1]; if (!m[3] && clean(m[2].replace("’", "'")) !== clean(raw[i][0])) throw new Error(`${m[2]} is not ${raw[i][0]}`); i += +(m[3] ?? 1); return [m[2], r ? at : -1, m[1] ? (m[1] === "!" ? "r" : "b") : undefined]; }));
     const bigs = ls.filter((l) => l.some((w) => w[2])).length, cap = bigs > 1 ? 104 : ls.length > 2 ? 138 : 158;
-    out.push({ from, to: end, dark, lines: ls.map((l) => { const len = (k: boolean) => l.filter((w) => !!w[2] === k).reduce((a, w) => a + w[0].length + 0.6, 0), b = len(true), n = len(false); if (!b) return { size: Math.min(56, 900 / (0.6 * n)), n: Math.min(56, 900 / (0.6 * n)), words: l }; return { size: Math.min(cap, (905 - n * 56 * 0.6) / (0.65 * b)), words: l }; }) });
+    out.push({ from, to: end, dark, pop, lines: ls.map((l) => { const len = (k: boolean) => l.filter((w) => !!w[2] === k).reduce((a, w) => a + w[0].length + 0.6, 0), b = len(true), n = len(false); if (!b) return { size: Math.min(56, 900 / (0.6 * n)), n: Math.min(56, 900 / (0.6 * n)), words: l }; return { size: Math.min(cap, (905 - n * 56 * 0.6) / (0.65 * b)), words: l }; }) });
   });
   if (i !== raw.length) throw new Error(`${raw.length - i} spoken words without text`);
   return out.map((p, k) => ({ ...p, to: out[k + 1]?.from ?? end }));

@@ -14,11 +14,11 @@ const T = timer(words as Raw);
 const HICS = [-0.28, 0.55, 1.35, T("twitches"), T("big"), T("under"), T("Hic"), T("set"), T("hiccuped"), T("years"), T("proven") + 0.05];
 const near = (v: number, d = 0.5) => HICS.reduce((a, t) => Math.max(a, hop(v, t, d, 1)), 0);
 /* lungs with the breathing muscle below, p = 0 relaxed (dome) .. 1 pulled down flat */
-const Chest: React.FC<{ v: number; p: number; mad: boolean }> = ({ v, p, mad }) => { const y = 1230 + p * 76, g = 1 + p * 0.07; return <>
+export const Chest: React.FC<{ v: number; p: number; mad: boolean }> = ({ v, p, mad }) => { const y = 1230 + p * 76, g = 1 + p * 0.07; return <>
   {[-1, 1].map((q) => <g key={q} transform={`translate(${430 + q * 24} 1160) scale(${q * g} ${g})`}><path d="M12 -300 C70 -390 250 -260 262 -40 C268 60 150 70 30 40 C2 30 8 -200 12 -300 Z" fill="#FF9DB8" {...K} strokeWidth={13} /><path d="M60 -250 Q70 -140 130 -90 M70 -170 Q120 -170 160 -200" {...line(11, "#E0708F")} /></g>)}<Pipe d="M430 740 V910" w={46} c="#F7C6D3" />
   <path d={`M100 1385 C150 ${y - 60} 320 ${y - 70} 430 ${y - 70} C540 ${y - 70} 710 ${y - 60} 760 1385 C700 ${y + 120} 560 ${y + 80} 430 ${y + 80} C300 ${y + 80} 160 ${y + 120} 100 1385 Z`} fill="#E8505B" {...K} strokeWidth={14} /><Mug2 v={v} x={430} y={y - 10} s={0.95} mood={mad ? "pain" : "happy"} /></>; };
 /* the throat with the vocal cords, c = 0 open .. 1 shut */
-const Throat: React.FC<{ v: number; c: number; flow: number }> = ({ v, c, flow }) => <>
+export const Throat: React.FC<{ v: number; c: number; flow: number }> = ({ v, c, flow }) => <>
   <path d="M170 735 H690 V1960 H170 Z" fill="#FFC4D3" /><path d="M250 735 H610 V1960 H250 Z" fill="#8A1F38" />{[250, 610].map((x) => <path key={x} d={`M${x} 735 V1960`} {...line(14)} />)}{[170, 690].map((x) => <path key={x} d={`M${x} 735 V1960`} {...line(14)} />)}
   <ellipse cx={430} cy={735} rx={260} ry={42} fill="#FFC4D3" {...K} strokeWidth={14} /><ellipse cx={430} cy={735} rx={180} ry={22} fill="#8A1F38" {...K} strokeWidth={11} />
   {flow > 0 && [...Array(7)].map((_, i) => { const q = (v * 1.5 + i / 7) % 1; return <Arrow key={i} x={330 + (i % 3) * 100} y={mix(800, c > 0.5 ? 960 : 1400, q)} r={90} s={0.72} c="#9FDCFF" o={flow * Math.sin(q * Math.PI)} />; })}

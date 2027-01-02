@@ -38,9 +38,9 @@ export const Pain: React.FC<{ v: number; env: number; open: number }> = ({ v, en
 };
 const LIPS = "M20 1060 A520 375 0 0 1 1060 1060 A520 385 0 0 1 20 1060 Z";
 /* seen from inside the mouth: a huge ice cream comes in. a = start of the wipe, b = the picture after it takes over */
-export const MouthIn: React.FC<{ v: number; env: number; a: number; b: number }> = ({ v, env, a, b }) => {
+export const MouthIn: React.FC<{ v: number; env: number; a: number; b: number; /* the lips move down while the picture grows, so that the words above stay free */ low?: number }> = ({ v, env, a, b, low = 0 }) => {
   const near = ramp(v, a + 0.25, b - 0.75, io), in2 = ramp(v, b - 0.6, b + 0.1, inQ), off = ramp(v, b - 0.38, b - 0.02, inQ), wob = Math.sin(v * 7), bite = Math.sin(v * 5) * 9 + in2 * 40, r = ramp(v, a, a + 0.45, io) * 1400, cs = mix(mix(0.5, 1.42, near), 3.1, in2), fear = v > a + 0.95;
-  return v < a ? null : <g clipPath={r < 1390 ? "url(#min)" : undefined}><clipPath id="min"><circle cx={540} cy={1060} r={r} /></clipPath><g transform={cam(v, [[a, 540, 1060, 1], [b - 0.6, 540, 1060, 1.05], [b + 0.2, 540, 1060, 1.3]])}>
+  return v < a ? null : <g clipPath={r < 1390 ? "url(#min)" : undefined}><clipPath id="min"><circle cx={540} cy={1060} r={r} /></clipPath><g transform={cam(v, [[a, 540, 1060, 1], [b - 0.6, 540, 1060, 1.05], [b + 0.2, 540, 1060, 1.3]], 540, 1060 + low * ramp(v, a + 0.2, b + 0.2, io))}>
     <rect x={-400} y={-400} width={1880} height={2700} fill="#9FD8FF" /><g transform={`translate(540 1060) rotate(${v * 12})`}>{[...Array(12)].map((_, i) => <path key={i} transform={`rotate(${i * 30})`} d="M0 0 L-150 -900 H150 Z" fill="#7FCBFB" />)}</g>
     <g transform={`translate(${550 + (1 - near) * 130} ${mix(mix(1200, 1480, near), 1900, in2) + wob * 8}) rotate(${-9 + wob * 3 + (1 - near) * 20}) scale(${cs})`}><X.Cone drip={0.5 + wob * 0.5} /></g>
     <path d={`M-600 -600 H1680 V2600 H-600 Z ${LIPS}`} fillRule="evenodd" fill="#6B1228" /><path d={LIPS} fill="none" stroke="#EF6E78" strokeWidth={54} /><path d={LIPS} fill="none" stroke={LINE} strokeWidth={12} />

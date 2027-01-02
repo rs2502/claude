@@ -10,23 +10,23 @@ import { Boy, Burst, Label, Magnifier, Mug2, Ouch, Pipe, Sc, Shade, cover, episo
 
 /* Episode 9 in English: why do you get goosebumps? */
 const T = timer(words as Raw);
-const Shiver: React.FC<{ v: number; x: number; y: number; d?: number }> = ({ v, x, y, d = 1 }) => <>{[0, 1].map((i) => <path key={i} d={`M${x + i * 34 * d + jit(v + i, 5)} ${y} q-16 18 0 36 t0 36 t0 36`} {...line(11)} />)}</>;
+export const Shiver: React.FC<{ v: number; x: number; y: number; d?: number }> = ({ v, x, y, d = 1 }) => <>{[0, 1].map((i) => <path key={i} d={`M${x + i * 34 * d + jit(v + i, 5)} ${y} q-16 18 0 36 t0 36 t0 36`} {...line(11)} />)}</>;
 /* skin with bumps and hairs, seen through the magnifier */
-const Skin: React.FC<{ v: number }> = ({ v }) => <><path d="M-240 20 Q-60 -70 240 -40 V240 H-240 Z" fill={SKIN} {...K} />{[...Array(15)].map((_, i) => { const x = -185 + (i % 5) * 92 + (i > 4 && i < 10 ? 40 : 0), y = -8 + Math.floor(i / 5) * 72 - (x + 185) * 0.09; return <g key={i}><path d={`M${x} ${y} q${6 + jit(v + i, 3)} -42 ${16 + jit(v + i, 4)} -78`} {...line(8, "#7A3E12")} /><ellipse cx={x} cy={y + 4} rx={25} ry={18} fill="#F7D3B4" stroke="#D99C74" strokeWidth={6} /></g>; })}</>;
+export const Skin: React.FC<{ v: number }> = ({ v }) => <><path d="M-240 20 Q-60 -70 240 -40 V240 H-240 Z" fill={SKIN} {...K} />{[...Array(15)].map((_, i) => { const x = -185 + (i % 5) * 92 + (i > 4 && i < 10 ? 40 : 0), y = -8 + Math.floor(i / 5) * 72 - (x + 185) * 0.09; return <g key={i}><path d={`M${x} ${y} q${6 + jit(v + i, 3)} -42 ${16 + jit(v + i, 4)} -78`} {...line(8, "#7A3E12")} /><ellipse cx={x} cy={y + 4} rx={25} ry={18} fill="#F7D3B4" stroke="#D99C74" strokeWidth={6} /></g>; })}</>;
 /* cut through the skin: hair k = 0 lying down .. 1 upright, pulled by the muscle */
-const Cut: React.FC<{ v: number; k: number; cold: number }> = ({ v, k, cold }) => {
+export const Cut: React.FC<{ v: number; k: number; cold: number }> = ({ v, k, cold }) => {
   const C = blend("#FFCDB0", "#BFD9F2", cold), D = blend("#F2A07F", "#94B5DC", cold), a = mix(-50, 2, k), b = -74 * k, hair = (x: number, s: number, w = 26) => <g transform={`translate(${x} 1262) scale(${s})`}><g transform={`rotate(${a + jit(v, k > 0.5 ? 1.5 : 0)})`}><path d={`M${-w / 2} 50 Q${-w / 2} -240 -5 -480 Q0 -492 5 -480 Q${w / 2} -240 ${w / 2} 50 Q0 84 ${-w / 2} 50 Z`} fill="#8A4A1C" {...K} strokeWidth={11} /></g></g>;
   const top = (x: number) => 1100 + b * Math.max(0, 1 - Math.abs(x - 470) / 130);
   return <>{hair(190, 0.72, 22)}{hair(840, 0.72, 22)}<path d={`M-60 1100 H330 C400 1100 400 ${1100 + b} 470 ${1100 + b} C540 ${1100 + b} 540 1100 610 1100 H1140 V1960 H-60 Z`} fill={C} {...K} strokeWidth={13} /><path d="M-60 1470 H1140 V1960 H-60 Z" fill={D} />
     {hair(470, 1, 44)}<path d={`M${430} ${top(440) + 8} Q440 1270 470 1322 Q500 1270 ${512} ${top(500) + 8}`} {...line(16, "#D9775A")} />
     <g transform={`translate(0 ${jit(v, 3) * k})`}><Pipe d={`M492 1318 Q${mix(640, 600, k)} ${mix(1340, 1270, k)} ${mix(770, 690, k)} ${mix(1152, 1140, k)}`} w={mix(84, 128, k)} c="#E8505B" /><Mug2 v={v} x={mix(626, 594, k)} y={mix(1266, 1236, k)} s={mix(0.72, 0.9, k)} mood={k > 0.15 && k < 0.95 ? "pain" : k >= 0.95 ? "mad" : "happy"} /></g></>;
 };
-const Cat: React.FC<{ v: number; p: number }> = ({ v, p }) => <g transform={`scale(${1 + p * 0.16})`}>
+export const Cat: React.FC<{ v: number; p: number }> = ({ v, p }) => <g transform={`scale(${1 + p * 0.16})`}>
   <g transform={`translate(190 -120) rotate(${-25 + wob(v, 5, 9)})`}><g transform="translate(90 -110)"><path d={fluffy(54, 150, 17, 14 + 40 * p, v)} fill="#F4A64A" {...K} strokeWidth={10} /></g></g>
   <g transform="translate(0 -190)"><path d={fluffy(186, 176, 30, 14 + 52 * p, v)} fill="#FFB95C" {...K} strokeWidth={11} /><ellipse cy={50} rx={104} ry={92} fill="#FFE3B8" /></g>
   {[-1, 1].map((q) => <path key={q} d={`M${q * 58} -436 L${q * 138} -520 L${q * 150} -392 Z`} fill="#FFB95C" {...K} strokeWidth={11} />)}<g transform="translate(0 -370)"><path d={fluffy(150, 112, 26, 10 + 34 * p, v)} fill="#FFB95C" {...K} strokeWidth={11} />{[-1, 1].map((q) => <path key={q} d={`M${q * 62} 30 l${q * 120} -16 M${q * 62} 46 l${q * 116} 12`} {...line(7)} />)}<Mug2 v={v} x={0} y={-12} s={0.95} mood={p > 0.6 ? "mad" : "happy"} /><path d="M-13 18 H13 L0 32 Z" fill="#F26D7E" {...K} strokeWidth={6} /></g>
   {[-1, 1].map((q) => <ellipse key={q} cx={q * 84} cy={-14} rx={58} ry={30} fill="#FFE3B8" {...K} />)}</g>;
-const Phones = <><path d="M-176 -420 C-196 -690 196 -690 176 -420" {...line(44)} /><path d="M-176 -420 C-196 -690 196 -690 176 -420" {...line(22, "#8B5CF6")} />{[-1, 1].map((q) => <rect key={q} x={q * 176 - 38} y={-480} width={76} height={126} rx={34} fill="#8B5CF6" {...K} strokeWidth={11} />)}</>;
+export const Phones = <><path d="M-176 -420 C-196 -690 196 -690 176 -420" {...line(44)} /><path d="M-176 -420 C-196 -690 196 -690 176 -420" {...line(22, "#8B5CF6")} />{[-1, 1].map((q) => <rect key={q} x={q * 176 - 38} y={-480} width={76} height={126} rx={34} fill="#8B5CF6" {...K} strokeWidth={11} />)}</>;
 const pulled = (v: number) => ramp(v, T("pulls") - 0.05, T("tight") + 0.1, io) * 0.35 + ramp(v, T("stands") - 0.05, T("up") + 0.05, io) * 0.65;
 const SCENES: Sc[] = [
   { at: -9, c: ["#8FD8FF", "#B4E6FF"], hero: (v) => ({ x: 800, s: 0.72, mood: "oops", look: [-0.7, -0.9], left: [[[724, 1262 + wob(v, 4, 6)], 1]], right: [[[872, 1260], 0.7]], pinch: 0.9 }),

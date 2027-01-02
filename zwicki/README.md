@@ -77,3 +77,13 @@ Erstes Bild schlicht halten: normales Kind, Eis in der Hand, kalte Stirn, Schmer
 - Regel: Dinge groß zeichnen. Im Körperinneren füllt das Bild fast die ganze Breite.
 - Regel: viele Geräusche, rund 25 bis 30 pro Folge, jeweils genau auf der Bewegung. Die 22 Geräusche liegen in `assets/sfx/` (ElevenLabs) und müssen nach `public/sfx/` des Remotion-Projekts kopiert werden.
 - Regel: Während ein Wort gesprochen wird, laufen die Geräusche mit halber Lautstärke (`duck` in `zwicki-boy.tsx`), in den Pausen voll. Nach jedem Rendern die Abschrift prüfen: Fehlen Sätze, überdecken die Geräusche die Stimme.
+
+## Zehn deutsche Folgen „Zwickbert erklärt“ (02.01.2027, nach dem Produktionsbriefing)
+
+Fertige Dateien in `deutsch/`: Video, Titelbild und Beschreibung je Folge. Die alten Fassungen in `output/` und die englischen in `englisch/` bleiben unverändert.
+- Code: `src/ZwickiNNde.tsx` (Folge 10 = Nummer 11 im Code), angemeldet in `src/zwicki-de-entry.tsx`. Die Figuren und Bildteile kommen aus den englischen Dateien.
+- Stimme: Rumble Rufus, Aufnahmen `assets/zwicki-NN-de2-vo.mp3`, Wortzeiten `src/zwicki-NN-de2-words.json`. Nicht neu erzeugen.
+- Banner „ZWICKBERT ERKLÄRT“ überall gleich, rot mit weißem Rand. Hinweis am Ende im festen Wortlaut des Briefings.
+- `Sc.cam` = Nahaufnahme um einen festen Punkt. Der Punkt liegt bei starkem Zoom über dem Bild, damit nichts in die Schrift wächst. `Sc.free` = Zwickbert bleibt dabei stehen.
+- `^` im Skript = Schlüsselwort weiß mit dunklem Rand, für Orange und kräftiges Grün. Kein Rot auf Rot oder Orange.
+- Am Ende hüpft Zwickbert von seinem letzten Platz zum Herz (`from`). Er geht nicht ab und kommt nicht doppelt.

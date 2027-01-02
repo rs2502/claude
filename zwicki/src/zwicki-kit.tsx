@@ -8,13 +8,13 @@ import { At, FONT, FPS, LINE, Pt, SKIN, VO, clamp, io, pop, ramp } from "./wolli
    All times are voice seconds (v); everything is drawn in video pixels, centred on x = 540. */
 export const NAVY = "#14213D", HOT = "#E2412F", GREEN = "#2FB574", SUNNY = "#FFC933", inQ = Easing.in(Easing.quad);
 export type W = [string, number, ("b" | "r")?];
-export type Ph = { from: number; to: number; dark?: boolean; lines: { size: number; n?: number; words: W[] }[] }; // n = size of the small words; dark = light text on a dark chapter
+export type Ph = { from: number; to: number; dark?: boolean; /* key words white with a dark outline, for orange and bright green */ pop?: boolean; lines: { size: number; n?: number; words: W[] }[] }; // n = size of the small words; dark = light text on a dark chapter
 const Words: React.FC<{ ph: Ph[]; v: number }> = ({ ph, v }) => {
   const p = ph.find((q) => v >= q.from && v < q.to); if (!p) return null;
   const out = ramp(v, p.to - 0.09, p.to, inQ);
   return <div style={{ position: "absolute", left: 65, right: 65, top: 382, textAlign: "center", opacity: 1 - out, transform: `translateY(${-out * 20}px)` }}>{p.lines.map((l, i) => <div key={i} style={{ whiteSpace: "nowrap", lineHeight: `${l.size * 1.05}px`, height: l.size * 1.05 }}>{l.words.map(([t, at, kind], j) => {
     const k = at < 0 ? 1 : ramp(v, at - 0.05, at + 0.13), s = at < 0 || !kind ? 1 : 0.7 + 0.3 * pop(v, at - 0.05, 10);
-    return <span key={j} style={{ display: "inline-block", marginLeft: j ? "0.24em" : 0, fontSize: kind ? l.size : l.n ?? 56, fontWeight: kind ? 900 : 700, letterSpacing: kind ? -l.size * 0.035 : 0, color: kind === "r" ? (p.dark ? SUNNY : HOT) : p.dark ? "#fff" : NAVY, opacity: k, transform: `translateY(${(1 - k) * 24}px) scale(${s})` }}>{t}</span>; })}</div>)}</div>;
+    return <span key={j} style={{ display: "inline-block", marginLeft: j ? "0.24em" : 0, fontSize: kind ? l.size : l.n ?? 56, fontWeight: kind ? 900 : 700, letterSpacing: kind ? -l.size * 0.035 : 0, ...(p.pop && kind === "r" ? { WebkitTextStroke: `${Math.round(l.size * 0.16)}px ${NAVY}`, paintOrder: "stroke fill" } : {}), color: kind === "r" ? (p.pop ? "#fff" : p.dark ? SUNNY : HOT) : p.dark ? "#fff" : NAVY, opacity: k, transform: `translateY(${(1 - k) * 24}px) scale(${s})` }}>{t}</span>; })}</div>)}</div>;
 };
 export type Chapter = [at: number, colour: string, rays: string, top?: boolean]; // top: the colour spreads from the words, needed when light and dark text change
 const Back: React.FC<{ bg: Chapter[]; v: number }> = ({ bg, v }) => <>{bg.filter(([at], i) => v >= at && !(bg[i + 1] && v > bg[i + 1][0] + 0.5)).map(([at, c, d, top]) => <g key={at}>
@@ -59,9 +59,11 @@ export const Asks: React.FC<{ v: number; end: number; items: [string, number][] 
 
 const S: React.FC<{ at: number; src: string; vol: number; n?: number }> = ({ at, src, vol, n = 20 }) => <Sequence from={Math.max(0, Math.round((at + VO) * FPS))} durationInFrames={n}><Audio src={staticFile(src)} volume={vol} /></Sequence>;
 /* wording outside the script; German unless a plan brings its own */
-export type Lang = { title: string; close: [string, string]; know: string; note: string };
+export type Lang = { /* banner with a thin white outline */ outline?: boolean; title: string; close: [string, string]; know: string; note: string };
 const DE: Lang = { title: TITLE, close: ["Warum", "zwickt’s?"], know: "Gut zu wissen: ", note: `${NOTE[0]} ${NOTE[1]}` };
 export const EN: Lang = { title: "TWINGEBERT EXPLAINS", close: ["Twingebert", "explains your body"], know: "Good to know: ", note: "General information only, not a substitute for a medical examination or treatment. If symptoms are severe, new or persistent, please see a doctor." };
+/* German episodes of 02.01.2027 (briefing "Zwickbert erklärt") */
+export const DE2: Lang = { outline: true, title: "ZWICKBERT ERKLÄRT", close: ["Zwickbert", "erklärt deinen Körper."], know: "Gut zu wissen: ", note: "Dieses Video dient der allgemeinen Information und ersetzt keine ärztliche Beratung. Bei anhaltenden oder unklaren Beschwerden bitte ärztlichen Rat einholen." };
 export type ZPlan = { /* the note stays in the background: smaller, lower, without the heavy frame */ quiet?: boolean; /* seconds of picture before the voice starts */ lead?: number; lang?: Lang; /* per chapter (number in bg): left and right edge of what is drawn; the chapter is then shrunk and centred into the free width */ fit?: { [chapter: number]: [number, number] }; vo: string; mouth: number[]; end: number; seconds: number; phrases: Ph[]; bg: Chapter[]; pops: number[]; whoosh: number[]; hits: [at: number, dur: number, shake: number][]; source?: { from: number; to: number; text: string; dark?: boolean; y?: number }[] };
 export const ZwickiReel: React.FC<{ plan: ZPlan; guides?: boolean; scene: (v: number, env: number) => React.ReactNode }> = ({ plan, guides, scene }) => {
   const frame = useCurrentFrame(), ld = plan.lead ?? 0, v = frame / FPS - VO - ld, env = plan.mouth[frame - Math.round((VO + ld) * FPS)] ?? 0, E = plan.end, e = ramp(v, E, E + 0.35), L = plan.lang ?? DE;
@@ -73,7 +75,7 @@ export const ZwickiReel: React.FC<{ plan: ZPlan; guides?: boolean; scene: (v: nu
     {plan.whoosh.map((t) => <S key={t} at={t + ld} src="sfx-whoosh.mp3" vol={0.13} />)}{plan.pops.map((t) => <S key={t} at={t + ld} src="sfx-pop.mp3" vol={0.32} n={16} />)}<S at={E + 0.1 + ld} src="sfx-ding.mp3" vol={0.4} n={16} />
     <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}><Back bg={plan.bg} v={v} /><g transform={`translate(${Math.sin(frame * 2.3) * hit} ${Math.cos(frame * 3.1) * hit})`}>{scene(v, env)}</g>
       {plan.source?.map((q) => <text key={q.text} x={540} y={q.y ?? 1400} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={Math.min(30, 790 / (q.text.length * 0.56))} fill={q.dark ? "#fff" : NAVY} opacity={ramp(v, q.from, q.from + 0.2) * (1 - ramp(v, q.to - 0.2, q.to))}>{q.text}</text>)}</svg>
-    <div style={{ position: "absolute", left: 65, right: 65, top: 300, textAlign: "center", opacity: 1 - ramp(v, E - 0.3, E - 0.1) }}><span style={{ display: "inline-block", background: HOT, color: "#fff", fontWeight: 800, fontSize: 36, padding: "6px 26px", borderRadius: 30 }}>{L.title}</span></div>
+    <div style={{ position: "absolute", left: 65, right: 65, top: 300, textAlign: "center", opacity: 1 - ramp(v, E - 0.3, E - 0.1) }}><span style={{ display: "inline-block", background: HOT, color: "#fff", fontWeight: 800, fontSize: 36, padding: "6px 26px", borderRadius: 30, ...(L.outline ? { fontSize: 40, padding: "4px 30px", boxShadow: "0 0 0 4px #fff" } : {}) }}>{L.title}</span></div>
     <Words ph={plan.phrases} v={v} />
     <div style={{ position: "absolute", left: 65, right: 65, top: 296, textAlign: "center", color: NAVY, opacity: e, fontSize: 118, fontWeight: 900, letterSpacing: -5, lineHeight: 1, whiteSpace: "nowrap" }}>{L.close[0]}<br /><span style={{ fontSize: Math.min(118, 1540 / L.close[1].length), letterSpacing: L.close[1].length > 13 ? -3 : -5 }}>{L.close[1]}</span></div>
     <div style={{ position: "absolute", left: 165, width: 750, top: plan.quiet ? 1215 : 1140, background: plan.quiet ? "rgba(255,250,235,0.93)" : "#fff", border: plan.quiet ? "none" : `7px solid ${LINE}`, borderRadius: 34, padding: plan.quiet ? "16px 26px" : "20px 28px", color: NAVY, boxSizing: "border-box", transform: `scale(${pop(v, Q + 0.3, 14)})`, fontSize: plan.quiet ? 29 : 32, lineHeight: 1.26, fontWeight: 600 }}><b style={{ fontWeight: 900, color: plan.quiet ? NAVY : HOT }}>{L.know}</b>{L.note}</div>
